@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161b15">
+  <title>Kristian · Boyfriend Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="map.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div class="brand"><span class="heart" aria-hidden="true">♥</span> BOYFRIEND SIMULATOR</div>
+      <button id="restart" class="restart" type="button">↻ Restart</button>
+    </header>
+    <div class="layout">
+      <section class="panel map-panel" aria-labelledby="map-title">
+        <div class="panel-heading"><h1 id="map-title">Neighborhood</h1><span class="tag">TOWN MAP</span></div>
+        <div class="map-frame">
+          <canvas id="map" width="384" height="288" aria-label="Pixel map. Home is northwest, Gym northeast, Work southwest, and Grocery Store southeast."></canvas>
+          <div id="map-labels" aria-hidden="true"></div>
+        </div>
+        <div class="controls">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or use the arrow keys to move</span>
+          <div class="directions" aria-label="Movement controls">
+            <button type="button" data-key="ArrowLeft" aria-label="Move left">←</button>
+            <button type="button" data-key="ArrowUp" aria-label="Move up">↑</button>
+            <button type="button" data-key="ArrowDown" aria-label="Move down">↓</button>
+            <button type="button" data-key="ArrowRight" aria-label="Move right">→</button>
+          </div>
+        </div>
+      </section>
+      <aside class="sidebar">
+        <section class="panel profile" aria-labelledby="character-name">
+          <div class="identity">
+            <canvas id="portrait" width="44" height="44" aria-label="Pixel portrait of Kristian"></canvas>
+            <div><h2 id="character-name">Kristian</h2><p>Character stats</p></div>
+          </div>
+          <div id="stats"></div>
+        </section>
+        <section class="panel activities" aria-labelledby="activity-title">
+          <div class="eyebrow">ACTIVITIES</div>
+          <h2 id="activity-title"></h2>
+          <p id="activity-hint"></p>
+          <div id="actions"></div>
+          <p id="feedback" role="status"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
