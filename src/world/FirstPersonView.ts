@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { CavernBackdrop } from './CavernBackdrop';
 import { actorTexture, groundTexture, hangingCrystalTexture, propTexture } from './art';
 import type { Point, WorldMap } from './types';
 
@@ -8,9 +9,8 @@ const FOCAL = 205;
 const EYE_HEIGHT = 18;
 const CEILING_HEIGHT = 71;
 const HORIZON = 87;
-const planeDistances = Float32Array.from({ length: HEIGHT }, (_, y) => y > HORIZON
-  ? EYE_HEIGHT * FOCAL / (y - HORIZON)
-  : (CEILING_HEIGHT - EYE_HEIGHT) * FOCAL / (HORIZON - y));
+const floorDistances = Float32Array.from({ length: HEIGHT }, (_, y) =>
+  EYE_HEIGHT * FOCAL / (y - HORIZON));
 const FAR = 420;
 const CELL = 4;
 const materials = [
@@ -31,6 +31,7 @@ interface Billboard extends Point {
 }
 
 export class FirstPersonView {
+  private readonly backdrop = new CavernBackdrop(WIDTH, FOCAL);
   private readonly texture: Phaser.Textures.CanvasTexture;
   private readonly frame: ImageData;
   private readonly depth = new Float32Array(WIDTH);
@@ -153,6 +154,7 @@ export class FirstPersonView {
       const dx = forwardX - forwardY * side;
       const dy = forwardY + forwardX * side;
       const hit = this.cast(origin, dx, dy);
+      const backdropColumn = this.backdrop.column(angle, x);
       this.depth[x] = hit?.distance ?? FAR;
       const material = hit && materials[hit.material - 1];
       const top = hit && material ? HORIZON - (material.height - EYE_HEIGHT) * FOCAL / hit.distance : HEIGHT;
@@ -160,6 +162,11 @@ export class FirstPersonView {
       const wallU = hit ? Math.floor(hit.vertical ? origin.y + dy * hit.distance : origin.x + dx * hit.distance) : 0;
 
       for (let y = 0; y < HEIGHT; y++) {
+        const offset = (y * WIDTH + x) * 4;
+        if (y <= HORIZON && (y < top || y >= bottom)) {
+          this.backdrop.paintPixel(pixels, offset, backdropColumn, y, HORIZON);
+          continue;
+        }
         let r = 18;
         let g = 13;
         let b = 27;
@@ -182,7 +189,7 @@ export class FirstPersonView {
             }
           }
         } else if (y > HORIZON) {
-          const distance = planeDistances[y];
+          const distance = floorDistances[y];
           const px = Math.floor(origin.x + dx * distance);
           const py = Math.floor(origin.y + dy * distance);
           if (px >= 0 && px < floor.width && py >= 0 && py < floor.height && distance < FAR) {
@@ -192,21 +199,7 @@ export class FirstPersonView {
             b = floor.data[offset + 2];
             shade = (0.79 + this.illumination[this.cell(px, py)]) / (1 + distance / 245);
           }
-        } else {
-          const distance = planeDistances[y];
-          if (distance < FAR) {
-            const px = Math.floor(origin.x + dx * distance);
-            const py = Math.floor(origin.y + dy * distance);
-            const fold = (px >> 3) + ((py >> 4) ^ (px >> 5));
-            const variation = ((fold * 29 ^ (py >> 2) * 17) & 15);
-            const vein = ((px + (py >> 2) * 7) & 63) < 2;
-            r = vein ? 55 : 27 + variation;
-            g = vein ? 96 : 25 + variation;
-            b = vein ? 118 : 45 + variation * 2;
-            shade = 0.95 / (1 + distance / 210);
-          }
         }
-        const offset = (y * WIDTH + x) * 4;
         pixels[offset] = r * shade;
         pixels[offset + 1] = g * shade;
         pixels[offset + 2] = b * shade;
