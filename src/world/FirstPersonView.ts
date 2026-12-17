@@ -21,6 +21,7 @@ interface Billboard extends Point {
   height: number;
   lift: number;
   glow?: string;
+  label?: string;
 }
 
 export class FirstPersonView {
@@ -72,7 +73,7 @@ export class FirstPersonView {
       const key = `resident-${resident.id}`;
       actorTexture(scene, key, resident.coat, '#4b3444');
       const image = scene.textures.get(key).getSourceImage() as HTMLCanvasElement;
-      this.sprites.push({ ...resident, image, width: 17, height: 24, lift: -1 });
+      this.sprites.push({ ...resident, image, width: 17, height: 24, lift: -1, label: resident.name });
     }
     scene.add.image(0, 0, this.texture.key).setOrigin(0)
       .setDisplaySize(scene.scale.width, scene.scale.height);
@@ -204,7 +205,19 @@ export class FirstPersonView {
         const sample = Math.floor((x - left) / scale);
         context.drawImage(sprite.image, sample, 0, 1, sprite.height, x, top, 1, sprite.height * scale);
       }
-      if (sprite.glow && center >= 0 && center < WIDTH && distance < this.depth[Math.floor(center)]) {
+      const centerVisible = center >= 0 && center < WIDTH && distance < this.depth[Math.floor(center)];
+      if (sprite.label && centerVisible && distance < 95 && top > 16) {
+        context.font = '8px monospace';
+        context.textAlign = 'center';
+        const labelWidth = Math.ceil(context.measureText(sprite.label).width) + 8;
+        const labelX = Math.max(labelWidth / 2, Math.min(WIDTH - labelWidth / 2, Math.round(center)));
+        const labelY = Math.round(top) - 5;
+        context.fillStyle = '#171222e8';
+        context.fillRect(labelX - labelWidth / 2, labelY - 8, labelWidth, 11);
+        context.fillStyle = '#ffdbb0';
+        context.fillText(sprite.label, labelX, labelY);
+      }
+      if (sprite.glow && centerVisible) {
         const radius = Math.max(8, Math.min(65, scale * 18));
         const glowY = top + scale * 13;
         const glow = context.createRadialGradient(center, glowY, 0, center, glowY, radius);
