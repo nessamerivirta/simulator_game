@@ -34,4 +34,5 @@ export interface WorldMap {
   buildings: readonly Building[];
   props: readonly Prop[];
   residents: readonly Resident[];
+  ceilingCrystals?: readonly Point[];
 }

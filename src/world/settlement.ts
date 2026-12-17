@@ -57,6 +57,12 @@ export const settlement: WorldMap = {
     { kind: 'ruin', x: 598, y: 391 }, { kind: 'ruin', x: 351, y: 388 },
     { kind: 'ruin', x: 444, y: 165 }, { kind: 'ruin', x: 920, y: 448 },
   ],
+  ceilingCrystals: [
+    { x: 496, y: 391 }, { x: 532, y: 428 }, { x: 560, y: 368 },
+    { x: 631, y: 399 }, { x: 672, y: 462 }, { x: 729, y: 379 },
+    { x: 829, y: 392 }, { x: 922, y: 385 }, { x: 359, y: 393 },
+    { x: 240, y: 378 }, { x: 436, y: 226 }, { x: 483, y: 529 },
+  ],
   residents: [
     {
       id: 'mara', name: 'Mara · Lamplighter', x: 475, y: 375, coat: '#b66b52',

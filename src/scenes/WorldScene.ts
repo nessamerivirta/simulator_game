@@ -58,15 +58,15 @@ export class WorldScene extends Phaser.Scene {
     }
 
     if (this.dialogue.isOpen) {
-      this.player.move(0, 0);
+      this.player.body.setVelocity(0);
       this.hud.setNearby();
     } else {
       const forward = Number(W.isDown || this.arrows.up.isDown) - Number(S.isDown || this.arrows.down.isDown);
       const strafe = Number(D.isDown) - Number(A.isDown);
-      this.player.move(forward, strafe);
+      this.player.move(forward, strafe, delta);
       this.hud.setNearby(nearby?.name);
     }
-    this.view.render(this.player.position, this.player.heading, time);
+    this.view.render(this.player.body.center, this.player.heading, time);
   }
 
   private findResident() {

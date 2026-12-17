@@ -168,3 +168,23 @@ export function actorTexture(scene: Phaser.Scene, key: string, coat: string, hai
   paint('#392439', 10, 6, 1, 1);
   texture.refresh();
 }
+
+export function hangingCrystalTexture(purple: boolean) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 42;
+  canvas.height = 34;
+  const context = canvas.getContext('2d')!;
+  const colors = purple ? ['#6b4d9b', '#a88aea', '#e3bfff'] : ['#34788e', '#5bc7ce', '#baf5e9'];
+  const shards = [[10, 4, 5, 23], [20, 1, 8, 32], [31, 5, 5, 19]];
+  const paint = painter(context);
+  for (const [x, y, width, length] of shards) {
+    for (let row = y; row < length; row++) {
+      const taper = Math.floor(Math.min(row - y + 2, length - row) * 0.6);
+      const half = Math.min(taper, width);
+      paint(colors[0], x - half, row, half * 2 + 1, 1);
+      paint(colors[1], x - half, row, half + 1, 1);
+      if (half >= 2) paint(colors[2], x - half + 1, row, 1, 1);
+    }
+  }
+  return canvas;
+}

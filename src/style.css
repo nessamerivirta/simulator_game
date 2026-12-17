@@ -55,3 +55,18 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
   box-shadow: 0 0 5px #160f16;
   pointer-events: none;
 }
+
+#world-labels { position: absolute; inset: 0; pointer-events: none; }
+.world-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 4px 8px;
+  max-width: 90%;
+  white-space: nowrap;
+  color: #ffe4c7;
+  background: #161220;
+  border: 1px solid #6b526d;
+  font: 600 clamp(11px, 1.2vw, 14px)/1.2 var(--mono);
+  text-align: center;
+}
+.dialogue p { line-height: 1.45; color: #fff1e0; }

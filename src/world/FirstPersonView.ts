@@ -1,11 +1,16 @@
 import Phaser from 'phaser';
-import { actorTexture, groundTexture, propTexture } from './art';
+import { actorTexture, groundTexture, hangingCrystalTexture, propTexture } from './art';
 import type { Point, WorldMap } from './types';
 
 const WIDTH = 320;
 const HEIGHT = 192;
 const FOCAL = 205;
 const EYE_HEIGHT = 18;
+const CEILING_HEIGHT = 71;
+const HORIZON = 87;
+const planeDistances = Float32Array.from({ length: HEIGHT }, (_, y) => y > HORIZON
+  ? EYE_HEIGHT * FOCAL / (y - HORIZON)
+  : (CEILING_HEIGHT - EYE_HEIGHT) * FOCAL / (HORIZON - y));
 const FAR = 420;
 const CELL = 4;
 const materials = [
@@ -21,7 +26,8 @@ interface Billboard extends Point {
   height: number;
   lift: number;
   glow?: string;
-  label?: string;
+  label?: HTMLElement;
+  glowOffset?: number;
 }
 
 export class FirstPersonView {
@@ -69,11 +75,25 @@ export class FirstPersonView {
         : undefined;
       this.sprites.push({ ...prop, image: propTexture(prop), width: 36, height: 34, lift: -5, glow });
     }
+    for (const [index, point] of (map.ceilingCrystals ?? []).entries()) {
+      const purple = index % 3 === 1;
+      this.sprites.push({
+        ...point, image: hangingCrystalTexture(purple), width: 42, height: 34,
+        lift: CEILING_HEIGHT - 32, glow: purple ? '169,117,244' : '67,222,218', glowOffset: 18,
+      });
+    }
+    const labels = document.querySelector<HTMLElement>('#world-labels')!;
+    labels.replaceChildren();
     for (const resident of map.residents) {
       const key = `resident-${resident.id}`;
       actorTexture(scene, key, resident.coat, '#4b3444');
       const image = scene.textures.get(key).getSourceImage() as HTMLCanvasElement;
-      this.sprites.push({ ...resident, image, width: 17, height: 24, lift: -1, label: resident.name });
+      const label = document.createElement('span');
+      label.className = 'world-label';
+      label.textContent = resident.name;
+      label.hidden = true;
+      labels.append(label);
+      this.sprites.push({ ...resident, image, width: 17, height: 24, lift: -1, label });
     }
     scene.add.image(0, 0, this.texture.key).setOrigin(0)
       .setDisplaySize(scene.scale.width, scene.scale.height);
@@ -126,10 +146,8 @@ export class FirstPersonView {
   render(origin: Point, angle: number, time: number) {
     const forwardX = Math.cos(angle);
     const forwardY = Math.sin(angle);
-    const horizon = 87;
     const pixels = this.frame.data;
     const floor = this.ground;
-
     for (let x = 0; x < WIDTH; x++) {
       const side = (x - WIDTH / 2) / FOCAL;
       const dx = forwardX - forwardY * side;
@@ -137,8 +155,8 @@ export class FirstPersonView {
       const hit = this.cast(origin, dx, dy);
       this.depth[x] = hit?.distance ?? FAR;
       const material = hit && materials[hit.material - 1];
-      const top = hit && material ? horizon - (material.height - EYE_HEIGHT) * FOCAL / hit.distance : HEIGHT;
-      const bottom = hit ? horizon + EYE_HEIGHT * FOCAL / hit.distance : -1;
+      const top = hit && material ? HORIZON - (material.height - EYE_HEIGHT) * FOCAL / hit.distance : HEIGHT;
+      const bottom = hit ? HORIZON + EYE_HEIGHT * FOCAL / hit.distance : -1;
       const wallU = hit ? Math.floor(hit.vertical ? origin.y + dy * hit.distance : origin.x + dx * hit.distance) : 0;
 
       for (let y = 0; y < HEIGHT; y++) {
@@ -163,8 +181,8 @@ export class FirstPersonView {
               shade = frame ? 1 : 0.9 + this.illumination[hit.index] * 0.22;
             }
           }
-        } else if (y > horizon) {
-          const distance = EYE_HEIGHT * FOCAL / (y - horizon);
+        } else if (y > HORIZON) {
+          const distance = planeDistances[y];
           const px = Math.floor(origin.x + dx * distance);
           const py = Math.floor(origin.y + dy * distance);
           if (px >= 0 && px < floor.width && py >= 0 && py < floor.height && distance < FAR) {
@@ -173,6 +191,19 @@ export class FirstPersonView {
             g = floor.data[offset + 1];
             b = floor.data[offset + 2];
             shade = (0.79 + this.illumination[this.cell(px, py)]) / (1 + distance / 245);
+          }
+        } else {
+          const distance = planeDistances[y];
+          if (distance < FAR) {
+            const px = Math.floor(origin.x + dx * distance);
+            const py = Math.floor(origin.y + dy * distance);
+            const fold = (px >> 3) + ((py >> 4) ^ (px >> 5));
+            const variation = ((fold * 29 ^ (py >> 2) * 17) & 15);
+            const vein = ((px + (py >> 2) * 7) & 63) < 2;
+            r = vein ? 55 : 27 + variation;
+            g = vein ? 96 : 25 + variation;
+            b = vein ? 118 : 45 + variation * 2;
+            shade = 0.95 / (1 + distance / 210);
           }
         }
         const offset = (y * WIDTH + x) * 4;
@@ -186,6 +217,7 @@ export class FirstPersonView {
     context.putImageData(this.frame, 0, 0);
     context.imageSmoothingEnabled = false;
     const visible = this.sprites.map(sprite => {
+      if (sprite.label) sprite.label.hidden = true;
       const dx = sprite.x - origin.x;
       const dy = sprite.y - origin.y;
       return { sprite, distance: dx * forwardX + dy * forwardY, lateral: -dx * forwardY + dy * forwardX };
@@ -194,34 +226,37 @@ export class FirstPersonView {
     for (const { sprite, distance, lateral } of visible) {
       const scale = FOCAL / distance;
       const center = WIDTH / 2 + lateral * scale;
-      const base = horizon + (EYE_HEIGHT - sprite.lift) * scale;
+      const base = HORIZON + (EYE_HEIGHT - sprite.lift) * scale;
       const left = center - sprite.width * scale / 2;
       if (left > WIDTH || left + sprite.width * scale < 0) continue;
       const top = base - sprite.height * scale;
       const start = Math.max(0, Math.ceil(left));
       const end = Math.min(WIDTH, Math.ceil(left + sprite.width * scale));
-      for (let x = start; x < end; x++) {
-        if (distance > this.depth[x]) continue;
-        const sample = Math.floor((x - left) / scale);
-        context.drawImage(sprite.image, sample, 0, 1, sprite.height, x, top, 1, sprite.height * scale);
+      // Consecutive unobstructed columns share one canvas draw.
+      let run = -1;
+      for (let x = start; x <= end; x++) {
+        const clear = x < end && distance <= this.depth[x];
+        if (clear && run < 0) run = x;
+        if (!clear && run >= 0) {
+          const sourceStart = Math.max(0, (run - left) / scale);
+          const sourceEnd = Math.min(sprite.width, (x - left) / scale);
+          context.drawImage(sprite.image, sourceStart, 0, sourceEnd - sourceStart, sprite.height,
+            run, Math.round(top), x - run, Math.max(1, Math.round(sprite.height * scale)));
+          run = -1;
+        }
       }
       const centerVisible = center >= 0 && center < WIDTH && distance < this.depth[Math.floor(center)];
       if (sprite.label && centerVisible && distance < 95 && top > 16) {
-        context.font = '8px monospace';
-        context.textAlign = 'center';
-        const labelWidth = Math.ceil(context.measureText(sprite.label).width) + 8;
-        const labelX = Math.max(labelWidth / 2, Math.min(WIDTH - labelWidth / 2, Math.round(center)));
-        const labelY = Math.round(top) - 5;
-        context.fillStyle = '#171222e8';
-        context.fillRect(labelX - labelWidth / 2, labelY - 8, labelWidth, 11);
-        context.fillStyle = '#ffdbb0';
-        context.fillText(sprite.label, labelX, labelY);
+        const labelX = Phaser.Math.Clamp(center / WIDTH * 100, 15, 85);
+        sprite.label.style.left = `${labelX}%`;
+        sprite.label.style.top = `${(top - 4) / HEIGHT * 100}%`;
+        sprite.label.hidden = false;
       }
       if (sprite.glow && centerVisible) {
-        const radius = Math.max(8, Math.min(65, scale * 18));
-        const glowY = top + scale * 13;
+        const radius = Math.max(8, Math.min(40, scale * 12));
+        const glowY = top + scale * (sprite.glowOffset ?? 13);
         const glow = context.createRadialGradient(center, glowY, 0, center, glowY, radius);
-        glow.addColorStop(0, `rgba(${sprite.glow},${0.27 + 0.045 * Math.sin(time / 160 + sprite.x)})`);
+        glow.addColorStop(0, `rgba(${sprite.glow},${0.22 + 0.035 * Math.sin(time / 160 + sprite.x)})`);
         glow.addColorStop(1, `rgba(${sprite.glow},0)`);
         context.fillStyle = glow;
         context.fillRect(center - radius, glowY - radius, radius * 2, radius * 2);

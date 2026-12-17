@@ -24,7 +24,7 @@ The build type-checks TypeScript and generates a static site in `dist/`. The rel
 
 ## Current development status
 
-Milestone 1 is playable. Lantern Hollow is larger than the area visible from the player’s viewpoint and has walkable paths, buildings, cavern walls, a bridge, and solid obstacles. Two residents have short conversations. The HUD displays the player's starting health. The placeholder artwork is drawn from original pixel shapes and uses animated lantern light, crystals, and raycast stone walls.
+Milestone 1 is playable. Lantern Hollow is larger than the area visible from the player’s viewpoint and has walkable paths, buildings, cavern walls, a bridge, and solid obstacles. Two residents have short conversations. The HUD displays the player's starting health. The placeholder artwork is drawn from original pixel shapes and uses animated lantern light, hanging mineral crystals, and a raycast cave ceiling.
 
 ## Project structure
 

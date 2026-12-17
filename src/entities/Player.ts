@@ -18,11 +18,14 @@ export class Player {
     this.body.setCollideWorldBounds(true);
   }
 
-  move(forward: number, strafe: number) {
+  move(forward: number, strafe: number, delta: number) {
     const cosine = Math.cos(this.heading);
     const sine = Math.sin(this.heading);
     this.walk.set(forward * cosine - strafe * sine, forward * sine + strafe * cosine)
       .normalize().scale(this.speed);
-    this.body.setVelocity(this.walk.x, this.walk.y);
+    const response = 1 - Math.exp(-Math.min(delta, 50) / 42);
+    const x = Phaser.Math.Linear(this.body.velocity.x, this.walk.x, response);
+    const y = Phaser.Math.Linear(this.body.velocity.y, this.walk.y, response);
+    this.body.setVelocity(Math.abs(x) < 0.1 ? 0 : x, Math.abs(y) < 0.1 ? 0 : y);
   }
 }

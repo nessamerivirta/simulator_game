@@ -10,6 +10,6 @@ new Phaser.Game({
   height: 288,
   backgroundColor: '#171426',
   pixelArt: true,
-  physics: { default: 'arcade' },
+  physics: { default: 'arcade', arcade: { fixedStep: false } },
   scene: [new WorldScene(settlement)],
 });
