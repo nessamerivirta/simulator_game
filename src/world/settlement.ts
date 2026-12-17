@@ -1,0 +1,76 @@
+import type { Ground, WorldMap } from './types';
+
+function groundAt(column: number, row: number): Ground {
+  const rim = 3 + Math.round(1.7 * Math.cos(column * 0.39));
+  const edge = 3 + Math.round(1.6 * Math.sin(row * 0.45));
+  if (row < rim || row >= 46 - rim || column < edge || column >= 70 - edge) return 'wall';
+
+  const bank = 45 + Math.round(2.4 * Math.sin(row * 0.17));
+  if (column >= bank && column < bank + 5) {
+    return row >= 22 && row <= 25 ? 'bridge' : 'water';
+  }
+  if ((row >= 22 && row <= 25) || (column >= 27 && column <= 30 && row >= 9 && row <= 36) ||
+      (row >= 31 && row <= 33 && column >= 14 && column < 42) ||
+      (row >= 14 && row <= 16 && column >= 16 && column < 43)) return 'path';
+  return 'stone';
+}
+
+export const settlement: WorldMap = {
+  name: 'Lantern Hollow',
+  columns: 70,
+  rows: 46,
+  tileSize: 16,
+  groundAt,
+  spawn: { x: 448, y: 380 },
+  buildings: [
+    { x: 270, y: 261, width: 104, height: 77, roof: 'copper' },
+    { x: 518, y: 253, width: 119, height: 81, roof: 'slate' },
+    { x: 279, y: 433, width: 113, height: 63, roof: 'violet' },
+    { x: 544, y: 443, width: 85, height: 63, roof: 'copper' },
+    { x: 321, y: 134, width: 111, height: 76, roof: 'slate' },
+    { x: 559, y: 131, width: 99, height: 74, roof: 'violet' },
+    { x: 125, y: 292, width: 97, height: 57, roof: 'violet' },
+    { x: 820, y: 273, width: 103, height: 70, roof: 'copper' },
+  ],
+  props: [
+    { kind: 'lantern', x: 397, y: 347 }, { kind: 'lantern', x: 486, y: 346 },
+    { kind: 'lantern', x: 399, y: 431 }, { kind: 'lantern', x: 496, y: 424 },
+    { kind: 'lantern', x: 650, y: 354 }, { kind: 'lantern', x: 262, y: 367 },
+    { kind: 'lantern', x: 662, y: 439 }, { kind: 'lantern', x: 784, y: 363 },
+    { kind: 'lantern', x: 897, y: 406 }, { kind: 'lantern', x: 946, y: 351 },
+    { kind: 'lantern', x: 414, y: 225 }, { kind: 'lantern', x: 492, y: 218 },
+    { kind: 'lantern', x: 242, y: 509 }, { kind: 'lantern', x: 512, y: 530 },
+    { kind: 'lantern', x: 180, y: 420 }, { kind: 'lantern', x: 111, y: 355 },
+    { kind: 'crystal', x: 238, y: 295, tint: 'purple' }, { kind: 'crystal', x: 685, y: 321 },
+    { kind: 'crystal', x: 670, y: 469 }, { kind: 'crystal', x: 247, y: 452 },
+    { kind: 'crystal', x: 470, y: 494, tint: 'purple' }, { kind: 'crystal', x: 384, y: 571 },
+    { kind: 'crystal', x: 831, y: 462, tint: 'purple' }, { kind: 'crystal', x: 952, y: 489 },
+    { kind: 'crystal', x: 524, y: 181, tint: 'purple' }, { kind: 'crystal', x: 220, y: 194 },
+    { kind: 'crystal', x: 164, y: 541, tint: 'purple' }, { kind: 'crystal', x: 958, y: 236 },
+    { kind: 'fungus', x: 408, y: 281 }, { kind: 'fungus', x: 260, y: 407 },
+    { kind: 'fungus', x: 520, y: 417 }, { kind: 'fungus', x: 647, y: 410 },
+    { kind: 'fungus', x: 616, y: 536 }, { kind: 'fungus', x: 805, y: 420 },
+    { kind: 'fungus', x: 359, y: 416 }, { kind: 'fungus', x: 479, y: 258 },
+    { kind: 'crate', x: 365, y: 350 }, { kind: 'crate', x: 625, y: 343 },
+    { kind: 'crate', x: 554, y: 429 }, { kind: 'crate', x: 843, y: 354 },
+    { kind: 'ruin', x: 598, y: 391 }, { kind: 'ruin', x: 351, y: 388 },
+    { kind: 'ruin', x: 444, y: 165 }, { kind: 'ruin', x: 920, y: 448 },
+  ],
+  residents: [
+    {
+      id: 'mara', name: 'Mara · Lamplighter', x: 475, y: 375, coat: '#b66b52',
+      dialogue: [
+        'A green leaf fell through the ceiling last night. A real one. I hid it before the watch arrived.',
+        'They’ll say it grew down here. I’ve tended every lamp in the Hollow. Plants down here turn toward the stone, never away from it.',
+        'Keep that between us. They bricked up the upper stairs for people who ask questions like ours.',
+      ],
+    },
+    {
+      id: 'oren', name: 'Oren · Bridgekeeper', x: 786, y: 396, coat: '#52968f',
+      dialogue: [
+        'Hear that under the bridge? My father called it the river. My grandfather swore it was a machine.',
+        'Watch where the current goes. Half of it runs uphill.',
+      ],
+    },
+  ],
+};

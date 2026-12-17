@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100e17">
+  <title>BENEATH</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="wordmark"><span class="sigil" aria-hidden="true"></span><h1>BENEATH</h1></div>
+      <span class="build-label">SETTLEMENT PROTOTYPE</span>
+    </header>
+    <section class="game-frame" aria-label="Beneath game">
+      <div id="game"></div>
+      <div class="top-hud">
+        <div class="health" aria-label="Health">
+          <span class="hud-label">VITALITY</span>
+          <div class="health-row">
+            <progress id="health" max="100" value="100" aria-label="Vitality"></progress>
+            <span id="health-value">100 / 100</span>
+          </div>
+        </div>
+        <div class="location">
+          <span class="hud-label">CURRENT LOCATION</span>
+          <h2 id="location-name"></h2>
+        </div>
+      </div>
+      <p class="prompt" id="prompt" hidden></p>
+      <section id="dialogue" class="dialogue" aria-live="polite" hidden>
+        <div id="speaker" class="hud-label"></div>
+        <p id="line"></p>
+        <div class="dialogue-footer"><span id="line-number"></span><span id="continue"></span></div>
+      </section>
+    </section>
+    <footer class="controls">
+      <span><kbd>WASD</kbd> <kbd>↑ ↓ ← →</kbd> Move</span>
+      <span><kbd>E</kbd> Talk / Continue</span>
+      <span><kbd>Esc</kbd> Close dialogue</span>
+    </footer>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
