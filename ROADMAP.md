@@ -2,7 +2,7 @@
 
 ## 1. Playable settlement foundation
 
-Implemented in this milestone. Walk through Lantern Hollow, cross the river, and speak with two residents. Establish the map data structure, camera, collision, dialogue, health HUD, and pixel-art palette.
+Implemented in this milestone. Walk through Lantern Hollow, cross the river, and speak with two residents. Establish the map data structure, first-person view, collision, dialogue, health HUD, and pixel-art palette.
 
 ## 2. Connected caverns and saves
 

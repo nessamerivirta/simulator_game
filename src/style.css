@@ -43,3 +43,15 @@ progress::-moz-progress-bar { background: #df7e6a; }
 .controls { gap: 18px; flex-wrap: wrap; padding-top: 16px; color: #c4a8ba; font-size: 11px; }
 kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px 5px; background: #1d1725; }
 [hidden] { display: none !important; }
+
+.reticle {
+  position: absolute;
+  left: 50%;
+  top: 45.3%;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid #fbdfb7bb;
+  box-shadow: 0 0 5px #160f16;
+  pointer-events: none;
+}

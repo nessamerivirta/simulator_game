@@ -30,6 +30,7 @@ export interface WorldMap {
   tileSize: number;
   groundAt: (column: number, row: number) => Ground;
   spawn: Point;
+  spawnHeading: number; // Radians, clockwise from east.
   buildings: readonly Building[];
   props: readonly Prop[];
   residents: readonly Resident[];

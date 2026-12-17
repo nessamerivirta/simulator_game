@@ -21,7 +21,8 @@ export const settlement: WorldMap = {
   rows: 46,
   tileSize: 16,
   groundAt,
-  spawn: { x: 448, y: 380 },
+  spawn: { x: 435, y: 380 },
+  spawnHeading: 0.13,
   buildings: [
     { x: 270, y: 261, width: 104, height: 77, roof: 'copper' },
     { x: 518, y: 253, width: 119, height: 81, roof: 'slate' },

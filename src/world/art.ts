@@ -69,59 +69,6 @@ function paintGround(paint: Paint, map: WorldMap) {
   }
 }
 
-const roofColors = {
-  copper: ['#674052', '#8c4d56', '#aa6460'],
-  slate: ['#35405b', '#455474', '#626d8b'],
-  violet: ['#48314f', '#614163', '#826086'],
-};
-
-function paintBuilding(paint: Paint, building: Building) {
-  const { x, y, width, height, roof } = building;
-  const [shade, tile, shine] = roofColors[roof];
-  const front = y + height;
-  paint('#100f1c99', x - 5, y + 8, width + 15, height + 1);
-  paint('#1b1728', x, y, width, height);
-  paint('#553b4b', x + 3, front - 25, width - 6, 23);
-  paint('#775060', x + 3, front - 25, width - 6, 3);
-  paint('#362636', x + 3, front - 5, width - 6, 3);
-  for (let beam = x + 7; beam < x + width - 4; beam += 19) {
-    paint('#2b2132', beam, front - 22, 3, 18);
-    paint('#96646b', beam + 3, front - 20, 1, 13);
-  }
-
-  const roofHeight = height - 23;
-  for (let row = 0; row < roofHeight; row += 4) {
-    const inset = Math.max(0, 10 - row);
-    const span = width - inset * 2;
-    paint(shade, x + inset, y + row, span, Math.min(4, roofHeight - row));
-    paint(row < roofHeight / 2 ? tile : shade, x + inset + 2, y + row, span - 4, 2);
-    for (let seam = x + inset + 5 + row % 8; seam < x + width - inset - 4; seam += 9) {
-      paint(shine, seam, y + row, 4, 1);
-      paint('#24192677', seam + 4, y + row, 1, Math.min(3, roofHeight - row));
-    }
-  }
-  paint(shine, x + 11, y, width - 22, 2);
-  paint('#271e31', x - 2, y + roofHeight - 2, width + 4, 4);
-  paint(shade, x, y + roofHeight - 2, width, 1);
-  paint('#2c2132', x + width - 23, y + 7, 9, 15);
-  paint('#765363', x + width - 25, y + 7, 13, 3);
-
-  const center = x + Math.floor(width / 2);
-  paint('#271b29', center - 7, front - 19, 14, 19);
-  paint('#ab705e', center - 6, front - 18, 12, 2);
-  paint('#423035', center - 4, front - 15, 8, 13);
-  paint('#eaa46a', center + 2, front - 7, 1, 1);
-  paint('#9b6c66', center - 8, front - 2, 16, 2);
-  for (const window of [x + 16, x + width - 26]) {
-    paint('#271c2a', window - 1, front - 19, 12, 12);
-    paint('#a7534c', window, front - 18, 10, 9);
-    paint('#f4a66a', window + 1, front - 17, 8, 6);
-    paint('#ffcf89', window + 2, front - 17, 3, 3);
-    paint('#663743', window + 4, front - 18, 2, 9);
-    paint('#c07d68', window - 1, front - 9, 12, 2);
-  }
-}
-
 function paintCrystal(paint: Paint, x: number, y: number, purple: boolean) {
   const [shadow, body, light, edge] = purple
     ? ['#4b365f', '#8e56a9', '#ce80e3', '#f4b4ff']
@@ -182,19 +129,21 @@ function paintProp(paint: Paint, prop: Prop) {
   }
 }
 
-export function paintWorld(scene: Phaser.Scene, map: WorldMap) {
-  const width = map.columns * map.tileSize;
-  const height = map.rows * map.tileSize;
-  const key = `terrain-${map.name}`;
-  if (!scene.textures.exists(key)) {
-    const texture = scene.textures.createCanvas(key, width, height)!;
-    const paint = painter(texture.context);
-    paintGround(paint, map);
-    for (const building of map.buildings) paintBuilding(paint, building);
-    for (const prop of map.props) paintProp(paint, prop);
-    texture.refresh();
-  }
-  scene.add.image(0, 0, key).setOrigin(0);
+export function groundTexture(map: WorldMap) {
+  const canvas = document.createElement('canvas');
+  canvas.width = map.columns * map.tileSize;
+  canvas.height = map.rows * map.tileSize;
+  const context = canvas.getContext('2d')!;
+  paintGround(painter(context), map);
+  return context.getImageData(0, 0, canvas.width, canvas.height);
+}
+
+export function propTexture(prop: Prop) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 36;
+  canvas.height = 34;
+  paintProp(painter(canvas.getContext('2d')!), { ...prop, x: 18, y: 29 });
+  return canvas;
 }
 
 export function actorTexture(scene: Phaser.Scene, key: string, coat: string, hair: string, stride = 0) {
