@@ -147,10 +147,11 @@ function luminousMotes(scene: T.Scene, time: { value: number }) {
   const seeds: number[] = [];
   const colors: number[] = [];
   const tint = [new T.Color(0x74f4d8), new T.Color(0xa6a0ff), new T.Color(0xffcf84)];
-  for (let i = 0; i < 118; i++) {
+  for (let i = 0; i < 158; i++) {
     const seed = i * 0.754877666 % 1;
-    const x = 426 + seed * 443;
-    const z = 393 + Math.sin(i * 5.37) * (31 + seed * 57);
+    const x = i < 68 ? 426 + seed * 443 : 1095 + seed * 720;
+    const z = i < 68 ? 393 + Math.sin(i * 5.37) * (31 + seed * 57)
+      : 318 + Math.sin(i * 5.37) * (120 + seed * 160);
     coords.push(x, 7 + (i * 13.127 % 106), z);
     seeds.push(seed);
     const color = tint[i % 3];
@@ -197,12 +198,13 @@ function river(scene: T.Scene, map: WorldMap, time: { value: number }) {
   const vertices: number[] = [];
   const size = map.tileSize;
   for (let row = 0; row < map.rows; row++) {
-    for (let col = 0; col < Math.min(map.columns, 72); col++) {
+    for (let col = 0; col < map.columns; col++) {
       if (map.groundAt(col, row) !== 'water') continue;
       const x = col * size;
       const z = row * size;
-      vertices.push(x, -0.8, z, x, -0.8, z + size, x + size, -0.8, z,
-        x + size, -0.8, z, x, -0.8, z + size, x + size, -0.8, z + size);
+      const y = x < 1040 ? -0.8 : (map.heightAt?.(x + size / 2, z + size / 2) ?? 0) - 0.6;
+      vertices.push(x, y, z, x, y, z + size, x + size, y, z,
+        x + size, y, z, x, y, z + size, x + size, y, z + size);
     }
   }
   const geometry = new T.BufferGeometry();
@@ -229,6 +231,12 @@ function river(scene: T.Scene, map: WorldMap, time: { value: number }) {
         vec3 color = mix(teal, mauve, grazing) + grazing * (
           vec3(0.045, 0.43, 0.36) * glint * beacon +
           vec3(0.34, 0.18, 0.035) * glint * exp(-abs(world.z - 415.0) * 0.05));
+        float lake = step(1040.0, world.x);
+        float radius = length((world.xz - vec2(1288.0, 136.0)) * vec2(0.65, 1.0));
+        float shimmer = pow(max(0.0, sin(radius * 0.22 - seconds * 0.7)), 9.0) * exp(-radius / 110.0);
+        color += lake * (vec3(0.033, 0.056, 0.103) * grazing +
+          vec3(0.058, 0.28, 0.26) * glint * 0.32 +
+          vec3(0.14, 0.36, 0.39) * shimmer * 0.5);
         float haze = smoothstep(130.0, 550.0, distance(cameraPosition, world));
         gl_FragColor = vec4(mix(color, vec3(0.028, 0.058, 0.11), haze), 1.0);
         #include <colorspace_fragment>
@@ -273,10 +281,15 @@ export class HollowAtmosphere {
       [507, 341, 66, 26, 13, 0],
       [606, 444, 61, 27, -7, 1], [728, 455, 122, 42, -24, 1],
       [807, 319, 97, 40, -17, 0], [918, 394, 128, 45, -18, 2],
+      [1125, 561, 63, 26, 13, 1], [1160, 596, 103, 37, 17, 2],
+      [1241, 586, 76, 29, -11, 0], [1301, 575, 90, 34, -13, 1],
+      [1367, 528, 56, 20, 10, 1], [1441, 569, 68, 23, -8, 2],
     ]) giantFungus(scene, x, heightAt(x, z), z, height, radius, lean, family);
     for (const [x, z, size, family] of [
       [494, 351, 12, 1], [512, 359, 16, 0], [542, 419, 14, 2],
       [566, 436, 20, 2], [604, 421, 13, 1], [721, 438, 22, 1], [773, 340, 16, 0],
+      [1124, 533, 12, 1], [1213, 558, 15, 2], [1295, 548, 16, 1], [1362, 553, 13, 0],
+      [1215, 170, 12, 0], [1333, 166, 15, 1], [1394, 182, 13, 0],
     ]) fronds(scene, x, heightAt(x, z), z, size, family);
 
     veinTree(scene, 563, heightAt(563, 424), 424);

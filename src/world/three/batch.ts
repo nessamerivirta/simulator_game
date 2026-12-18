@@ -9,7 +9,9 @@ export function batchSettlement(scene: T.Scene, dynamic: ReadonlySet<T.Object3D>
   function visit(object: T.Object3D) {
     if (dynamic.has(object)) return;
     if (object instanceof T.Mesh && !Array.isArray(object.material) && !object.material.transparent) {
-      const key = `${object.material.uuid}/${object.castShadow}/${object.receiveShadow}`;
+      const x = Math.floor(object.matrixWorld.elements[12] / 430);
+      const z = Math.floor(object.matrixWorld.elements[14] / 380);
+      const key = `${object.material.uuid}/${object.castShadow}/${object.receiveShadow}/${x}/${z}`;
       const group = groups.get(key) ?? [];
       group.push(object);
       groups.set(key, group);

@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import type { Point, Prop, WorldMap } from '../types';
 import { box, ground, mesh, palette, pillar, rock, shell } from './CavernGeometry';
+import { reachCliffs, reachCrossing, reachGate, reachObject, ruin } from './ReachArchitecture';
 import { HollowResident } from './HollowResident';
 import { HollowAtmosphere } from './HollowAtmosphere';
 import { batchSettlement } from './batch';
@@ -44,6 +45,9 @@ export class HollowView {
   private readonly viewHost = document.querySelector<HTMLElement>('.game-frame')!;
   private readonly labelHost = document.querySelector<HTMLElement>('#world-labels')!;
   private readonly targets = new Map<string, T.Object3D>();
+  private readonly gates = new Map<string, T.Group>();
+  private readonly lightSources: { position: T.Vector3; color: number; energy: number; reach: number }[] = [];
+  private readonly activeLights: T.PointLight[] = [];
   private readonly residents: { model: HollowResident; index: number }[] = [];
   private readonly look = new T.Vector3();
   private readonly projected = new T.Vector3();
@@ -67,7 +71,7 @@ export class HollowView {
     const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
     const device = debugInfo ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)) : '';
     if (/swiftshader|llvmpipe|software/i.test(device) || !gl.getExtension('EXT_color_buffer_float')) {
-      this.pixelBudget = 570000;
+      this.pixelBudget = 430000;
     }
     this.renderer.domElement.className = 'hollow-view';
     this.renderer.domElement.hidden = true;
@@ -110,17 +114,40 @@ export class HollowView {
     this.light(560, 29, 416, 0x56caac, 2100, 114);
     this.light(566, 89, 428, 0x718ce8, 4600, 193);
     this.light(491, 45, 349, 0x746bd4, 1750, 126);
+    for (const [x, y, z, tint, energy, reach] of [
+      [1090, 52, 233, 0x70acd6, 2850, 190], [1196, 67, 151, 0x467cdb, 4850, 235],
+      [1330, 63, 135, 0x59d9c4, 4200, 180], [1380, 37, 196, 0xb892e3, 3400, 190],
+      [1205, 6, 556, 0x58d9ad, 4050, 195], [1300, 33, 572, 0x937be5, 5450, 215],
+      [1383, 73, 386, 0x67cfe0, 5650, 240], [1360, -56, 390, 0x4365d1, 4750, 215],
+      [1486, 27, 351, 0xfbb36b, 2750, 154], [1563, 42, 366, 0x73c7bc, 3700, 185],
+      [1630, 29, 194, 0x9483d8, 3200, 150], [1700, 31, 356, 0x846bca, 2550, 152],
+      [1722, 35, 475, 0xdd985d, 3900, 200], [1834, 34, 482, 0x5bc3ba, 4170, 190],
+      [1926, 51, 470, 0x997ed9, 5050, 185],
+    ]) this.light(x, y, z, tint, energy, reach);
+    for (let i = 0; i < 8; i++) {
+      const light = new T.PointLight();
+      this.activeLights.push(light);
+      this.scene.add(light);
+    }
     // Several depth-separated wisps soften the crossing and its far rock face.
     this.wisp(575, 8, 427, 0x629eab, 175, 37, 0.19);
     this.wisp(702, 22, 370, 0x8b77c7, 170, 61, 0.35);
     this.wisp(779, 63, 337, 0x9381d4, 185, 87, 0.31);
     this.wisp(862, 24, 426, 0x74c9cf, 226, 58, 0.3);
     this.wisp(987, 80, 382, 0x8e88ce, 240, 110, 0.32);
+    this.wisp(1252, 51, 131, 0x678bc6, 146, 25, 0.26);
+    this.wisp(1358, 53, 121, 0x617bb6, 123, 32, 0.24);
+    this.wisp(1183, 20, 566, 0x519b91, 165, 44, 0.15);
+    this.wisp(1332, 37, 561, 0x7d73b5, 165, 57, 0.23);
+    this.wisp(1292, -15, 376, 0x697bc5, 122, 85, 0.23);
+    this.wisp(1779, 24, 473, 0x6a8ca8, 101, 38, 0.20);
     this.glow(649, 76, 392, 0x62dbd6, 46, 0.32);
     this.glow(562, 73, 424, 0x64cea9, 67, 0.19);
 
     ground(this.scene, map);
-    shell(this.scene);
+    shell(this.scene, map);
+    reachCliffs(this.scene, map);
+    reachCrossing(this.scene, map, this.heightAt);
     shadows(this.scene, map, this.halo);
     stairway(this.scene, this.heightAt);
     crossing(this.scene, this.heightAt);
@@ -128,11 +155,15 @@ export class HollowView {
     plaza(this.scene, this.heightAt);
 
     for (const building of map.buildings) {
-      if (building.x < 1080) dwelling(this.scene, building, this.heightAt);
+      if (building.roof === 'ancient') ruin(this.scene, building, this.heightAt);
+      else dwelling(this.scene, building, this.heightAt);
     }
-    for (const prop of map.props) if (prop.x < 1110) this.prop(prop);
+    for (const gate of map.gates ?? []) this.gates.set(gate.id, reachGate(this.scene, gate, this.heightAt));
+    for (const prop of map.props) this.prop(prop);
     for (const [x, z, height, size] of [[292, 360, 135, 8], [451, 307, 151, 9], [586, 414, 148, 10],
-      [722, 384, 156, 10], [821, 325, 142, 8], [958, 481, 139, 6], [656, 526, 142, 11]]) {
+      [722, 384, 156, 10], [821, 325, 142, 8], [958, 481, 139, 6], [656, 526, 142, 11],
+      [1199, 122, 181, 10], [1311, 99, 194, 12], [1395, 137, 186, 9], [1274, 386, 190, 9],
+      [1192, 541, 152, 8], [1367, 572, 157, 8], [1518, 326, 152, 6], [1871, 473, 109, 5]]) {
       rock(this.scene, x, height + 27, z, size * 2.8, 41, size * 2, palette.cliff, true);
       const hanging = mesh(this.scene, cone, palette.cliff, x, height + 9, z, size, 47, size);
       hanging.rotation.z = Math.PI;
@@ -144,28 +175,34 @@ export class HollowView {
     }
 
     map.residents.forEach((resident, index) => {
-      if (resident.x > 1080) return;
       const model = new HollowResident(resident, this.heightAt(resident.x, resident.y));
       this.scene.add(model.object);
       this.residents.push({ model, index });
     });
     for (const object of map.interactables ?? []) {
-      if (object.x > 1080) continue;
-      const y = this.heightAt(object.x, object.y);
-      box(this.scene, palette.fieldstone, object.x, y + 3.8, object.y, 8, 7.6, 7);
-      const mark = mesh(this.scene, glass, object.kind === 'collect' ? palette.cyan : palette.amber,
-        object.x, y + 8.6, object.y, 3, 1, 2.5);
-      this.targets.set(object.id, mark);
+      this.targets.set(object.id, reachObject(this.scene, object, this.heightAt));
     }
     this.atmosphere = new HollowAtmosphere(this.scene, map);
-    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.residents.map(r => r.model.object)]));
+    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.gates.values(), ...this.residents.map(r => r.model.object)]));
     this.viewHost.insertBefore(this.renderer.domElement, this.viewHost.querySelector('.top-hud'));
   }
 
   private light(x: number, y: number, z: number, color: number, energy: number, distance: number) {
-    const light = new T.PointLight(color, energy, distance);
-    light.position.set(x, y, z);
-    this.scene.add(light);
+    this.lightSources.push({ position: new T.Vector3(x, y, z), color, energy, reach: distance });
+  }
+
+  private updateLights() {
+    const eye = this.camera.position;
+    const visible = this.lightSources.map(source => ({
+      source, distance: source.position.distanceTo(eye) / source.reach,
+    })).sort((a, b) => a.distance - b.distance);
+    for (const [index, light] of this.activeLights.entries()) {
+      const { source } = visible[index];
+      light.position.copy(source.position);
+      light.color.setHex(source.color);
+      light.intensity = source.energy;
+      light.distance = source.reach;
+    }
   }
 
   private glow(x: number, y: number, z: number, color: number, size: number, opacity: number) {
@@ -229,6 +266,14 @@ export class HollowView {
     if (prop.kind === 'crate') box(this.scene, palette.metal, x, floor + 3, z, 8, 6, 7);
   }
 
+  openGate(id: string) {
+    const gate = this.gates.get(id);
+    if (gate) {
+      gate.visible = false;
+      this.lastFrame = '';
+    }
+  }
+
   hideObject(id: string) {
     const object = this.targets.get(id);
     if (object) {
@@ -286,6 +331,7 @@ export class HollowView {
     this.look.set(Math.cos(angle) * Math.cos(tilt), Math.sin(tilt), Math.sin(angle) * Math.cos(tilt))
       .add(this.camera.position);
     this.camera.lookAt(this.look);
+    this.updateLights();
 
     for (const { model } of this.residents) model.updateIdle(time / 1000, origin.x, origin.y);
     // Keep the glow sprites and local light spill on slower GPUs.

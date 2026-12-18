@@ -10,7 +10,7 @@ Implemented. Explore Glassreach by two routes, investigate the Listening Vault, 
 
 ## Visual prototype
 
-Implemented in Lantern Hollow. Use low-poly 3D to explore rock-integrated buildings, terraces, a raised crossing, and a real cavern ceiling. Playtest the settlement and refine its visual language before converting additional regions.
+Implemented across Lantern Hollow and Glassreach. Explore rock-integrated buildings, terraces, raised crossings, a high cavern ceiling, Stillwater Lake, the fungal grove, and the ruins in the same low-poly 3D renderer.
 
 ## 3. The missing investigator
 

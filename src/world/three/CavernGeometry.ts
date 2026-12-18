@@ -59,15 +59,22 @@ export function ground(scene: T.Scene, map: WorldMap) {
     stone: 0x4c5858, path: 0x69625b, bridge: 0x6a6153, wall: 0x31464c,
     water: 0x22484c, chasm: 0x182c34, moss: 0x364f47,
   };
-  function vertex(col: number, row: number): [number, number, number] {
+  function vertex(col: number, row: number, faceCol: number, faceRow: number): [number, number, number] {
     const x = col * size + Math.sin(col * 1.71 + row * 2.9) * 3;
     const z = row * size + Math.sin(col * 3.35 + row * 1.2) * 3;
-    return [x, (map.heightAt?.(x, z) ?? 0) + Math.sin(x * 0.13 + z * 0.11) * 0.46, z];
+    const terrain = map.groundAt(faceCol, faceRow);
+    const sampled = map.groundAt(Math.floor(x / size), Math.floor(z / size));
+    const discontinuity = (terrain !== sampled) &&
+      (terrain === 'chasm' || sampled === 'chasm' || terrain === 'water' || sampled === 'water');
+    const sampleX = discontinuity ? T.MathUtils.clamp(x, faceCol * size + 0.1, (faceCol + 1) * size - 0.1) : x;
+    const sampleZ = discontinuity ? T.MathUtils.clamp(z, faceRow * size + 0.1, (faceRow + 1) * size - 0.1) : z;
+    return [x, (map.heightAt?.(sampleX, sampleZ) ?? 0) + Math.sin(x * 0.13 + z * 0.11) * 0.46, z];
   }
   for (let row = 0; row < map.rows; row++) {
-    for (let col = 0; col < Math.min(map.columns, 72); col++) {
+    for (let col = 0; col < map.columns; col++) {
       const tile = map.groundAt(col, row);
-      const points = [vertex(col, row), vertex(col, row + 1), vertex(col + 1, row), vertex(col + 1, row + 1)];
+      const points = [vertex(col, row, col, row), vertex(col, row + 1, col, row),
+        vertex(col + 1, row, col, row), vertex(col + 1, row + 1, col, row)];
       const color = new T.Color(tones[tile]);
       for (const triangle of [[0, 1, 2], [2, 1, 3]]) {
         const tint = color.clone().multiplyScalar(0.93 + 0.17 * Math.sin(col * 5 + row * 8 + triangle[0]));
@@ -90,8 +97,9 @@ export function ground(scene: T.Scene, map: WorldMap) {
   scene.add(terrain);
 }
 
-export function shell(scene: T.Scene) {
-  for (let i = 0; i < 21; i++) {
+export function shell(scene: T.Scene, map: WorldMap) {
+  const end = map.columns * map.tileSize;
+  for (let i = 0; i <= Math.ceil(end / 58); i++) {
     const x = i * 58;
     for (const z of [40 + Math.sin(i * 1.4) * 14, 690 + Math.cos(i * 1.3) * 18]) {
       rock(scene, x, 125, z, 66, 207 + Math.sin(i) * 43, 62, i % 3 ? cliff : stone, true);
@@ -105,10 +113,10 @@ export function shell(scene: T.Scene) {
   for (let i = 0; i < 10; i++) {
     const z = 45 + i * 68;
     rock(scene, 37, 89, z, 75, 151, 59, i % 3 ? cliff : deepStone, true);
-    if (i !== 3 && i !== 7) rock(scene, 1098, 118, z, 67, 151, 50, deepStone, true);
+    rock(scene, end + 4, 102, z, 75, 181, 59, deepStone, true);
   }
   for (const [x, z, height, width] of [[189, 133, 186, 36], [485, 118, 274, 42],
-    [682, 541, 156, 23], [975, 478, 180, 34], [1012, 282, 248, 32]]) {
+    [682, 541, 156, 23], [975, 478, 180, 34], [1012, 282, 248, 32], [1266, 79, 194, 27], [1408, 628, 205, 38], [1680, 605, 180, 31]]) {
     rock(scene, x, height * 0.44, z, width, height * 0.65, width, cliff, true);
     rock(scene, x + 9, height * 0.65, z - 7, width * 0.62, height * 0.61, width * 0.7, stone);
   }

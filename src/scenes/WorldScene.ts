@@ -190,7 +190,7 @@ export class WorldScene extends Phaser.Scene {
   private renderWorld(time: number) {
     const origin = this.player.body.center;
     const eye = this.player.eyeHeight + this.sway.height;
-    const useHollow = this.hollow !== undefined && origin.x < 1040;
+    const useHollow = this.hollow !== undefined;
     this.hollow?.setVisible(useHollow);
     if (useHollow) {
       this.hollow?.render(origin, this.player.heading, this.pitch, eye, this.menu.fov, time);
@@ -240,6 +240,7 @@ export class WorldScene extends Phaser.Scene {
   private openGate(id: string) {
     this.collision.openGate(id);
     this.view.openGate(id);
+    this.hollow?.openGate(id);
   }
 
   private talk(resident: Resident, lines = resident.dialogue) {
