@@ -14,7 +14,7 @@ const glass = new T.OctahedronGeometry(1);
 const skin = new T.MeshStandardMaterial({ color: 0xbb9381, roughness: 0.95 });
 const cloth = new T.MeshStandardMaterial({ color: 0x343543, roughness: 0.96 });
 const foliage = new T.MeshStandardMaterial({
-  color: 0x6bb2a0, emissive: 0x246e65, emissiveIntensity: 0.8, roughness: 0.83, flatShading: true,
+  color: 0x69c4ab, emissive: 0x268e7a, emissiveIntensity: 1.05, roughness: 0.83, flatShading: true,
 });
 const stems = new T.MeshStandardMaterial({ color: 0x445d54, roughness: 0.92, flatShading: true });
 
@@ -55,12 +55,12 @@ export class HollowView {
     this.renderer.domElement.hidden = true;
 
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.31;
-    this.scene.background = new T.Color(0x142932);
-    this.scene.fog = new T.FogExp2(0x172b36, 0.0016);
-    this.scene.add(new T.HemisphereLight(0xb9e8e4, 0x775c5b, 1.65));
+    this.renderer.toneMappingExposure = 1.25;
+    this.scene.background = new T.Color(0x182439);
+    this.scene.fog = new T.FogExp2(0x273650, 0.00225);
+    this.scene.add(new T.HemisphereLight(0x8cdbed, 0x71557e, 1.42));
 
-    const shaft = new T.DirectionalLight(0x8edbd7, 1.8);
+    const shaft = new T.DirectionalLight(0x78cad6, 1.65);
     shaft.position.set(550, 170, 265);
     shaft.target.position.set(431, 0, 400);
     this.scene.add(shaft, shaft.target);
@@ -68,7 +68,15 @@ export class HollowView {
     this.light(621, 53, 408, 0xffb67d, 3900, 205);
     this.light(292, 49, 369, 0xffbc85, 3700, 183);
     this.light(690, 96, 352, 0x69cdd7, 5300, 225);
-    this.light(826, 43, 389, 0xffbb7a, 3800, 220);
+    this.light(826, 43, 389, 0xffae66, 3800, 220);
+    this.light(576, 88, 339, 0xa078ed, 3400, 175);
+    // Several depth-separated wisps soften the crossing and its far rock face.
+    this.wisp(575, 8, 427, 0x629eab, 175, 37, 0.19);
+    this.wisp(702, 22, 370, 0x8b77c7, 170, 61, 0.35);
+    this.wisp(779, 63, 337, 0x9381d4, 185, 87, 0.31);
+    this.wisp(862, 24, 426, 0x74c9cf, 226, 58, 0.3);
+    this.wisp(987, 80, 382, 0x8e88ce, 240, 110, 0.32);
+    this.glow(649, 76, 392, 0x62dbd6, 46, 0.40);
 
     ground(this.scene, map);
     shell(this.scene);
@@ -139,6 +147,16 @@ export class HollowView {
     this.scene.add(sprite);
   }
 
+  private wisp(x: number, y: number, z: number, color: number, width: number, height: number, opacity: number) {
+    const mist = new T.Sprite(new T.SpriteMaterial({
+      map: this.halo, color, transparent: true, opacity, depthWrite: false,
+      blending: T.AdditiveBlending, fog: false,
+    }));
+    mist.position.set(x, y, z);
+    mist.scale.set(width, height, 1);
+    this.scene.add(mist);
+  }
+
   private crystals(x: number, y: number, z: number, scale: number, purple: boolean, hanging = false) {
     const color = purple ? palette.violet : palette.cyan;
     for (const [dx, dz, length, tilt] of [[0, 0, 1.45, 0.14], [-0.36, 0.1, 0.92, 0.42], [0.35, -0.12, 0.73, -0.38]]) {
@@ -150,7 +168,7 @@ export class HollowView {
       mesh(group, tip, color, 0, scale * length * 1.01, 0, scale * 0.24, scale * 0.48, scale * 0.24);
       this.scene.add(group);
     }
-    this.glow(x, y + scale * (hanging ? -0.5 : 0.55), z, purple ? 0x7384e1 : 0x48dec3, scale * 5, 0.26);
+    this.glow(x, y + scale * (hanging ? -0.5 : 0.55), z, purple ? 0x7384e1 : 0x48dec3, scale * 6, 0.37);
   }
 
   private fungi(x: number, y: number, z: number, scale: number) {
@@ -174,7 +192,7 @@ export class HollowView {
       pillar(this.scene, x, z, floor, 20, 1.5);
       box(this.scene, palette.metal, x, floor + 22, z, 5.6, 1.8, 5.6);
       mesh(this.scene, glass, palette.amber, x, floor + 19.3, z, 2.1, 4.1, 2.1);
-      this.glow(x, floor + 20, z, 0xffa456, 25, 0.37);
+      this.glow(x, floor + 20, z, 0xff9543, 29, 0.50);
     }
     if (prop.kind === 'ruin') rock(this.scene, x, floor + 4, z, 8, 9, 7, palette.stone);
     if (prop.kind === 'crate') box(this.scene, palette.metal, x, floor + 3, z, 8, 6, 7);
