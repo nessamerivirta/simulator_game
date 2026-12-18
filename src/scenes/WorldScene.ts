@@ -144,7 +144,7 @@ export class WorldScene extends Phaser.Scene {
     const useHollow = this.hollow !== undefined && origin.x < 1040;
     this.hollow?.setVisible(useHollow);
     if (useHollow) {
-      this.hollow?.render(origin, this.player.heading, this.pitch, this.player.eyeHeight, this.menu.fov);
+      this.hollow?.render(origin, this.player.heading, this.pitch, this.player.eyeHeight, this.menu.fov, time);
     } else {
       this.view.setFov(this.menu.fov);
       this.view.render(origin, this.player.heading, time, this.pitch, this.player.eyeHeight);

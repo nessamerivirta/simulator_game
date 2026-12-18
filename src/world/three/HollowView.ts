@@ -1,6 +1,7 @@
 import * as T from 'three';
 import type { Point, Prop, WorldMap } from '../types';
 import { box, ground, mesh, palette, pillar, rock, shell } from './CavernGeometry';
+import { HollowAtmosphere } from './HollowAtmosphere';
 import { batchSettlement } from './batch';
 import { beacon, crossing, dwelling, plaza, shadows, stairway } from './HollowArchitecture';
 
@@ -43,7 +44,11 @@ export class HollowView {
   private readonly look = new T.Vector3();
   private readonly projected = new T.Vector3();
   private lastFrame = '';
+  private previousTick = 0;
+  private slowTicks = 0;
+  private pixelBudget = 1050000;
   private readonly halo = glowTexture();
+  private readonly atmosphere: HollowAtmosphere;
   private readonly heightAt: (x: number, y: number) => number;
   private width = 0;
   private height = 0;
@@ -56,20 +61,20 @@ export class HollowView {
 
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.25;
-    this.scene.background = new T.Color(0x182439);
-    this.scene.fog = new T.FogExp2(0x273650, 0.00225);
-    this.scene.add(new T.HemisphereLight(0x8cdbed, 0x71557e, 1.42));
+    this.scene.background = new T.Color(0x101a34);
+    this.scene.fog = new T.FogExp2(0x233555, 0.00195);
+    this.scene.add(new T.HemisphereLight(0x6daac9, 0x704674, 1.06));
 
-    const shaft = new T.DirectionalLight(0x78cad6, 1.65);
+    const shaft = new T.DirectionalLight(0x66c7d9, 1.5);
     shaft.position.set(550, 170, 265);
     shaft.target.position.set(431, 0, 400);
     this.scene.add(shaft, shaft.target);
-    this.light(466, 33, 398, 0xffb169, 2850, 170);
-    this.light(621, 53, 408, 0xffb67d, 3900, 205);
+    this.light(466, 33, 398, 0xffac62, 3350, 170);
+    this.light(621, 53, 408, 0xffb474, 4250, 205);
     this.light(292, 49, 369, 0xffbc85, 3700, 183);
     this.light(690, 96, 352, 0x69cdd7, 5300, 225);
     this.light(826, 43, 389, 0xffae66, 3800, 220);
-    this.light(576, 88, 339, 0xa078ed, 3400, 175);
+    this.light(576, 75, 414, 0xb575ef, 5600, 190);
     // Several depth-separated wisps soften the crossing and its far rock face.
     this.wisp(575, 8, 427, 0x629eab, 175, 37, 0.19);
     this.wisp(702, 22, 370, 0x8b77c7, 170, 61, 0.35);
@@ -127,6 +132,7 @@ export class HollowView {
         object.x, y + 8.6, object.y, 3, 1, 2.5);
       this.targets.set(object.id, mark);
     }
+    this.atmosphere = new HollowAtmosphere(this.scene, map);
     batchSettlement(this.scene, new Set([...this.targets.values(), ...this.residents.map(r => r.object)]));
     this.viewHost.insertBefore(this.renderer.domElement, this.viewHost.querySelector('.top-hud'));
   }
@@ -213,17 +219,28 @@ export class HollowView {
     }
   }
 
-  render(origin: Point, angle: number, pitch: number, eyeHeight: number, fov: number) {
+  render(origin: Point, angle: number, pitch: number, eyeHeight: number, fov: number, time: number) {
     const width = this.viewHost.clientWidth;
     const height = this.viewHost.clientHeight;
     if (!width || !height) return;
-    const frame = `${width}:${height}:${origin.x}:${origin.y}:${angle}:${pitch}:${eyeHeight}:${fov}`;
-    if (frame === this.lastFrame) return;
+    const delta = time - this.previousTick;
+    this.previousTick = time;
+    this.slowTicks = delta > 49 && delta < 450 ? this.slowTicks + 1 : Math.max(0, this.slowTicks - 1);
+    if (this.slowTicks >= 12 && this.pixelBudget > 570000) {
+      this.pixelBudget = Math.max(570000, this.pixelBudget * 0.78);
+      this.slowTicks = 0;
+      this.width = 0;
+    }
+    // Camera motion stays frame-rate independent. Idle ambience refreshes at 20 Hz.
+    const animation = Math.floor(time / 50);
+    const frame = `${width}:${height}:${origin.x}:${origin.y}:${angle}:${pitch}:${eyeHeight}:${fov}:${animation}`;
+    if (frame === this.lastFrame && this.width === width) return;
     this.lastFrame = frame;
+    this.atmosphere.update(time / 1000);
     if (width !== this.width || height !== this.height) {
       this.width = width;
       this.height = height;
-      const density = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1050000 / (width * height)));
+      const density = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(this.pixelBudget / (width * height)));
       this.renderer.setPixelRatio(density);
       this.renderer.setSize(width, height, false);
       this.camera.aspect = width / height;
