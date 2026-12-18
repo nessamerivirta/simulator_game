@@ -1,0 +1,103 @@
+import * as T from 'three';
+import type { WorldMap } from '../types';
+
+const stone = new T.MeshStandardMaterial({ color: 0x53616b, roughness: 0.96, flatShading: true });
+const cliff = new T.MeshStandardMaterial({ color: 0x384950, roughness: 0.98, flatShading: true });
+const deepStone = new T.MeshStandardMaterial({ color: 0x293d49, roughness: 1, flatShading: true });
+const fieldstone = new T.MeshStandardMaterial({ color: 0x7d7770, roughness: 0.91, flatShading: true });
+const metal = new T.MeshStandardMaterial({ color: 0x71624b, roughness: 0.66, metalness: 0.28 });
+const recess = new T.MeshStandardMaterial({ color: 0x15282b, roughness: 0.92 });
+const amber = new T.MeshStandardMaterial({ color: 0xffc48a, emissive: 0xffa141, emissiveIntensity: 1.65 });
+const cyan = new T.MeshStandardMaterial({ color: 0x64bfbd, emissive: 0x26a8a8, emissiveIntensity: 0.65, flatShading: true });
+const violet = new T.MeshStandardMaterial({ color: 0x9a8bc1, emissive: 0x6953a9, emissiveIntensity: 0.53, flatShading: true });
+
+export const palette = { stone, cliff, deepStone, fieldstone, metal, recess, amber, cyan, violet };
+const cube = new T.BoxGeometry();
+const boulder = new T.IcosahedronGeometry(1, 0);
+const boulderDetail = new T.IcosahedronGeometry(1, 1);
+const column = new T.CylinderGeometry(0.65, 0.93, 1, 7);
+
+export function mesh(parent: T.Object3D, geometry: T.BufferGeometry, material: T.Material,
+  x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) {
+  const object = new T.Mesh(geometry, material);
+  object.position.set(x, y, z);
+  object.scale.set(sx, sy, sz);
+  parent.add(object);
+  return object;
+}
+
+export function box(parent: T.Object3D, material: T.Material,
+  x: number, y: number, z: number, sx: number, sy: number, sz: number) {
+  return mesh(parent, cube, material, x, y, z, sx, sy, sz);
+}
+
+export function rock(parent: T.Object3D, x: number, y: number, z: number,
+  sx: number, sy: number, sz: number, material = cliff, detailed = false) {
+  const object = mesh(parent, detailed ? boulderDetail : boulder, material, x, y, z, sx, sy, sz);
+  object.rotation.y = Math.sin(x + z) * Math.PI;
+  return object;
+}
+
+export function pillar(parent: T.Object3D, x: number, z: number, bottom: number, height: number, width: number) {
+  return mesh(parent, column, stone, x, bottom + height / 2, z, width, height, width);
+}
+
+// Terrain is built as irregular triangles with per-face mineral and path colors.
+export function ground(scene: T.Scene, map: WorldMap) {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const size = map.tileSize;
+  const tones = {
+    stone: 0x4c5858, path: 0x69625b, bridge: 0x6a6153, wall: 0x31464c,
+    water: 0x22484c, chasm: 0x182c34, moss: 0x364f47,
+  };
+  function vertex(col: number, row: number): [number, number, number] {
+    const x = col * size + Math.sin(col * 1.71 + row * 2.9) * 3;
+    const z = row * size + Math.sin(col * 3.35 + row * 1.2) * 3;
+    return [x, (map.heightAt?.(x, z) ?? 0) + Math.sin(x * 0.13 + z * 0.11) * 0.46, z];
+  }
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < Math.min(map.columns, 72); col++) {
+      const tile = map.groundAt(col, row);
+      const points = [vertex(col, row), vertex(col, row + 1), vertex(col + 1, row), vertex(col + 1, row + 1)];
+      const color = new T.Color(tones[tile]);
+      for (const triangle of [[0, 1, 2], [2, 1, 3]]) {
+        const tint = color.clone().multiplyScalar(0.93 + 0.17 * Math.sin(col * 5 + row * 8 + triangle[0]));
+        for (const index of triangle) {
+          const point = points[index];
+          positions.push(point[0], point[1] - (tile === 'water' ? 2 : 0), point[2]);
+          colors.push(tint.r, tint.g, tint.b);
+        }
+      }
+    }
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  scene.add(new T.Mesh(geometry, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, flatShading: true })));
+}
+
+export function shell(scene: T.Scene) {
+  for (let i = 0; i < 21; i++) {
+    const x = i * 58;
+    for (const z of [40 + Math.sin(i * 1.4) * 14, 690 + Math.cos(i * 1.3) * 18]) {
+      rock(scene, x, 93, z, 62, 155 + Math.sin(i) * 32, 54, i % 3 ? cliff : stone, true);
+      rock(scene, x + 17, 18, z, 33, 54, 38, deepStone);
+    }
+    for (const z of [110, 228, 352, 490, 625]) {
+      const y = 197 + Math.sin(i * 0.66 + z) * 26 + Math.sin(z / 110) * 37;
+      rock(scene, x, y, z, 69, 47, 105, i % 4 === 1 ? stone : deepStone, true);
+    }
+  }
+  for (let i = 0; i < 10; i++) {
+    const z = 45 + i * 68;
+    rock(scene, 37, 89, z, 75, 151, 59, i % 3 ? cliff : deepStone, true);
+    if (i !== 3 && i !== 7) rock(scene, 1098, 118, z, 67, 151, 50, deepStone, true);
+  }
+  for (const [x, z, height, width] of [[189, 133, 186, 36], [485, 118, 207, 32],
+    [682, 541, 156, 23], [975, 478, 180, 34], [1012, 282, 181, 26]]) {
+    rock(scene, x, height * 0.44, z, width, height * 0.65, width, cliff, true);
+    rock(scene, x + 9, height * 0.65, z - 7, width * 0.62, height * 0.61, width * 0.7, stone);
+  }
+}

@@ -134,3 +134,5 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
 #menu-notice { color: #efb17b; }
 #menu-entries h3 { margin: 20px 0 5px; color: var(--teal); }
 #menu-entries p { line-height: 1.5; }
+
+.hollow-view { position: absolute; inset: 0; pointer-events: none; }

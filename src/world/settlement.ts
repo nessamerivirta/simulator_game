@@ -1,3 +1,4 @@
+import { hollowHeight } from './terraces';
 import { reachAreas, reachBuildings, reachColumns, reachGates, reachGround, reachHeight, reachObjects, reachProps } from './glassreach';
 import type { Ground, WorldMap } from './types';
 
@@ -27,7 +28,7 @@ export const settlement: WorldMap = {
   rows: 46,
   tileSize: 16,
   groundAt,
-  heightAt: reachHeight,
+  heightAt: (x, y) => hollowHeight(x, y) + reachHeight(x, y),
   heightFieldStartX: 1030,
   spawn: { x: 414, y: 391 },
   spawnHeading: 0.27,

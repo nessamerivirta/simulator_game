@@ -4,7 +4,7 @@ import { settlement } from './world/settlement';
 import './style.css';
 
 new Phaser.Game({
-  type: Phaser.AUTO,
+  type: Phaser.CANVAS,
   parent: 'game',
   width: 480,
   height: 288,

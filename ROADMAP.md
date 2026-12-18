@@ -8,6 +8,10 @@ Implemented. Walk through Lantern Hollow, cross the river, and speak with two re
 
 Implemented. Explore Glassreach by two routes, investigate the Listening Vault, and discover a concealed passage. Establish item collection, inspection, a knowledge journal, reusable gates and mechanisms, PC movement controls, and a pause menu. Add the Needle Crossing, high shelf, lower grove, and Echo Niche using a terrain height field, plus viewport-filling play and a dedicated title menu.
 
+## Visual prototype
+
+Implemented in Lantern Hollow. Use low-poly 3D to explore rock-integrated buildings, terraces, a raised crossing, and a real cavern ceiling. Playtest the settlement and refine its visual language before converting additional regions.
+
 ## 3. Persistent discoveries and regional boundaries
 
 Add versioned local saves for settings, discoveries, items, and world changes. Load areas at defined boundaries as the world grows. Develop routes that reconnect and rewards that make earlier spaces worth revisiting.

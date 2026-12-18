@@ -37,7 +37,7 @@ The build type-checks TypeScript and generates a static site in `dist/`. The rel
 
 ## Current development status
 
-Lantern Hollow retains the river crossing and its two residents. Two routes lead into Glassreach. Explore the high shelf, descend into the bioluminescent Gloam Grove, or cross the ravine on the elevated Needle Crossing. The Echo Niche sits behind a broken wall north of the Listening Vault. You can approach its mechanism or gather clues and a key item in any order. Inspections and discoveries enter the journal. Actions that open gates affect rendering and collision together.
+Lantern Hollow is the low-poly 3D proof of concept. Homes are carved into rock under a faceted cavern ceiling, with stairs rising to the upper dwellings and a raised crossing beneath a beacon arch. The existing river crossing and its two residents remain playable. The rest of the map still uses the original raycaster, so the visual style changes at the edge of Glassreach. The raycaster is also the fallback when the 3D renderer cannot start. Two routes lead into Glassreach. Explore the high shelf, descend into the bioluminescent Gloam Grove, or cross the ravine on the elevated Needle Crossing. The Echo Niche sits behind a broken wall north of the Listening Vault. You can approach its mechanism or gather clues and a key item in any order. Inspections and discoveries enter the journal. Actions that open gates affect rendering and collision together.
 
 Progress and settings live for the current browser session and reset on reload. The renderer draws slopes, ledges, and a lowered chasm floor from the terrain height field. The player follows the ground elevation, with planar collision keeping the chasm edges solid. Jump and crouch affect eye height and movement, without stacked walkable levels or falling into the chasm. The region uses original placeholder pixel art and synthesized sound. Its sections are authored separately and share one runtime map.
 
@@ -45,10 +45,11 @@ Progress and settings live for the current browser session and reset on reload. 
 
 | Path | Responsibility |
 | --- | --- |
-| `src/main.ts` | Phaser and Arcade Physics configuration |
+| `src/main.ts` | Phaser input, scene lifecycle, and Arcade Physics configuration |
 | `src/scenes/WorldScene.ts` | Connects input, movement, region data, and interactions |
 | `src/entities/Player.ts` | Player movement, eye height, physics body, and health |
 | `src/world/settlement.ts`, `glassreach.ts` | Authored areas, terrain, inhabitants, and puzzle objects |
+| `src/world/three/` | Three.js settlement geometry, lighting, and viewport renderer |
 | `src/world/FirstPersonView.ts`, `CavernBackdrop.ts`, `collision.ts` | First-person rendering, illustrated panorama, and static colliders |
 | `src/exploration/` | Items, discoveries, gates, and synthesized ambience |
 | `src/ui/` | HUD, dialogue, journal, inventory, and pause settings |

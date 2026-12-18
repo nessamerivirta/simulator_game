@@ -6,6 +6,7 @@ import { Dialogue } from '../ui/dialogue';
 import { ExpeditionMenu } from '../ui/ExpeditionMenu';
 import { Hud } from '../ui/hud';
 import { createColliders } from '../world/collision';
+import { HollowView } from '../world/three/HollowView';
 import { FirstPersonView } from '../world/FirstPersonView';
 import type { Interactable, Resident, WorldMap } from '../world/types';
 
@@ -15,6 +16,7 @@ type Control = 'W' | 'A' | 'S' | 'D' | 'E' | 'SHIFT' | 'CTRL';
 export class WorldScene extends Phaser.Scene {
   private player!: Player;
   private view!: FirstPersonView;
+  private hollow?: HollowView;
   private collision!: ReturnType<typeof createColliders>;
   private readonly hud = new Hud();
   private readonly dialogue = new Dialogue();
@@ -39,6 +41,12 @@ export class WorldScene extends Phaser.Scene {
     this.collision = createColliders(this, this.map);
     this.physics.add.collider(this.player.position, this.collision.solids);
     this.view = new FirstPersonView(this, this.map);
+    try {
+      this.hollow = new HollowView(this.map);
+    } catch (error) {
+      console.info('Using the compatible first-person renderer.', error);
+    }
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hollow?.dispose());
     this.hud.setHealth(this.player.health, this.player.maxHealth);
 
     const keyboard = this.input.keyboard!;
@@ -79,7 +87,7 @@ export class WorldScene extends Phaser.Scene {
 
   update(time: number, delta: number) {
     if (!this.started) {
-      this.view.render(this.player.body.center, this.player.heading, time);
+      this.renderWorld(time);
       return;
     }
     const { W, A, S, D, E, SHIFT, CTRL } = this.keys;
@@ -128,8 +136,19 @@ export class WorldScene extends Phaser.Scene {
       this.ambience.echo(142);
     }
     this.ambience.setLevel(this.menu.volume);
-    this.view.setFov(this.menu.fov);
-    this.view.render(this.player.body.center, this.player.heading, time, this.pitch, this.player.eyeHeight);
+    this.renderWorld(time);
+  }
+
+  private renderWorld(time: number) {
+    const origin = this.player.body.center;
+    const useHollow = this.hollow !== undefined && origin.x < 1040;
+    this.hollow?.setVisible(useHollow);
+    if (useHollow) {
+      this.hollow?.render(origin, this.player.heading, this.pitch, this.player.eyeHeight, this.menu.fov);
+    } else {
+      this.view.setFov(this.menu.fov);
+      this.view.render(origin, this.player.heading, time, this.pitch, this.player.eyeHeight);
+    }
   }
 
   private handleMenuKey(event: KeyboardEvent) {
@@ -166,7 +185,10 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     const result = this.expedition.interact(target);
-    if (!this.expedition.visible(target)) this.view.hideObject(target.id);
+    if (!this.expedition.visible(target)) {
+      this.view.hideObject(target.id);
+      this.hollow?.hideObject(target.id);
+    }
     if (result.openedGate) {
       this.collision.openGate(result.openedGate);
       this.view.openGate(result.openedGate);
