@@ -136,3 +136,15 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
 #menu-entries p { line-height: 1.5; }
 
 .hollow-view { position: absolute; inset: 0; pointer-events: none; }
+
+#dialogue-options { display: grid; gap: 5px; margin: 8px 0 12px; }
+#dialogue-options:empty { display: none; }
+#dialogue-options button {
+  text-align: left;
+  background: #211a2d;
+  border: 1px solid #624b67;
+  color: #ffe4c7;
+  padding: 6px 9px;
+  cursor: pointer;
+}
+#dialogue-options button:is(:hover, :focus-visible) { border-color: var(--teal); }

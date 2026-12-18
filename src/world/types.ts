@@ -22,6 +22,7 @@ export interface Resident extends Point {
   name: string;
   coat: string;
   dialogue: readonly string[];
+  topics?: readonly Topic[];
 }
 
 export interface WorldMap {
@@ -49,10 +50,27 @@ export interface Discovery {
   text: string;
 }
 
+export interface Topic {
+  label: string;
+  dialogue: readonly string[];
+  discovery?: Discovery;
+}
+
+export interface ResonancePuzzle {
+  id: string;
+  gate: string;
+  symbols: readonly string[];
+  rings: readonly { label: string; solution: string }[];
+  instruction: string;
+  failure: string;
+  success: Discovery;
+}
+
 export type Interactable = Point & { id: string; name: string } & (
   | { kind: 'inspect'; discovery: Discovery }
   | { kind: 'collect'; item: string; description: string }
   | { kind: 'mechanism'; gate: string; requires?: string; hint: string; success: Discovery }
+  | { kind: 'puzzle'; puzzle: ResonancePuzzle }
   | { kind: 'gate'; gate: string; hint: string }
 );
 

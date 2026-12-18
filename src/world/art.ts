@@ -216,7 +216,7 @@ export function objectTexture(kind: import('./types').Interactable['kind']) {
   canvas.height = 31;
   const draw = painter(canvas.getContext('2d')!);
   draw('#141322', 2, 26, 24, 4);
-  if (kind === 'mechanism') {
+  if (kind === 'mechanism' || kind === 'puzzle') {
     draw('#38345e', 6, 8, 16, 20);
     draw('#7964a0', 8, 4, 12, 21);
     draw('#ac9bd2', 10, 4, 8, 2);

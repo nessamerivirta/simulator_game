@@ -21,7 +21,7 @@ Open the URL Vite prints in a desktop browser. Choose **Enter Lantern Hollow** f
 | Mouse | Look horizontally and vertically |
 | Arrow keys | Move forward or backward and turn without mouse capture |
 | Space / Shift / Ctrl | Jump / hold to sprint / hold to crouch |
-| E | Talk, inspect, collect, or use the object in front of you |
+| E / 1–4 | Interact or advance dialogue / choose a reply or a relay option |
 | Tab / J | Inventory / discovery journal |
 | Esc | Close dialogue or a menu, or pause and release the mouse |
 | F | Toggle fullscreen |
@@ -39,7 +39,9 @@ The build type-checks TypeScript and generates a static site in `dist/`. The rel
 
 Lantern Hollow is the low-poly 3D proof of concept. Homes are carved into rock under a faceted cavern ceiling, with stairs rising to the upper dwellings and a raised crossing beneath an inscribed beacon arch. Luminous fungi shelter the plaza, while drifting spores, layered mist, and animated river glints carry the glow toward the crossing. The existing river crossing and its two residents remain playable. The rest of the map still uses the original raycaster, so the visual style changes at the edge of Glassreach. The raycaster is also the fallback when the 3D renderer cannot start. The Vein Tree anchors the plaza. Its local light, the beacon, and nearby fungi light the stone, while residents have individual clothing and idle poses. Static shadow maps and material batching keep much of the scene reusable. On slower hardware the 3D view reduces resolution and can skip the bloom pass. Two routes lead into Glassreach. Explore the high shelf, descend into the bioluminescent Gloam Grove, or cross the ravine on the elevated Needle Crossing. The Echo Niche sits behind a broken wall north of the Listening Vault. You can approach its mechanism or gather clues and a key item in any order. Inspections and discoveries enter the journal. Actions that open gates affect rendering and collision together.
 
-Progress and settings live for the current browser session and reset on reload. The renderer draws slopes, ledges, and a lowered chasm floor from the terrain height field. The player follows the ground elevation, with planar collision keeping the chasm edges solid. Jump and crouch affect eye height and movement, without stacked walkable levels or falling into the chasm. The region uses original placeholder pixel art and synthesized sound. Its sections are authored separately and share one runtime map.
+The beacon has started missing a beat, and Iven disappeared while investigating it. Ask Mara or Oren about either, or follow the physical clues around Stillwater Lake and Gloam Grove. The Listening Vault’s three-ring relay unlocks the archive on the southeast trail. Iven’s recording is inside, along with a sealed conduit to a future region. The Silt Cut and spore survey are optional detours.
+
+Progress autosaves to one local slot in the current browser. Use **Save expedition** in the pause menu for a manual save, or choose **Continue expedition** after reloading. The save records your position, clues, inventory, relay settings, and opened passages. Graphical and audio settings are session-based. Walking adds gentle camera sway that respects reduced-motion preferences. The renderer draws slopes, ledges, and a lowered chasm floor from the terrain height field. The player follows the ground elevation, with planar collision keeping the chasm edges solid. Jump and crouch affect eye height and movement, without stacked walkable levels or falling into the chasm. The region uses original placeholder pixel art and synthesized sound. Its sections are authored separately and share one runtime map.
 
 ## Project structure
 
@@ -51,7 +53,7 @@ Progress and settings live for the current browser session and reset on reload. 
 | `src/world/settlement.ts`, `glassreach.ts` | Authored areas, terrain, inhabitants, and puzzle objects |
 | `src/world/three/` | Three.js settlement geometry, lighting, and viewport renderer |
 | `src/world/FirstPersonView.ts`, `CavernBackdrop.ts`, `collision.ts` | First-person rendering, illustrated panorama, and static colliders |
-| `src/exploration/` | Items, discoveries, gates, and synthesized ambience |
+| `src/exploration/` | Items, discoveries, gates, local saves, and synthesized ambience |
 | `src/ui/` | HUD, dialogue, journal, inventory, and pause settings |
 
 Add world objects through the typed interaction records in `src/world/types.ts`. A mechanism can require a named item, reveal a gate by ID, and record a discovery. Additional regions can supply their own terrain and content without changing the player or UI modules.

@@ -53,6 +53,9 @@ export class HollowView {
   private pixelBudget = 1050000;
   private readonly halo = glowTexture();
   private readonly atmosphere: HollowAtmosphere;
+  private readonly beaconSignal: T.MeshStandardMaterial;
+  private readonly beaconWarm = new T.Color(0x49c7a6);
+  private readonly beaconCold = new T.Color(0x849cff);
   private readonly heightAt: (x: number, y: number) => number;
   private width = 0;
   private height = 0;
@@ -121,7 +124,7 @@ export class HollowView {
     shadows(this.scene, map, this.halo);
     stairway(this.scene, this.heightAt);
     crossing(this.scene, this.heightAt);
-    beacon(this.scene, this.heightAt);
+    this.beaconSignal = beacon(this.scene, this.heightAt);
     plaza(this.scene, this.heightAt);
 
     for (const building of map.buildings) {
@@ -259,6 +262,13 @@ export class HollowView {
     if (frame === this.lastFrame && this.width === width) return;
     this.lastFrame = frame;
     this.atmosphere.update(time / 1000);
+    // The third heartbeat starts late and shifts toward violet.
+    const beat = time % 6900;
+    const cold = beat >= 4400;
+    const offset = cold ? beat - 4790 : beat % 2200;
+    const pulse = offset < 0 ? 0 : Math.exp(-offset / 230);
+    this.beaconSignal.emissive.copy(this.beaconWarm).lerp(this.beaconCold, cold ? pulse : 0);
+    this.beaconSignal.emissiveIntensity = 0.43 + pulse * 1.12;
     if (width !== this.width || height !== this.height) {
       this.width = width;
       this.height = height;

@@ -1,6 +1,12 @@
+export interface DialogueChoice {
+  label: string;
+  choose: () => void;
+}
+
 interface Conversation {
   name: string;
   dialogue: readonly string[];
+  choices?: readonly DialogueChoice[];
 }
 
 export class Dialogue {
@@ -9,6 +15,7 @@ export class Dialogue {
   private readonly line = document.querySelector<HTMLElement>('#line')!;
   private readonly lineNumber = document.querySelector<HTMLElement>('#line-number')!;
   private readonly instruction = document.querySelector<HTMLElement>('#continue')!;
+  private readonly options = document.querySelector<HTMLElement>('#dialogue-options')!;
   private conversation?: Conversation;
   private index = 0;
 
@@ -31,9 +38,17 @@ export class Dialogue {
     else this.render(this.conversation);
   }
 
+  select(index: number) {
+    const choice = this.conversation?.choices?.[index];
+    if (!choice) return false;
+    choice.choose();
+    return true;
+  }
+
   close() {
     this.conversation = undefined;
     this.panel.hidden = true;
+    this.options.replaceChildren();
   }
 
   private render(conversation: Conversation) {
@@ -41,5 +56,13 @@ export class Dialogue {
     this.line.textContent = conversation.dialogue[this.index];
     this.lineNumber.textContent = `${this.index + 1} / ${conversation.dialogue.length}`;
     this.instruction.textContent = this.index + 1 === conversation.dialogue.length ? '[E] Close' : '[E] Continue';
+    this.options.replaceChildren();
+    for (const [index, choice] of (conversation.choices ?? []).entries()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${index + 1}. ${choice.label}`;
+      button.addEventListener('click', () => this.select(index));
+      this.options.append(button);
+    }
   }
 }

@@ -114,12 +114,14 @@ export function beacon(scene: T.Scene, heightAt: (x: number, y: number) => numbe
   span.castShadow = true;
   const crown = mesh(scene, fullRing, palette.metal, x - 1, base + 76, 392, 13, 13, 11);
   crown.rotation.y = Math.PI / 2;
-  const core = mesh(scene, new T.OctahedronGeometry(), palette.cyan, x - 1, base + 76, 392, 5, 10, 5);
+  const signal = palette.cyan.clone();
+  const core = mesh(scene, new T.OctahedronGeometry(), signal, x - 1, base + 76, 392, 5, 10, 5);
   core.rotation.y = 0.6;
   for (let i = 0; i < 9; i++) {
     const z = 359 + i * 8;
     mesh(scene, tile, palette.fieldstone, x - 5, heightAt(x - 5, z) + 0.24, z, 5.5, 0.6, 4.2);
   }
+  return signal;
 }
 
 export function shadows(scene: T.Scene, map: WorldMap, gradient: T.Texture) {

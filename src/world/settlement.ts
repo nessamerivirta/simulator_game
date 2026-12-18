@@ -1,3 +1,4 @@
+import { hollowObjects, maraTopics, orenTopics } from './mystery';
 import { hollowHeight } from './terraces';
 import { reachAreas, reachBuildings, reachColumns, reachGates, reachGround, reachHeight, reachObjects, reachProps } from './glassreach';
 import type { Ground, WorldMap } from './types';
@@ -23,7 +24,7 @@ export const settlement: WorldMap = {
   name: 'Lantern Hollow',
   columns: reachColumns,
   areas: reachAreas,
-  interactables: reachObjects,
+  interactables: [...hollowObjects, ...reachObjects],
   gates: reachGates,
   rows: 46,
   tileSize: 16,
@@ -78,7 +79,7 @@ export const settlement: WorldMap = {
   ],
   residents: [
     {
-      id: 'mara', name: 'Mara · Lamplighter', x: 475, y: 375, coat: '#b66b52',
+      id: 'mara', name: 'Mara · Lamplighter', topics: maraTopics, x: 475, y: 375, coat: '#b66b52',
       dialogue: [
         'A green leaf fell through the ceiling last night. A real one. I hid it before the watch arrived.',
         'They’ll say it grew down here. I’ve tended every lamp in the Hollow. Plants down here turn toward the stone, never away from it.',
@@ -86,7 +87,7 @@ export const settlement: WorldMap = {
       ],
     },
     {
-      id: 'oren', name: 'Oren · Bridgekeeper', x: 786, y: 396, coat: '#52968f',
+      id: 'oren', name: 'Oren · Bridgekeeper', topics: orenTopics, x: 786, y: 396, coat: '#52968f',
       dialogue: [
         'Hear that under the bridge? My father called it the river. My grandfather swore it was a machine.',
         'Watch where the current goes. Half of it runs uphill.',

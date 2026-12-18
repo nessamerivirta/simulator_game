@@ -28,6 +28,7 @@
       <section id="dialogue" class="dialogue" aria-live="polite" hidden>
         <div id="speaker" class="hud-label"></div>
         <p id="line"></p>
+        <div id="dialogue-options"></div>
         <div class="dialogue-footer"><span id="line-number"></span><span id="continue"></span></div>
       </section>
       <section id="expedition-menu" class="expedition-menu" aria-labelledby="menu-title" hidden>
@@ -46,6 +47,7 @@
           <label>Ambient sound <output id="value-volume">0.45</output>
             <input id="setting-volume" type="range" min="0" max="1" step="0.05" value="0.45">
           </label>
+          <button type="button" id="menu-save">Save expedition</button>
           <button type="button" id="menu-fullscreen">Toggle fullscreen</button>
           <p id="menu-notice" role="status"></p>
           <details class="controls">
@@ -54,7 +56,7 @@
               <dt>Move</dt><dd><kbd>WASD</kbd></dd>
               <dt>Look</dt><dd>Click the game to capture the mouse. <kbd>←</kbd> <kbd>→</kbd> also turn.</dd>
               <dt>Jump / Sprint / Crouch</dt><dd><kbd>Space</kbd> <kbd>Shift</kbd> <kbd>Ctrl</kbd></dd>
-              <dt>Interact</dt><dd><kbd>E</kbd></dd>
+              <dt>Interact / Choose a reply</dt><dd><kbd>E</kbd> <kbd>1</kbd>–<kbd>4</kbd></dd>
               <dt>Inventory / Journal</dt><dd><kbd>Tab</kbd> <kbd>J</kbd></dd>
               <dt>Pause / Fullscreen</dt><dd><kbd>Esc</kbd> <kbd>F</kbd></dd>
             </dl>

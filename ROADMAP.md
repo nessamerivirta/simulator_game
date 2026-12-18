@@ -12,13 +12,13 @@ Implemented. Explore Glassreach by two routes, investigate the Listening Vault, 
 
 Implemented in Lantern Hollow. Use low-poly 3D to explore rock-integrated buildings, terraces, a raised crossing, and a real cavern ceiling. Playtest the settlement and refine its visual language before converting additional regions.
 
-## 3. Persistent discoveries and regional boundaries
+## 3. The missing investigator
 
-Add versioned local saves for settings, discoveries, items, and world changes. Load areas at defined boundaries as the world grows. Develop routes that reconnect and rewards that make earlier spaces worth revisiting.
+Implemented. The beacon mystery connects a missing inhabitant, Stillwater Lake, the fungal grove, and the Listening Vault. Solve the relay by interpreting environmental clues. The archive reveals a message and a sealed route onward. A versioned local save keeps position, inventory, clues, and gate state.
 
 ## 4. Deeper environmental mysteries
 
-Build puzzles whose clues cross region boundaries. Give ancient machinery and ecosystems consistent rules that players can infer. Test gravity effects as an exploration tool where they support those puzzles.
+Build more puzzles whose clues cross region boundaries. Load areas independently as the world grows. Give ancient machinery and ecosystems consistent rules that players can infer. Test gravity effects as an exploration tool where they support those puzzles.
 
 ## 5. Civilizations and story
 

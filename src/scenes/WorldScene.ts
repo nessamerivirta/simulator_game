@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { WalkSway } from '../entities/WalkSway';
+import { readSave, writeSave } from '../exploration/SaveFile';
 import { Player } from '../entities/Player';
 import { Expedition } from '../exploration/Expedition';
 import { Ambience } from '../exploration/Ambience';
@@ -20,7 +22,10 @@ export class WorldScene extends Phaser.Scene {
   private collision!: ReturnType<typeof createColliders>;
   private readonly hud = new Hud();
   private readonly dialogue = new Dialogue();
-  private readonly expedition = new Expedition();
+  private readonly save = readSave();
+  private readonly expedition = new Expedition(this.save?.expedition);
+  private readonly sway = new WalkSway();
+  private nextSave = 0;
   private readonly menu = new ExpeditionMenu(this.expedition);
   private readonly ambience = new Ambience();
   private arrows!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -47,6 +52,16 @@ export class WorldScene extends Phaser.Scene {
       console.info('Using the compatible first-person renderer.', error);
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hollow?.dispose());
+    for (const id of this.expedition.openGates) this.openGate(id);
+    for (const object of this.map.interactables ?? []) {
+      if (!this.expedition.visible(object)) this.hideObject(object.id);
+    }
+    const savedPlayer = this.save?.player;
+    if (savedPlayer && this.isWalkable(savedPlayer)) {
+      this.player.body.reset(savedPlayer.x, savedPlayer.y);
+      this.player.heading = Phaser.Math.Angle.Wrap(savedPlayer.heading);
+      this.pitch = Phaser.Math.Clamp(savedPlayer.pitch, -51, 65);
+    }
     this.hud.setHealth(this.player.health, this.player.maxHealth);
 
     const keyboard = this.input.keyboard!;
@@ -66,12 +81,20 @@ export class WorldScene extends Phaser.Scene {
     });
 
     const events = new AbortController();
-    document.querySelector('#start-game')!.addEventListener('click', () => {
+    const start = document.querySelector<HTMLButtonElement>('#start-game')!;
+    if (this.save) start.textContent = 'Continue expedition';
+    start.addEventListener('click', () => {
       this.started = true;
       document.querySelector<HTMLElement>('#main-menu')!.hidden = true;
       this.ambience.start();
       keyboard.resetKeys();
     }, { once: true, signal: events.signal });
+    document.querySelector('#menu-save')!.addEventListener('click', () => {
+      const success = this.saveProgress();
+      document.querySelector('#menu-notice')!.textContent = success
+        ? 'Expedition saved on this browser.' : 'This browser could not save the expedition.';
+    }, { signal: events.signal });
+    window.addEventListener('pagehide', () => this.saveProgress(), { signal: events.signal });
     document.addEventListener('keydown', event => this.handleMenuKey(event), { signal: events.signal });
     let wasLocked = false;
     document.addEventListener('pointerlockchange', () => {
@@ -136,24 +159,54 @@ export class WorldScene extends Phaser.Scene {
       this.ambience.echo(142);
     }
     this.ambience.setLevel(this.menu.volume);
+    const velocity = this.player.body.velocity;
+    this.sway.update(Math.hypot(velocity.x, velocity.y), delta, !blocked);
+    if (time >= this.nextSave) {
+      this.nextSave = time + 2200;
+      this.saveProgress();
+    }
     this.renderWorld(time);
+  }
+
+  private isWalkable(point: { x: number; y: number }) {
+    const { tileSize, columns, rows } = this.map;
+    const { x, y } = point;
+    if (x < 5 || y < 5 || x > columns * tileSize - 5 || y > rows * tileSize - 5) return false;
+    const tile = this.map.groundAt(Math.floor(x / tileSize), Math.floor(y / tileSize));
+    if (tile === 'wall' || tile === 'water' || tile === 'chasm') return false;
+    return ![...this.map.buildings, ...(this.map.gates ?? []).filter(gate => !this.expedition.openGates.has(gate.id))]
+      .some(wall => x >= wall.x && x <= wall.x + wall.width && y >= wall.y && y <= wall.y + wall.height);
+  }
+
+  private saveProgress() {
+    if (!this.started) return false;
+    const { x, y } = this.player.body.center;
+    return writeSave({
+      version: 1, player: { x, y, heading: this.player.heading, pitch: this.pitch },
+      expedition: this.expedition.snapshot(),
+    });
   }
 
   private renderWorld(time: number) {
     const origin = this.player.body.center;
+    const eye = this.player.eyeHeight + this.sway.height;
     const useHollow = this.hollow !== undefined && origin.x < 1040;
     this.hollow?.setVisible(useHollow);
     if (useHollow) {
-      this.hollow?.render(origin, this.player.heading, this.pitch, this.player.eyeHeight, this.menu.fov, time);
+      this.hollow?.render(origin, this.player.heading, this.pitch, eye, this.menu.fov, time);
     } else {
       this.view.setFov(this.menu.fov);
-      this.view.render(origin, this.player.heading, time, this.pitch, this.player.eyeHeight);
+      this.view.render(origin, this.player.heading, time, this.pitch, eye);
     }
   }
 
   private handleMenuKey(event: KeyboardEvent) {
     if (!this.started || event.repeat || event.metaKey || event.altKey || event.ctrlKey) return;
     const key = event.key.toLowerCase();
+    if (this.dialogue.isOpen && /^[1-4]$/.test(key) && this.dialogue.select(Number(key) - 1)) {
+      event.preventDefault();
+      return;
+    }
     if (key === 'escape' && document.pointerLockElement) return;
     if (key === 'tab' && this.menu.isPaused) return;
     if (!['escape', 'tab', 'j', 'f'].includes(key)) return;
@@ -176,23 +229,83 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private verb(object: Interactable) {
-    return { inspect: 'Inspect', collect: 'Take', mechanism: 'Use', gate: 'Examine' }[object.kind];
+    return { inspect: 'Inspect', collect: 'Take', mechanism: 'Use', puzzle: 'Tune', gate: 'Examine' }[object.kind];
+  }
+
+  private hideObject(id: string) {
+    this.view.hideObject(id);
+    this.hollow?.hideObject(id);
+  }
+
+  private openGate(id: string) {
+    this.collision.openGate(id);
+    this.view.openGate(id);
+  }
+
+  private talk(resident: Resident, lines = resident.dialogue) {
+    this.dialogue.open({
+      name: resident.name, dialogue: lines,
+      choices: resident.topics?.map(topic => ({
+        label: topic.label,
+        choose: () => {
+          if (topic.discovery) this.expedition.record(topic.discovery);
+          this.saveProgress();
+          this.talk(resident, topic.dialogue);
+        },
+      })),
+    });
+  }
+
+  private tune(target: Extract<Interactable, { kind: 'puzzle' }>, text = target.puzzle.instruction) {
+    const { puzzle, name } = target;
+    if (this.expedition.openGates.has(puzzle.gate)) {
+      this.dialogue.open({ name, dialogue: [puzzle.success.text] });
+      return;
+    }
+    this.dialogue.open({
+      name, dialogue: [text],
+      choices: [
+        ...puzzle.rings.map((ring, index) => ({
+          label: `${ring.label} · ${this.expedition.ring(puzzle, index) ?? 'Unset'}`,
+          choose: () => this.dialogue.open({
+            name: `${name} · ${ring.label}`, dialogue: ['Choose the symbol to set in this ring.'],
+            choices: puzzle.symbols.map(symbol => ({
+              label: symbol,
+              choose: () => {
+                this.expedition.setRing(puzzle, index, symbol);
+                this.saveProgress();
+                this.tune(target);
+              },
+            })),
+          }),
+        })),
+        {
+          label: 'Send a pulse',
+          choose: () => {
+            const result = this.expedition.testPuzzle(name, puzzle);
+            if (result.openedGate) this.openGate(result.openedGate);
+            this.ambience.echo(result.openedGate ? 180 : 290);
+            this.saveProgress();
+            this.tune(target, result.dialogue[0]);
+          },
+        },
+      ],
+    });
   }
 
   private interact(target: Target) {
     if (!('kind' in target)) {
-      this.dialogue.open(target);
+      this.talk(target);
+      return;
+    }
+    if (target.kind === 'puzzle') {
+      this.tune(target);
       return;
     }
     const result = this.expedition.interact(target);
-    if (!this.expedition.visible(target)) {
-      this.view.hideObject(target.id);
-      this.hollow?.hideObject(target.id);
-    }
-    if (result.openedGate) {
-      this.collision.openGate(result.openedGate);
-      this.view.openGate(result.openedGate);
-    }
+    if (!this.expedition.visible(target)) this.hideObject(target.id);
+    if (result.openedGate) this.openGate(result.openedGate);
+    this.saveProgress();
     this.ambience.echo(result.openedGate ? 180 : 290);
     this.dialogue.open(result);
   }
