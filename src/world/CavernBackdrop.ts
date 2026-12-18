@@ -60,48 +60,55 @@ export class CavernBackdrop {
     canvas.height = HEIGHT;
     const context = canvas.getContext('2d')!;
     const background = context.createLinearGradient(0, 0, 0, HEIGHT);
-    background.addColorStop(0, '#151231');
-    background.addColorStop(0.52, '#323167');
-    background.addColorStop(1, '#1b3c58');
+    background.addColorStop(0, '#151321');
+    background.addColorStop(0.55, '#222438');
+    background.addColorStop(1, '#283d48');
     context.fillStyle = background;
     context.fillRect(0, 0, WIDTH, HEIGHT);
 
     for (let x = -180; x < WIDTH + 180; x += 150) {
-      const violet = x % 300 === 120 || x % 300 === -180;
-      bloom(context, x + 43, 107, 112, violet ? '143,79,235' : '48,183,224');
-      shape(context, '#272854', [[x - 19, 0], [x + 29, 0], [x + 46, 37],
-        [x + 25, 76], [x + 30, 106], [x + 67, 156], [x - 58, 156], [x - 20, 85], [x - 32, 54]]);
-      shape(context, '#373a74', [[x + 10, 0], [x + 29, 0], [x + 46, 37],
-        [x + 25, 76], [x + 30, 106], [x + 67, 156], [x + 32, 156], [x + 12, 118], [x + 16, 51]]);
+      const n = Math.round(x / 150) + 2;
+      const violet = (n % 4 + 4) % 4 < 2;
+      bloom(context, x + 98, 131, 79, violet ? '121,81,161' : '41,122,128');
+      shape(context, '#252637', [[x - 37, 0], [x + 36, 0], [x + 62, 33],
+        [x + 35, 75], [x + 49, 114], [x + 79, 156], [x - 66, 156], [x - 27, 98], [x - 39, 57]]);
+      shape(context, '#343549', [[x + 9, 0], [x + 36, 0], [x + 62, 33],
+        [x + 35, 75], [x + 49, 114], [x + 79, 156], [x + 38, 156], [x + 17, 114], [x + 18, 60]]);
+      shape(context, '#2b3342', [[x - 47, 156], [x + 37, 150], [x + 76, 134],
+        [x + 112, 142], [x + 148, 127], [x + 183, 156]]);
     }
+
+    rim(context, '#35394a', 2, 79);
+    rim(context, '#282b3c', 1.6, 62);
+    rim(context, '#1a1b2b', 1.3, 42);
 
     for (let group = -1; group <= 12; group++) {
       const x = group * 150 + 104;
-      const violet = group % 3 !== 0;
-      const height = 67 + (Math.abs(group * 29) % 46);
-      const color = violet ? '173,103,248' : '53,224,231';
-      bloom(context, x, 111, 73, color);
-      shape(context, '#253053', [[x - 60, 156], [x - 37, 135], [x - 11, 129],
-        [x + 16, 141], [x + 46, 132], [x + 69, 156]]);
-      gem(context, x + 21, 148, 18, height * 0.69, 20, !violet);
-      gem(context, x - 13, 144, 24, height * 0.79, -16, violet);
-      gem(context, x + 4, 151, 34, height, 7, violet);
-      gem(context, x - 29, 152, 15, height * 0.45, -17, !violet);
-      gem(context, x + 32, 155, 16, height * 0.48, 14, violet);
+      const violet = (group % 4 + 4) % 4 < 2;
+      const y = 44 + (Math.abs(group * 11) % 25);
+      const color = violet ? '159,97,212' : '52,190,195';
+      const size = 13 + (Math.abs(group * 13) % 11);
+      bloom(context, x + 3, y + 14, 33, color);
 
-      context.fillStyle = violet ? '#e5c4ff' : '#c1ffe9';
-      for (let mote = 0; mote < 11; mote++) {
-        const mx = x - 55 + (mote * 31 + group * 17 + WIDTH) % 112;
-        const my = 26 + (mote * 23 + Math.abs(group * 13)) % 101;
-        context.globalAlpha = mote % 3 === 0 ? 0.64 : 0.31;
-        context.fillRect(mx, my, mote % 3 === 0 ? 2 : 1, mote % 3 === 0 ? 2 : 1);
-      }
-      context.globalAlpha = 1;
+      context.save();
+      context.translate(x, y);
+      context.scale(1, -1);
+      gem(context, -9, 3, 8, size * 0.69, -4, violet);
+      gem(context, 10, 5, 9, size * 0.85, 5, !violet);
+      gem(context, 0, 0, 12, size, 3, violet);
+      context.restore();
+
+      shape(context, '#262739', [[x - 50, 0], [x + 31, 0], [x + 53, y - 25],
+        [x + 32, y - 16], [x + 20, y], [x + 4, y + 6], [x - 13, y + 1],
+        [x - 30, y - 8], [x - 41, y - 20]]);
+      shape(context, '#393a4d', [[x - 41, 12], [x - 15, 20], [x + 3, 13], [x + 27, 28],
+        [x + 43, y - 25], [x + 29, y - 18], [x + 7, y - 13],
+        [x - 14, y - 5], [x - 29, y - 11]]);
+      shape(context, violet ? '#535069' : '#3a535d', [[x - 27, y - 9], [x - 6, y - 9],
+        [x + 13, y - 15], [x + 32, y - 17], [x + 18, y], [x + 4, y + 5], [x - 13, y]]);
+      shape(context, '#171925', [[x - 51, 0], [x - 7, 0], [x - 21, 14],
+        [x - 28, 29], [x - 35, 18]]);
     }
-
-    rim(context, '#3c3a76', 2, 60);
-    rim(context, '#292a58', 1.6, 50);
-    rim(context, '#1b193c', 1.3, 32);
     this.art = context.getImageData(0, 0, WIDTH, HEIGHT).data;
   }
 
@@ -111,7 +118,8 @@ export class CavernBackdrop {
   }
 
   colorOffset(column: number, y: number, horizon: number) {
-    return (Math.floor(y / horizon * (HEIGHT - 1)) * WIDTH + column) * 4;
+    const row = Math.max(0, HEIGHT - 1 - Math.round((horizon - y) * 1.7));
+    return (row * WIDTH + column) * 4;
   }
 
   paintPixel(target: Uint8ClampedArray, offset: number, column: number, y: number, horizon: number) {

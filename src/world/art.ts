@@ -172,21 +172,34 @@ export function actorTexture(scene: Phaser.Scene, key: string, coat: string, hai
 
 export function hangingCrystalTexture(purple: boolean) {
   const canvas = document.createElement('canvas');
-  canvas.width = 42;
-  canvas.height = 34;
+  canvas.width = 70;
+  canvas.height = 48;
   const context = canvas.getContext('2d')!;
-  const colors = purple ? ['#6b4d9b', '#a88aea', '#e3bfff'] : ['#34788e', '#5bc7ce', '#baf5e9'];
-  const shards = [[10, 4, 5, 23], [20, 1, 8, 32], [31, 5, 5, 19]];
-  const paint = painter(context);
+  const colors = purple ? ['#584071', '#9273ca', '#e3bfff'] : ['#2b6477', '#4abac1', '#baf5e9'];
+  const draw = painter(context);
+  const shards = [[25, 12, 3, 25], [35, 15, 5, 31], [44, 11, 3, 23]];
   for (const [x, y, width, length] of shards) {
     for (let row = y; row < length; row++) {
-      const taper = Math.floor(Math.min(row - y + 2, length - row) * 0.6);
-      const half = Math.min(taper, width);
-      paint(colors[0], x - half, row, half * 2 + 1, 1);
-      paint(colors[1], x - half, row, half + 1, 1);
-      if (half >= 2) paint(colors[2], x - half + 1, row, 1, 1);
+      const half = Math.min(Math.floor((length - row) * 0.6), width);
+      draw(colors[0], x - half, row, half * 2 + 1, 1);
+      draw(colors[1], x - half, row, half + 1, 1);
+      if (half >= 2) draw(colors[2], x - half + 1, row, 1, 1);
     }
   }
+  // The rock cap covers the shard roots and catches their reflected light.
+  const rock = (color: string, points: readonly (readonly [number, number])[]) => {
+    context.fillStyle = color;
+    context.beginPath();
+    for (const [x, y] of points) context.lineTo(x, y);
+    context.closePath();
+    context.fill();
+  };
+  rock('#1b1b2c', [[1, 2], [15, 1], [29, 3], [41, 0], [62, 3], [69, 8],
+    [58, 12], [48, 16], [37, 20], [28, 17], [17, 15], [12, 10], [3, 9]]);
+  rock('#313148', [[7, 6], [21, 6], [29, 3], [38, 6], [47, 3], [61, 6], [56, 10],
+    [38, 12], [30, 15], [20, 12], [17, 9]]);
+  rock(purple ? '#514263' : '#35505a', [[17, 12], [27, 13], [32, 12], [41, 10], [52, 10],
+    [48, 15], [39, 19], [33, 17], [27, 17]]);
   return canvas;
 }
 

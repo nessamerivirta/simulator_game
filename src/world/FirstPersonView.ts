@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { CavernBackdrop } from './CavernBackdrop';
+import { cottageArt, type CottageArt } from './CottageArt';
 import { actorTexture, groundTexture, hangingCrystalTexture, objectTexture, propTexture } from './art';
-import type { Interactable, Point, WorldMap } from './types';
+import type { Building, Interactable, Point, WorldMap } from './types';
 
 const WIDTH = 320;
 const HEIGHT = 192;
@@ -12,11 +13,12 @@ const HORIZON = 87;
 
 const FAR = 420;
 const CELL = 4;
+const CAVERN_WALL = 1;
+const COTTAGE = 2;
+const ANCIENT = 3;
 const materials = [
-  { color: [56, 44, 71], height: 52 },
+  { color: [61, 58, 76], height: 66 },
   { color: [111, 63, 70], height: 36 },
-  { color: [68, 80, 107], height: 40 },
-  { color: [91, 62, 102], height: 38 },
   { color: [78, 70, 105], height: 53 },
 ];
 
@@ -38,6 +40,9 @@ export class FirstPersonView {
   private readonly depth = new Float32Array(WIDTH);
   private readonly ground: ImageData;
   private readonly cells: Uint8Array;
+  private readonly buildingCells: Uint16Array;
+  private readonly cottages: readonly (CottageArt | undefined)[];
+  private readonly buildings: readonly Building[];
   private readonly gateCells: Uint16Array;
   private readonly gateIds: readonly string[];
   private readonly openGates = new Set<string>();
@@ -56,6 +61,9 @@ export class FirstPersonView {
     this.columns = this.ground.width / CELL;
     this.rows = this.ground.height / CELL;
     this.cells = new Uint8Array(this.columns * this.rows);
+    this.buildings = map.buildings;
+    this.cottages = map.buildings.map(cottageArt);
+    this.buildingCells = new Uint16Array(this.cells.length);
     this.gateCells = new Uint16Array(this.cells.length);
     const gates = map.gates ?? [];
     this.gateIds = gates.map(gate => gate.id);
@@ -66,10 +74,13 @@ export class FirstPersonView {
         const x = col * CELL + CELL / 2;
         const y = row * CELL + CELL / 2;
         const index = row * this.columns + col;
-        const building = map.buildings.find(b => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height);
-        if (building) this.cells[index] = ['copper', 'slate', 'violet', 'ancient'].indexOf(building.roof) + 2;
+        const buildingIndex = map.buildings.findIndex(b => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height);
+        if (buildingIndex >= 0) {
+          this.buildingCells[index] = buildingIndex + 1;
+          this.cells[index] = map.buildings[buildingIndex].roof === 'ancient' ? ANCIENT : COTTAGE;
+        }
         else if (map.groundAt(Math.floor(x / map.tileSize), Math.floor(y / map.tileSize)) === 'wall') {
-          this.cells[index] = 1;
+          this.cells[index] = CAVERN_WALL;
         }
         const gate = gates.findIndex(g => x >= g.x && x < g.x + g.width && y >= g.y && y < g.y + g.height);
         if (gate >= 0) this.gateCells[index] = gate + 1;
@@ -91,8 +102,8 @@ export class FirstPersonView {
     for (const [index, point] of (map.ceilingCrystals ?? []).entries()) {
       const purple = index % 3 === 1;
       this.sprites.push({
-        ...point, image: hangingCrystalTexture(purple), width: 42, height: 34,
-        lift: CEILING_HEIGHT - 32, glow: purple ? '169,117,244' : '67,222,218', glowOffset: 18,
+        ...point, image: hangingCrystalTexture(purple), width: 70, height: 48,
+        lift: CEILING_HEIGHT - 35, glow: purple ? '169,117,244' : '67,222,218', glowOffset: 22,
       });
     }
     for (const object of map.interactables ?? []) {
@@ -147,7 +158,7 @@ export class FirstPersonView {
       if (col < 0 || col >= this.columns || row < 0 || row >= this.rows) break;
       const index = row * this.columns + col;
       const gate = this.gateCells[index];
-      const material = gate && !this.openGates.has(this.gateIds[gate - 1]) ? 5 : this.cells[index];
+      const material = gate && !this.openGates.has(this.gateIds[gate - 1]) ? ANCIENT : this.cells[index];
       if (material) return { distance: Math.max(distance, 0.3), index, material, vertical };
     }
     return undefined;
@@ -192,9 +203,18 @@ export class FirstPersonView {
       const backdropColumn = this.backdrop.column(angle + Math.atan(side));
       this.depth[x] = hit?.distance ?? FAR;
       const material = hit && materials[hit.material - 1];
-      const top = hit && material ? horizon - (material.height - eyeHeight) * focal / hit.distance : HEIGHT;
       const bottom = hit ? horizon + eyeHeight * focal / hit.distance : -1;
       const wallU = hit ? Math.floor(hit.vertical ? origin.y + dy * hit.distance : origin.x + dx * hit.distance) : 0;
+      const buildingIndex = hit ? this.buildingCells[hit.index] - 1 : -1;
+      const cottage = this.cottages[buildingIndex];
+      const face = cottage && (hit?.vertical ? cottage.side : cottage.front);
+      const building = this.buildings[buildingIndex];
+      const local = face ? Phaser.Math.Clamp(wallU - (hit?.vertical ? building.y : building.x),
+        0, face.texture.width - 1) : 0;
+      const rockWall = hit?.material === CAVERN_WALL;
+      const rockContour = rockWall ? 8 * Math.sin(wallU * 0.076) + 4 * Math.cos(wallU * 0.17) : 0;
+      const wallHeight = face?.heightAt[local] ?? (material?.height ?? 0) + rockContour;
+      const top = hit ? horizon - (wallHeight - eyeHeight) * focal / hit.distance : HEIGHT;
 
       for (let y = 0; y < HEIGHT; y++) {
         const offset = (y * WIDTH + x) * 4;
@@ -214,16 +234,24 @@ export class FirstPersonView {
           [r, g, b] = material.color;
           shade = (0.73 + this.illumination[hit.index]) / (1 + hit.distance / 220);
           shade *= (seam ? 0.66 : 1 + variation * 0.025) * (hit.vertical ? 0.9 : 1);
-          if (hit.material > 1 && hit.material < 5) {
-            if (z >= material.height - 4) shade *= z % 3 === 0 ? 1.6 : 1.18;
-            const pane = wallU % 26;
-            if (z >= 12 && z <= 20 && pane >= 8 && pane <= 15) {
-              const frame = z === 12 || z === 20 || pane === 8 || pane === 12 || pane === 15;
-              [r, g, b] = frame ? [67, 45, 54] : [232, 153, 93];
-              shade = frame ? 1 : 0.9 + this.illumination[hit.index] * 0.22;
-            }
+          if (face) {
+            const row = Math.max(0, face.texture.height - 1 - z);
+            const sample = (row * face.texture.width + local) * 4;
+            r = face.texture.data[sample];
+            g = face.texture.data[sample + 1];
+            b = face.texture.data[sample + 2];
+            const illuminated = r > 210 && g > 120 && g > b * 1.16;
+            shade = illuminated ? 0.92 : (0.90 + this.illumination[hit.index]) /
+              (1 + hit.distance / 245) * (hit.vertical ? 0.83 : 1);
           }
-          if (hit.material === 5 && (z === 25 || z === 26) && wallU % 17 < 12) {
+          if (rockWall) {
+            const ridge = z + Math.floor(4 * Math.sin(wallU * 0.12) + wallU * 0.08);
+            const band = ((ridge % 15) + 15) % 15;
+            shade = (0.76 + this.illumination[hit.index]) / (1 + hit.distance / 240) *
+              (band === 0 ? 0.54 : band < 4 ? 1.24 : 0.90 + variation * 0.045);
+            if (band === 2) { g += 11; b += 15; }
+          }
+          if (hit.material === ANCIENT && (z === 25 || z === 26) && wallU % 17 < 12) {
             r = 83; g = 188; b = 179; shade = 0.94;
           }
         } else if (y > horizon) {
