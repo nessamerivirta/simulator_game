@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type { WorldMap } from '../types';
+import { stoneFinish } from './StoneFinish';
 
 const stone = new T.MeshStandardMaterial({ color: 0x53616b, roughness: 0.96, flatShading: true });
 const cliff = new T.MeshStandardMaterial({ color: 0x384950, roughness: 0.98, flatShading: true });
@@ -10,6 +11,12 @@ const recess = new T.MeshStandardMaterial({ color: 0x15282b, roughness: 0.92 });
 const amber = new T.MeshStandardMaterial({ color: 0xffc48a, emissive: 0xffa141, emissiveIntensity: 1.65 });
 const cyan = new T.MeshStandardMaterial({ color: 0x64bfbd, emissive: 0x26a8a8, emissiveIntensity: 0.65, flatShading: true });
 const violet = new T.MeshStandardMaterial({ color: 0x9a8bc1, emissive: 0x6953a9, emissiveIntensity: 0.53, flatShading: true });
+
+stoneFinish(stone, 0.18, 0.025);
+stoneFinish(cliff, 0.28, 0.095);
+stoneFinish(deepStone, 0.23, 0.085);
+stoneFinish(fieldstone, 0.15, 0.017);
+stoneFinish(metal, 0.11, 0.028);
 
 export const palette = { stone, cliff, deepStone, fieldstone, metal, recess, amber, cyan, violet };
 const cube = new T.BoxGeometry();
@@ -22,6 +29,7 @@ export function mesh(parent: T.Object3D, geometry: T.BufferGeometry, material: T
   const object = new T.Mesh(geometry, material);
   object.position.set(x, y, z);
   object.scale.set(sx, sy, sz);
+  object.receiveShadow = material instanceof T.MeshStandardMaterial;
   parent.add(object);
   return object;
 }
@@ -75,19 +83,23 @@ export function ground(scene: T.Scene, map: WorldMap) {
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
-  scene.add(new T.Mesh(geometry, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, flatShading: true })));
+  const terrain = new T.Mesh(geometry, stoneFinish(new T.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.93, flatShading: true,
+  }), 0.26, 0.014));
+  terrain.receiveShadow = true;
+  scene.add(terrain);
 }
 
 export function shell(scene: T.Scene) {
   for (let i = 0; i < 21; i++) {
     const x = i * 58;
     for (const z of [40 + Math.sin(i * 1.4) * 14, 690 + Math.cos(i * 1.3) * 18]) {
-      rock(scene, x, 93, z, 62, 155 + Math.sin(i) * 32, 54, i % 3 ? cliff : stone, true);
+      rock(scene, x, 125, z, 66, 207 + Math.sin(i) * 43, 62, i % 3 ? cliff : stone, true);
       rock(scene, x + 17, 18, z, 33, 54, 38, deepStone);
     }
     for (const z of [110, 228, 352, 490, 625]) {
-      const y = 197 + Math.sin(i * 0.66 + z) * 26 + Math.sin(z / 110) * 37;
-      rock(scene, x, y, z, 69, 47, 105, i % 4 === 1 ? stone : deepStone, true);
+      const y = 257 + Math.sin(i * 0.66 + z) * 32 + Math.sin(z / 110) * 48;
+      rock(scene, x, y, z, 81, 57, 110, i % 4 === 1 ? stone : deepStone, true);
     }
   }
   for (let i = 0; i < 10; i++) {
@@ -95,8 +107,8 @@ export function shell(scene: T.Scene) {
     rock(scene, 37, 89, z, 75, 151, 59, i % 3 ? cliff : deepStone, true);
     if (i !== 3 && i !== 7) rock(scene, 1098, 118, z, 67, 151, 50, deepStone, true);
   }
-  for (const [x, z, height, width] of [[189, 133, 186, 36], [485, 118, 207, 32],
-    [682, 541, 156, 23], [975, 478, 180, 34], [1012, 282, 181, 26]]) {
+  for (const [x, z, height, width] of [[189, 133, 186, 36], [485, 118, 274, 42],
+    [682, 541, 156, 23], [975, 478, 180, 34], [1012, 282, 248, 32]]) {
     rock(scene, x, height * 0.44, z, width, height * 0.65, width, cliff, true);
     rock(scene, x + 9, height * 0.65, z - 7, width * 0.62, height * 0.61, width * 0.7, stone);
   }

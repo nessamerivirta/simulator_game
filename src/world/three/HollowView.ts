@@ -1,19 +1,21 @@
 import * as T from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import type { Point, Prop, WorldMap } from '../types';
 import { box, ground, mesh, palette, pillar, rock, shell } from './CavernGeometry';
+import { HollowResident } from './HollowResident';
 import { HollowAtmosphere } from './HollowAtmosphere';
 import { batchSettlement } from './batch';
 import { beacon, crossing, dwelling, plaza, shadows, stairway } from './HollowArchitecture';
 
-const head = new T.IcosahedronGeometry(1, 1);
 const cap = new T.SphereGeometry(1, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2);
 const shard = new T.CylinderGeometry(0.23, 0.79, 1, 5);
 const tip = new T.ConeGeometry(0.41, 0.67, 5);
 const cone = new T.ConeGeometry(1, 1, 7);
 const stem = new T.CylinderGeometry(0.36, 0.81, 1, 6);
 const glass = new T.OctahedronGeometry(1);
-const skin = new T.MeshStandardMaterial({ color: 0xbb9381, roughness: 0.95 });
-const cloth = new T.MeshStandardMaterial({ color: 0x343543, roughness: 0.96 });
 const foliage = new T.MeshStandardMaterial({
   color: 0x69c4ab, emissive: 0x268e7a, emissiveIntensity: 1.05, roughness: 0.83, flatShading: true,
 });
@@ -34,13 +36,15 @@ function glowTexture() {
 
 export class HollowView {
   private readonly renderer: T.WebGLRenderer;
+  private readonly composer: EffectComposer;
+  private readonly bloom: UnrealBloomPass;
   private readonly scene = new T.Scene();
   private readonly camera = new T.PerspectiveCamera(54, 1, 0.45, 1540);
   private readonly labels = document.querySelectorAll<HTMLElement>('#world-labels .world-label');
   private readonly viewHost = document.querySelector<HTMLElement>('.game-frame')!;
   private readonly labelHost = document.querySelector<HTMLElement>('#world-labels')!;
   private readonly targets = new Map<string, T.Object3D>();
-  private readonly residents: { object: T.Group; index: number }[] = [];
+  private readonly residents: { model: HollowResident; index: number }[] = [];
   private readonly look = new T.Vector3();
   private readonly projected = new T.Vector3();
   private lastFrame = '';
@@ -56,9 +60,25 @@ export class HollowView {
   constructor(map: WorldMap) {
     this.heightAt = map.heightAt ?? (() => 0);
     this.renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const gl = this.renderer.getContext();
+    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+    const device = debugInfo ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)) : '';
+    if (/swiftshader|llvmpipe|software/i.test(device) || !gl.getExtension('EXT_color_buffer_float')) {
+      this.pixelBudget = 570000;
+    }
     this.renderer.domElement.className = 'hollow-view';
     this.renderer.domElement.hidden = true;
 
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = T.PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
+    const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 2 });
+    this.composer = new EffectComposer(this.renderer, target);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.19, 0.48, 1.15);
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.25;
     this.scene.background = new T.Color(0x101a34);
@@ -68,20 +88,33 @@ export class HollowView {
     const shaft = new T.DirectionalLight(0x66c7d9, 1.5);
     shaft.position.set(550, 170, 265);
     shaft.target.position.set(431, 0, 400);
+    shaft.castShadow = true;
+    shaft.shadow.mapSize.set(1024, 1024);
+    shaft.shadow.camera.left = -235;
+    shaft.shadow.camera.right = 235;
+    shaft.shadow.camera.top = 198;
+    shaft.shadow.camera.bottom = -198;
+    shaft.shadow.camera.far = 590;
+    shaft.shadow.bias = -0.00052;
+    shaft.shadow.normalBias = 0.24;
+    shaft.shadow.radius = 3;
     this.scene.add(shaft, shaft.target);
     this.light(466, 33, 398, 0xffac62, 3350, 170);
     this.light(621, 53, 408, 0xffb474, 4250, 205);
     this.light(292, 49, 369, 0xffbc85, 3700, 183);
-    this.light(690, 96, 352, 0x69cdd7, 5300, 225);
+    this.light(647, 69, 406, 0x69cdd7, 5600, 190);
     this.light(826, 43, 389, 0xffae66, 3800, 220);
-    this.light(576, 75, 414, 0xb575ef, 5600, 190);
+    this.light(560, 29, 416, 0x56caac, 2100, 114);
+    this.light(566, 89, 428, 0x718ce8, 4600, 193);
+    this.light(491, 45, 349, 0x746bd4, 1750, 126);
     // Several depth-separated wisps soften the crossing and its far rock face.
     this.wisp(575, 8, 427, 0x629eab, 175, 37, 0.19);
     this.wisp(702, 22, 370, 0x8b77c7, 170, 61, 0.35);
     this.wisp(779, 63, 337, 0x9381d4, 185, 87, 0.31);
     this.wisp(862, 24, 426, 0x74c9cf, 226, 58, 0.3);
     this.wisp(987, 80, 382, 0x8e88ce, 240, 110, 0.32);
-    this.glow(649, 76, 392, 0x62dbd6, 46, 0.40);
+    this.glow(649, 76, 392, 0x62dbd6, 46, 0.32);
+    this.glow(562, 73, 424, 0x64cea9, 67, 0.19);
 
     ground(this.scene, map);
     shell(this.scene);
@@ -109,20 +142,9 @@ export class HollowView {
 
     map.residents.forEach((resident, index) => {
       if (resident.x > 1080) return;
-      const group = new T.Group();
-      group.position.set(resident.x, this.heightAt(resident.x, resident.y), resident.y);
-      const coat = new T.MeshStandardMaterial({ color: resident.coat, roughness: 0.95 });
-      mesh(group, stem, coat, 0, 9, 0, 4.8, 14, 3.8);
-      mesh(group, head, skin, 0, 17.5, 0, 3.4, 3.7, 3.3);
-      mesh(group, cap, cloth, 0, 18.8, 0, 3.9, 3, 3.7);
-      mesh(group, stem, palette.metal, 0, 13.8, 0, 3.4, 2.3, 3.4);
-      for (const x of [-1.05, 1.05]) {
-        box(group, cloth, x, 18, 3, 0.55, 0.52, 0.45);
-      }
-      box(group, cloth, -1.5, 2.3, 0, 1.7, 4.6, 2.1);
-      box(group, cloth, 1.5, 2.3, 0, 1.7, 4.6, 2.1);
-      this.scene.add(group);
-      this.residents.push({ object: group, index });
+      const model = new HollowResident(resident, this.heightAt(resident.x, resident.y));
+      this.scene.add(model.object);
+      this.residents.push({ model, index });
     });
     for (const object of map.interactables ?? []) {
       if (object.x > 1080) continue;
@@ -133,7 +155,7 @@ export class HollowView {
       this.targets.set(object.id, mark);
     }
     this.atmosphere = new HollowAtmosphere(this.scene, map);
-    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.residents.map(r => r.object)]));
+    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.residents.map(r => r.model.object)]));
     this.viewHost.insertBefore(this.renderer.domElement, this.viewHost.querySelector('.top-hud'));
   }
 
@@ -243,6 +265,8 @@ export class HollowView {
       const density = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(this.pixelBudget / (width * height)));
       this.renderer.setPixelRatio(density);
       this.renderer.setSize(width, height, false);
+      this.composer.setPixelRatio(density);
+      this.composer.setSize(width, height);
       this.camera.aspect = width / height;
     }
     this.camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(fov) / 2) / this.camera.aspect));
@@ -253,12 +277,14 @@ export class HollowView {
       .add(this.camera.position);
     this.camera.lookAt(this.look);
 
-    for (const { object } of this.residents) object.rotation.y = Math.atan2(origin.x - object.position.x, origin.y - object.position.z);
-    this.renderer.render(this.scene, this.camera);
+    for (const { model } of this.residents) model.updateIdle(time / 1000, origin.x, origin.y);
+    // Keep the glow sprites and local light spill on slower GPUs.
+    if (this.pixelBudget >= 750000) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
     const bounds = this.labelHost.getBoundingClientRect();
     const view = this.viewHost.getBoundingClientRect();
     for (const label of this.labels) label.hidden = true;
-    for (const { object, index } of this.residents) {
+    for (const { model: { object }, index } of this.residents) {
       const label = this.labels[index];
       if (!label || this.camera.position.distanceTo(object.position) > 85) continue;
       this.projected.copy(object.position);
@@ -273,6 +299,8 @@ export class HollowView {
   }
 
   dispose() {
+    this.bloom.dispose();
+    this.composer.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type { WorldMap } from '../types';
+import { veinTree } from './VeinTree';
 import { mesh, palette, rock } from './CavernGeometry';
 
 const stalkMaterial = new T.MeshStandardMaterial({ color: 0x254953, roughness: 0.8 });
@@ -269,7 +270,7 @@ export class HollowAtmosphere {
   constructor(scene: T.Scene, map: WorldMap) {
     const heightAt = map.heightAt ?? (() => 0);
     for (const [x, z, height, radius, lean, family] of [
-      [507, 341, 66, 26, 13, 0], [563, 424, 91, 33, -15, 2],
+      [507, 341, 66, 26, 13, 0],
       [606, 444, 61, 27, -7, 1], [728, 455, 122, 42, -24, 1],
       [807, 319, 97, 40, -17, 0], [918, 394, 128, 45, -18, 2],
     ]) giantFungus(scene, x, heightAt(x, z), z, height, radius, lean, family);
@@ -278,6 +279,7 @@ export class HollowAtmosphere {
       [566, 436, 20, 2], [604, 421, 13, 1], [721, 438, 22, 1], [773, 340, 16, 0],
     ]) fronds(scene, x, heightAt(x, z), z, size, family);
 
+    veinTree(scene, 563, heightAt(563, 424), 424);
     glyphs(scene);
     luminousMotes(scene, this.time);
     river(scene, map, this.time);

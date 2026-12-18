@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type { Building, WorldMap } from '../types';
+import { stoneFinish } from './StoneFinish';
 import { box, mesh, palette, pillar, rock } from './CavernGeometry';
 
 const archShape = new T.Shape();
@@ -27,7 +28,7 @@ export function dwelling(scene: T.Scene, building: Building, heightAt: (x: numbe
 
   rock(scene, x, floor + 12, z, sx * 1.17, 26, sz, wall, true);
   mesh(scene, canopy, wall, x, floor + 24, z, sx * 1.14, 33, sz * 0.98);
-  rock(scene, x - sx * 0.52, floor + 35, z + 6, sx * 0.74, 37, sz * 0.85, palette.cliff, true);
+  rock(scene, x - sx * 0.57, floor + 28, z - 7, sx * 0.57, 32, sz * 0.73, palette.cliff, true).castShadow = true;
   rock(scene, x + sx * 0.67, floor + 22, z - sz * 0.45, sx * 0.37, 26, sz * 0.55, palette.cliff);
   mesh(scene, chimney, palette.cliff, x - sx * 0.55, floor + 54, z - sz * 0.3, 5, 35, 5);
   mesh(scene, chimney, palette.metal, x - sx * 0.55, floor + 70, z - sz * 0.3, 6, 4, 6);
@@ -42,6 +43,11 @@ export function dwelling(scene: T.Scene, building: Building, heightAt: (x: numbe
     mesh(facade, archFace, palette.fieldstone, 0, 0, 0.6, 12, 15, 1);
     mesh(facade, archFace, palette.recess, 0, 0.2, 0.9, 8, 12, 1);
     mesh(facade, ring, palette.metal, 0, 12.3, 1.05, 8, 12, 1);
+    mesh(facade, ring, palette.fieldstone, 0, 14.2, 0.94, 11, 14, 1);
+    for (const side of [-1, 1]) {
+      box(facade, palette.fieldstone, side * 10.1, 7.5, 0.9, 2.0, 15, 1.8);
+      box(facade, palette.metal, side * 8.6, 8.0, 1.66, 0.4, 15, 0.43);
+    }
     box(facade, palette.fieldstone, 0, 0.5, 2, 22, 1.5, 5);
     box(facade, palette.amber, 2, 13, 1.25, 0.8, 4.5, 0.7);
     for (const side of [-1, 1]) {
@@ -105,6 +111,7 @@ export function beacon(scene: T.Scene, heightAt: (x: number, y: number) => numbe
   }
   const span = mesh(scene, ring, palette.fieldstone, x, base + 45, 392, 48, 38, 48);
   span.rotation.y = Math.PI / 2;
+  span.castShadow = true;
   const crown = mesh(scene, fullRing, palette.metal, x - 1, base + 76, 392, 13, 13, 11);
   crown.rotation.y = Math.PI / 2;
   const core = mesh(scene, new T.OctahedronGeometry(), palette.cyan, x - 1, base + 76, 392, 5, 10, 5);
@@ -135,13 +142,31 @@ export function shadows(scene: T.Scene, map: WorldMap, gradient: T.Texture) {
 }
 
 export function plaza(scene: T.Scene, heightAt: (x: number, y: number) => number) {
-  for (let x = 373; x < 640; x += 16) {
+  const pos: number[] = [];
+  const colors: number[] = [];
+  const worn = new T.Color();
+  function course(x: number) { return 387 + Math.sin((x - 371) / 77) * 4.2; }
+  for (let x = 373; x < 640; x += 13) {
     for (let row = 0; row < 3; row++) {
-      const px = x + (row % 2) * 7;
-      const z = 372 + row * 12 + Math.sin(x * 0.12) * 1.5;
-      const flag = mesh(scene, tile, row % 2 ? palette.stone : palette.fieldstone,
-        px, heightAt(px, z) + 0.29, z, 8.3, 0.7, 6.9);
-      flag.rotation.y = Math.sin(px) * 0.22;
+      const px = x + (row === 1 ? 6.5 : 0);
+      const z = course(px) + (row - 1) * 11.6;
+      const corners = [[px + 0.4, z - 5.6], [px + 12.6, z - 5.6],
+        [px + 0.4, z + 5.6], [px + 12.6, z + 5.6]];
+      const tint = worn.setHex(row === 1 ? 0x657377 : 0x776b64)
+        .multiplyScalar(0.94 + Math.sin(px * 2.2 + row) * 0.07);
+      for (const index of [0, 2, 1, 1, 2, 3]) {
+        const [u, v] = corners[index];
+        pos.push(u, heightAt(u, v) + 0.55, v);
+        colors.push(tint.r, tint.g, tint.b);
+      }
     }
   }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  const surface = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
+  const paving = new T.Mesh(geo, stoneFinish(surface, 0.18, 0.009));
+  paving.receiveShadow = true;
+  scene.add(paving);
 }
