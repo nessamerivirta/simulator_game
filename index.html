@@ -10,7 +10,7 @@
   <main class="shell">
     <header class="masthead">
       <div class="wordmark"><span class="sigil" aria-hidden="true"></span><h1>BENEATH</h1></div>
-      <span class="build-label">SETTLEMENT PROTOTYPE</span>
+      <span class="build-label">LANTERN HOLLOW &amp; GLASSREACH</span>
     </header>
     <section class="game-frame" aria-label="Beneath game">
       <div id="game"></div>
@@ -35,12 +35,34 @@
         <p id="line"></p>
         <div class="dialogue-footer"><span id="line-number"></span><span id="continue"></span></div>
       </section>
+      <section id="expedition-menu" class="expedition-menu" aria-labelledby="menu-title" hidden>
+        <div class="menu-top">
+          <h2 id="menu-title"></h2>
+          <button type="button" id="menu-resume">Return to game</button>
+        </div>
+        <div id="menu-entries"></div>
+        <div id="menu-settings">
+          <label>Mouse sensitivity <output id="value-sensitivity">1</output>
+            <input id="setting-sensitivity" type="range" min="0.2" max="2.5" step="0.1" value="1">
+          </label>
+          <label>Field of view <output id="value-fov">76</output>
+            <input id="setting-fov" type="range" min="55" max="105" step="1" value="76">
+          </label>
+          <label>Ambient sound <output id="value-volume">0.45</output>
+            <input id="setting-volume" type="range" min="0" max="1" step="0.05" value="0.45">
+          </label>
+          <button type="button" id="menu-fullscreen">Toggle fullscreen</button>
+          <p id="menu-notice" role="status"></p>
+        </div>
+      </section>
     </section>
     <footer class="controls">
       <span><kbd>WASD</kbd> <kbd>↑ ↓</kbd> Move</span>
       <span><kbd>← →</kbd> or click for mouse look</span>
-      <span><kbd>E</kbd> Talk / Continue</span>
-      <span><kbd>Esc</kbd> Close dialogue</span>
+      <span><kbd>Space</kbd> Jump <kbd>Shift</kbd> Sprint <kbd>Ctrl</kbd> Crouch</span>
+      <span><kbd>E</kbd> Interact</span>
+      <span><kbd>Tab</kbd> Inventory <kbd>J</kbd> Journal</span>
+      <span><kbd>Esc</kbd> Pause <kbd>F</kbd> Fullscreen</span>
     </footer>
   </main>
   <script type="module" src="/src/main.ts"></script>

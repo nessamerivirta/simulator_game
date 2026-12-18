@@ -18,6 +18,7 @@ function randomGenerator(seed: number) {
 }
 
 const floorColors = {
+  moss: ['#244144', '#2a4d49', '#304752', '#26434b'],
   stone: ['#30283e', '#352c44', '#322a41', '#392d47'],
   path: ['#554051', '#5f4657', '#574353', '#62495b'],
   water: ['#143548', '#173b50', '#153948', '#193a4e'],
@@ -184,6 +185,36 @@ export function hangingCrystalTexture(purple: boolean) {
       paint(colors[0], x - half, row, half * 2 + 1, 1);
       paint(colors[1], x - half, row, half + 1, 1);
       if (half >= 2) paint(colors[2], x - half + 1, row, 1, 1);
+    }
+  }
+  return canvas;
+}
+
+export function objectTexture(kind: import('./types').Interactable['kind']) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 28;
+  canvas.height = 31;
+  const draw = painter(canvas.getContext('2d')!);
+  draw('#141322', 2, 26, 24, 4);
+  if (kind === 'mechanism') {
+    draw('#38345e', 6, 8, 16, 20);
+    draw('#7964a0', 8, 4, 12, 21);
+    draw('#ac9bd2', 10, 4, 8, 2);
+    draw('#35234e', 10, 8, 8, 9);
+    draw('#61d6d3', 11, 10, 6, 2);
+    draw('#d2ffff', 13, 9, 2, 7);
+    draw('#604675', 4, 23, 20, 4);
+  } else {
+    draw('#4b445e', 7, 18, 14, 10);
+    draw('#72708f', 6, 17, 16, 3);
+    if (kind === 'collect') {
+      draw('#398b9d', 12, 5, 5, 12);
+      draw('#a6ffe4', 13, 3, 2, 14);
+    } else {
+      draw('#937188', 7, 10, 14, 8);
+      draw('#ddc0ab', 8, 10, 12, 6);
+      draw('#634d6b', 10, 12, 8, 1);
+      draw('#634d6b', 11, 14, 5, 1);
     }
   }
   return canvas;

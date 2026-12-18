@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { CavernBackdrop } from './CavernBackdrop';
-import { actorTexture, groundTexture, hangingCrystalTexture, propTexture } from './art';
-import type { Point, WorldMap } from './types';
+import { actorTexture, groundTexture, hangingCrystalTexture, objectTexture, propTexture } from './art';
+import type { Interactable, Point, WorldMap } from './types';
 
 const WIDTH = 320;
 const HEIGHT = 192;
@@ -9,8 +9,7 @@ const FOCAL = 205;
 const EYE_HEIGHT = 18;
 const CEILING_HEIGHT = 71;
 const HORIZON = 87;
-const floorDistances = Float32Array.from({ length: HEIGHT }, (_, y) =>
-  EYE_HEIGHT * FOCAL / (y - HORIZON));
+
 const FAR = 420;
 const CELL = 4;
 const materials = [
@@ -18,6 +17,7 @@ const materials = [
   { color: [111, 63, 70], height: 36 },
   { color: [68, 80, 107], height: 40 },
   { color: [91, 62, 102], height: 38 },
+  { color: [78, 70, 105], height: 53 },
 ];
 
 interface Billboard extends Point {
@@ -28,15 +28,22 @@ interface Billboard extends Point {
   glow?: string;
   label?: HTMLElement;
   glowOffset?: number;
+  object?: Interactable;
 }
 
 export class FirstPersonView {
-  private readonly backdrop = new CavernBackdrop(WIDTH, FOCAL);
+  private readonly backdrop = new CavernBackdrop();
   private readonly texture: Phaser.Textures.CanvasTexture;
   private readonly frame: ImageData;
   private readonly depth = new Float32Array(WIDTH);
   private readonly ground: ImageData;
   private readonly cells: Uint8Array;
+  private readonly gateCells: Uint16Array;
+  private readonly gateIds: readonly string[];
+  private readonly openGates = new Set<string>();
+  private readonly hiddenObjects = new Set<string>();
+  private readonly floorDistances = new Float32Array(HEIGHT);
+  private focal = FOCAL;
   private readonly illumination: Float32Array;
   private readonly columns: number;
   private readonly rows: number;
@@ -49,6 +56,9 @@ export class FirstPersonView {
     this.columns = this.ground.width / CELL;
     this.rows = this.ground.height / CELL;
     this.cells = new Uint8Array(this.columns * this.rows);
+    this.gateCells = new Uint16Array(this.cells.length);
+    const gates = map.gates ?? [];
+    this.gateIds = gates.map(gate => gate.id);
     this.illumination = new Float32Array(this.cells.length);
     const lights = map.props.filter(prop => prop.kind === 'lantern' || prop.kind === 'crystal');
     for (let row = 0; row < this.rows; row++) {
@@ -57,10 +67,12 @@ export class FirstPersonView {
         const y = row * CELL + CELL / 2;
         const index = row * this.columns + col;
         const building = map.buildings.find(b => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height);
-        if (building) this.cells[index] = ['copper', 'slate', 'violet'].indexOf(building.roof) + 2;
+        if (building) this.cells[index] = ['copper', 'slate', 'violet', 'ancient'].indexOf(building.roof) + 2;
         else if (map.groundAt(Math.floor(x / map.tileSize), Math.floor(y / map.tileSize)) === 'wall') {
           this.cells[index] = 1;
         }
+        const gate = gates.findIndex(g => x >= g.x && x < g.x + g.width && y >= g.y && y < g.y + g.height);
+        if (gate >= 0) this.gateCells[index] = gate + 1;
         let light = 0;
         for (const prop of lights) {
           const distance = Math.hypot(prop.x - x, prop.y - y);
@@ -82,6 +94,11 @@ export class FirstPersonView {
         ...point, image: hangingCrystalTexture(purple), width: 42, height: 34,
         lift: CEILING_HEIGHT - 32, glow: purple ? '169,117,244' : '67,222,218', glowOffset: 18,
       });
+    }
+    for (const object of map.interactables ?? []) {
+      if (object.kind === 'gate') continue;
+      this.sprites.push({ ...object, object, image: objectTexture(object.kind), width: 28, height: 31,
+        lift: -3, glow: object.kind === 'collect' || object.kind === 'mechanism' ? '86,213,207' : undefined });
     }
     const labels = document.querySelector<HTMLElement>('#world-labels')!;
     labels.replaceChildren();
@@ -129,7 +146,8 @@ export class FirstPersonView {
       }
       if (col < 0 || col >= this.columns || row < 0 || row >= this.rows) break;
       const index = row * this.columns + col;
-      const material = this.cells[index];
+      const gate = this.gateCells[index];
+      const material = gate && !this.openGates.has(this.gateIds[gate - 1]) ? 5 : this.cells[index];
       if (material) return { distance: Math.max(distance, 0.3), index, material, vertical };
     }
     return undefined;
@@ -144,27 +162,44 @@ export class FirstPersonView {
     return !hit || hit.distance >= distance;
   }
 
-  render(origin: Point, angle: number, time: number) {
+  openGate(id: string) {
+    this.openGates.add(id);
+  }
+
+  hideObject(id: string) {
+    this.hiddenObjects.add(id);
+  }
+
+  setFov(degrees: number) {
+    this.focal = WIDTH / 2 / Math.tan(degrees * Math.PI / 360);
+  }
+
+  render(origin: Point, angle: number, time: number, pitch = 0, eyeHeight = EYE_HEIGHT) {
+    const horizon = Math.round(HORIZON + pitch);
+    const focal = this.focal;
+    for (let y = Math.max(0, horizon + 1); y < HEIGHT; y++) {
+      this.floorDistances[y] = eyeHeight * focal / (y - horizon);
+    }
     const forwardX = Math.cos(angle);
     const forwardY = Math.sin(angle);
     const pixels = this.frame.data;
     const floor = this.ground;
     for (let x = 0; x < WIDTH; x++) {
-      const side = (x - WIDTH / 2) / FOCAL;
+      const side = (x - WIDTH / 2) / focal;
       const dx = forwardX - forwardY * side;
       const dy = forwardY + forwardX * side;
       const hit = this.cast(origin, dx, dy);
-      const backdropColumn = this.backdrop.column(angle, x);
+      const backdropColumn = this.backdrop.column(angle + Math.atan(side));
       this.depth[x] = hit?.distance ?? FAR;
       const material = hit && materials[hit.material - 1];
-      const top = hit && material ? HORIZON - (material.height - EYE_HEIGHT) * FOCAL / hit.distance : HEIGHT;
-      const bottom = hit ? HORIZON + EYE_HEIGHT * FOCAL / hit.distance : -1;
+      const top = hit && material ? horizon - (material.height - eyeHeight) * focal / hit.distance : HEIGHT;
+      const bottom = hit ? horizon + eyeHeight * focal / hit.distance : -1;
       const wallU = hit ? Math.floor(hit.vertical ? origin.y + dy * hit.distance : origin.x + dx * hit.distance) : 0;
 
       for (let y = 0; y < HEIGHT; y++) {
         const offset = (y * WIDTH + x) * 4;
-        if (y <= HORIZON && (y < top || y >= bottom)) {
-          this.backdrop.paintPixel(pixels, offset, backdropColumn, y, HORIZON);
+        if (y <= horizon && (y < top || y >= bottom)) {
+          this.backdrop.paintPixel(pixels, offset, backdropColumn, y, horizon);
           continue;
         }
         let r = 18;
@@ -172,14 +207,14 @@ export class FirstPersonView {
         let b = 27;
         let shade = 0.7 + 0.55 * y / HEIGHT;
         if (hit && material && y >= top && y < bottom) {
-          const z = Math.max(0, Math.floor((bottom - y) * hit.distance / FOCAL));
+          const z = Math.max(0, Math.floor((bottom - y) * hit.distance / focal));
           const course = Math.floor(z / 5);
           const seam = z % 5 === 0 || (wallU + course % 2 * 5) % 10 === 0;
           const variation = ((wallU * 19 ^ z * 31) & 7) - 3;
           [r, g, b] = material.color;
           shade = (0.73 + this.illumination[hit.index]) / (1 + hit.distance / 220);
           shade *= (seam ? 0.66 : 1 + variation * 0.025) * (hit.vertical ? 0.9 : 1);
-          if (hit.material > 1) {
+          if (hit.material > 1 && hit.material < 5) {
             if (z >= material.height - 4) shade *= z % 3 === 0 ? 1.6 : 1.18;
             const pane = wallU % 26;
             if (z >= 12 && z <= 20 && pane >= 8 && pane <= 15) {
@@ -188,8 +223,11 @@ export class FirstPersonView {
               shade = frame ? 1 : 0.9 + this.illumination[hit.index] * 0.22;
             }
           }
-        } else if (y > HORIZON) {
-          const distance = floorDistances[y];
+          if (hit.material === 5 && (z === 25 || z === 26) && wallU % 17 < 12) {
+            r = 83; g = 188; b = 179; shade = 0.94;
+          }
+        } else if (y > horizon) {
+          const distance = this.floorDistances[y];
           const px = Math.floor(origin.x + dx * distance);
           const py = Math.floor(origin.y + dy * distance);
           if (px >= 0 && px < floor.width && py >= 0 && py < floor.height && distance < FAR) {
@@ -214,12 +252,13 @@ export class FirstPersonView {
       const dx = sprite.x - origin.x;
       const dy = sprite.y - origin.y;
       return { sprite, distance: dx * forwardX + dy * forwardY, lateral: -dx * forwardY + dy * forwardX };
-    }).filter(({ distance }) => distance > 3 && distance < FAR).sort((a, b) => b.distance - a.distance);
+    }).filter(({ sprite, distance }) => distance > 3 && distance < FAR &&
+      (!sprite.object || !this.hiddenObjects.has(sprite.object.id))).sort((a, b) => b.distance - a.distance);
 
     for (const { sprite, distance, lateral } of visible) {
-      const scale = FOCAL / distance;
+      const scale = focal / distance;
       const center = WIDTH / 2 + lateral * scale;
-      const base = HORIZON + (EYE_HEIGHT - sprite.lift) * scale;
+      const base = horizon + (eyeHeight - sprite.lift) * scale;
       const left = center - sprite.width * scale / 2;
       if (left > WIDTH || left + sprite.width * scale < 0) continue;
       const top = base - sprite.height * scale;

@@ -1,29 +1,25 @@
 # BENEATH development roadmap
 
-## 1. Playable settlement foundation
+## 1. First-person settlement foundation
 
-Implemented in this milestone. Walk through Lantern Hollow, cross the river, and speak with two residents. Establish the map data structure, first-person view, collision, dialogue, health HUD, and pixel-art palette.
+Implemented. Walk through Lantern Hollow, cross the river, and speak with two residents. Establish world data, collision, dialogue, and the illustrated cavern palette.
 
-## 2. Connected caverns and saves
+## 2. Interconnected exploration slice
 
-Connect Lantern Hollow to a nearby cavern with reusable entrances and transitions. Add stable area and entity IDs and a versioned local save format. Test loading across areas and versions.
+Implemented. Explore Glassreach by two routes, investigate the Listening Vault, and discover a concealed passage. Establish item collection, inspection, a knowledge journal, reusable gates and mechanisms, PC movement controls, and a pause menu.
 
-## 3. Gravity and exploration
+## 3. Persistent discoveries and regional boundaries
 
-Prototype one gravity ability in a small set of traversal and environmental puzzles. Use the same rules across authored areas, with clear visual cues for what gravity affects. Add hidden routes and rewards.
+Add versioned local saves for settings, discoveries, items, and world changes. Load areas at defined boundaries as the world grows. Develop routes that reconnect and rewards that make earlier spaces worth revisiting.
 
-## 4. Combat and equipment
+## 4. Deeper environmental mysteries
 
-Build a small real-time combat encounter with an enemy, a weapon, and a gravity interaction. Expand to additional weapons, abilities, equipment builds, enemy families, and bosses as the basic encounter becomes reliable. Connect progression to an inventory and equipment system.
+Build puzzles whose clues cross region boundaries. Give ancient machinery and ecosystems consistent rules that players can infer. Test gravity effects as an exploration tool where they support those puzzles.
 
-## 5. Story and settlements
+## 5. Civilizations and story
 
-Introduce the leaf as the opening story event. Give NPCs distinct storylines, dialogue that reacts to progress, and reusable quest state. Build optional side quests and let players leave the main story to explore. Expand into regions with their own cultures and environments.
+Develop local cultures and NPCs with their own motives. Let the falling leaf lead toward the underground world's history and the search for an exit, with detours that stand on their own.
 
-## 6. Underground livelihoods
+## 6. Environmental danger and release polish
 
-Develop mining, fishing, crafting, and creature collecting as activities tied to specific regions and organisms. Introduce merchants and an economy that uses resources from the world.
-
-## 7. The upper passages
-
-Expand the route toward the surface, develop the main story’s resolution, and refine the full exploration loop. Polish animation, sound, keyboard accessibility, and performance. Publish a playable release through GitHub Pages.
+Introduce occasional hazards and limited combat where the world calls for it. Expand positional ambience, improve Windows/browser coverage and accessibility, and prepare a playable GitHub Pages release.

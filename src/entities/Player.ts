@@ -7,7 +7,11 @@ export class Player {
   heading: number;
   readonly body: Phaser.Physics.Arcade.Body;
   readonly position: Phaser.GameObjects.Zone;
-  private readonly speed = 93;
+  private elevation = 0;
+  private lift = 0;
+  private posture = 18;
+
+  get eyeHeight() { return this.posture + this.elevation; }
   private readonly walk = new Phaser.Math.Vector2();
 
   constructor(scene: Phaser.Scene, spawn: Point, heading: number) {
@@ -18,11 +22,20 @@ export class Player {
     this.body.setCollideWorldBounds(true);
   }
 
-  move(forward: number, strafe: number, delta: number) {
+  move(forward: number, strafe: number, delta: number, sprint = false, crouch = false, jump = false) {
+    const step = Math.min(delta, 50) / 1000;
+    const speed = crouch ? 52 : sprint ? 147 : 93;
+    this.posture = Phaser.Math.Linear(this.posture, crouch ? 11 : 18, 1 - Math.exp(-step * 15));
+    if (jump && !crouch && this.elevation === 0) this.lift = 73;
+    if (this.lift || this.elevation) {
+      this.lift -= 240 * step;
+      this.elevation = Math.max(0, this.elevation + this.lift * step);
+      if (this.elevation === 0) this.lift = 0;
+    }
     const cosine = Math.cos(this.heading);
     const sine = Math.sin(this.heading);
     this.walk.set(forward * cosine - strafe * sine, forward * sine + strafe * cosine)
-      .normalize().scale(this.speed);
+      .normalize().scale(speed);
     const response = 1 - Math.exp(-Math.min(delta, 50) / 42);
     const x = Phaser.Math.Linear(this.body.velocity.x, this.walk.x, response);
     const y = Phaser.Math.Linear(this.body.velocity.y, this.walk.y, response);

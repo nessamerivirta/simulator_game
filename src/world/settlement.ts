@@ -1,6 +1,9 @@
+import { reachAreas, reachBuildings, reachColumns, reachGates, reachGround, reachObjects, reachProps } from './glassreach';
 import type { Ground, WorldMap } from './types';
 
 function groundAt(column: number, row: number): Ground {
+  if (column >= 70) return reachGround(column, row);
+  if (column >= 65 && ((row >= 12 && row <= 17) || (row >= 30 && row <= 35))) return 'path';
   const rim = 3 + Math.round(1.7 * Math.cos(column * 0.39));
   const edge = 3 + Math.round(1.6 * Math.sin(row * 0.45));
   if (row < rim || row >= 46 - rim || column < edge || column >= 70 - edge) return 'wall';
@@ -17,13 +20,17 @@ function groundAt(column: number, row: number): Ground {
 
 export const settlement: WorldMap = {
   name: 'Lantern Hollow',
-  columns: 70,
+  columns: reachColumns,
+  areas: reachAreas,
+  interactables: reachObjects,
+  gates: reachGates,
   rows: 46,
   tileSize: 16,
   groundAt,
   spawn: { x: 414, y: 391 },
   spawnHeading: 0.27,
   buildings: [
+    ...reachBuildings,
     { x: 270, y: 261, width: 104, height: 77, roof: 'copper' },
     { x: 518, y: 253, width: 119, height: 81, roof: 'slate' },
     { x: 279, y: 433, width: 113, height: 63, roof: 'violet' },
@@ -34,6 +41,7 @@ export const settlement: WorldMap = {
     { x: 820, y: 273, width: 103, height: 70, roof: 'copper' },
   ],
   props: [
+    ...reachProps,
     { kind: 'lantern', x: 397, y: 347 }, { kind: 'lantern', x: 486, y: 346 },
     { kind: 'lantern', x: 399, y: 431 }, { kind: 'lantern', x: 496, y: 424 },
     { kind: 'lantern', x: 650, y: 354 }, { kind: 'lantern', x: 262, y: 367 },
@@ -58,6 +66,8 @@ export const settlement: WorldMap = {
     { kind: 'ruin', x: 444, y: 165 }, { kind: 'ruin', x: 920, y: 448 },
   ],
   ceilingCrystals: [
+    { x: 1152, y: 247 }, { x: 1228, y: 519 }, { x: 1318, y: 555 },
+    { x: 1365, y: 361 }, { x: 1508, y: 334 }, { x: 1589, y: 374 },
     { x: 496, y: 391 }, { x: 532, y: 428 }, { x: 560, y: 368 },
     { x: 631, y: 399 }, { x: 672, y: 462 }, { x: 729, y: 379 },
     { x: 829, y: 392 }, { x: 922, y: 385 }, { x: 359, y: 393 },

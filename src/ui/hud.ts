@@ -16,10 +16,10 @@ export class Hud {
     this.value.textContent = `${health} / ${maxHealth}`;
   }
 
-  setNearby(name?: string) {
+  setNearby(name?: string, verb = 'Talk to') {
     if (this.nearby === name) return;
     this.nearby = name;
     this.prompt.hidden = !name;
-    if (name) this.prompt.textContent = `[E] Talk to ${name}`;
+    if (name) this.prompt.textContent = `[E] ${verb} ${name}`;
   }
 }

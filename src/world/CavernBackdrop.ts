@@ -53,11 +53,8 @@ function rim(context: CanvasRenderingContext2D, color: string, phase: number, de
 
 export class CavernBackdrop {
   private readonly art: Uint8ClampedArray;
-  private readonly samples: Float32Array;
 
-  constructor(viewWidth: number, focalLength: number) {
-    this.samples = Float32Array.from({ length: viewWidth }, (_, x) =>
-      Math.atan((x - viewWidth / 2) / focalLength) / TURN * WIDTH);
+  constructor() {
     const canvas = document.createElement('canvas');
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
@@ -108,8 +105,8 @@ export class CavernBackdrop {
     this.art = context.getImageData(0, 0, WIDTH, HEIGHT).data;
   }
 
-  column(angle: number, x: number) {
-    const column = Math.floor(angle / TURN * WIDTH + this.samples[x]);
+  column(angle: number) {
+    const column = Math.floor(angle / TURN * WIDTH);
     return (column % WIDTH + WIDTH) % WIDTH;
   }
 

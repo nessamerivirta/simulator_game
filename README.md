@@ -1,8 +1,8 @@
 # BENEATH
 
-BENEATH is a first-person pixel-art RPG set in an underground world where people have lived for thousands of years without seeing the sky. Cavern settlements live by lantern light, glowing minerals, and strange organisms. Seeking the surface is forbidden. When a living green leaf falls through a crack above the protagonist’s hometown, it raises a question the settlement would rather leave buried.
+BENEATH is a first-person mystery and exploration adventure set in an underground world where people have lived for thousands of years without seeing the sky. When a living green leaf falls through a crack above Lantern Hollow, it raises a question the settlement would rather leave buried.
 
-The long-term goal is an interconnected world the player can explore freely, with a main story about discovering what lies above and optional ways to make a life below.
+Exploration is driven by curiosity. Follow a light on the far side of the water, read what someone left behind, or take another road into the caves. Clues can make a place you have already visited worth returning to.
 
 ## Run locally
 
@@ -13,30 +13,46 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints in a desktop browser. Move with **WASD** or **Up/Down**. Turn with **Left/Right**, or click the game to capture the mouse for horizontal look. Face a nearby resident and press **E** to talk or advance dialogue. Press **Esc** to close dialogue or release the mouse.
+Open the URL Vite prints in a desktop browser. Click the game for mouse look and audio.
+
+| Control | Action |
+| --- | --- |
+| WASD | Walk and strafe |
+| Mouse | Look horizontally and vertically |
+| Arrow keys | Move forward or backward and turn without mouse capture |
+| Space / Shift / Ctrl | Jump / hold to sprint / hold to crouch |
+| E | Talk, inspect, collect, or use the object in front of you |
+| Tab / J | Inventory / discovery journal |
+| Esc | Close dialogue or a menu, or pause and release the mouse |
+| F | Toggle fullscreen |
+
+The pause menu also has fullscreen, mouse sensitivity, horizontal field of view, and sound controls.
 
 ```sh
 npm run build
 npm run preview
 ```
 
-The build type-checks TypeScript and generates a static site in `dist/`. The relative Vite base supports serving it from a repository subpath on GitHub Pages. The game runs entirely in the browser.
+The build type-checks TypeScript and generates a static site in `dist/`. The relative Vite base supports serving from a repository subpath on GitHub Pages. The game runs entirely in the browser.
 
 ## Current development status
 
-Milestone 1 is playable. Lantern Hollow is larger than the area visible from the player’s viewpoint and has walkable paths, buildings, cavern walls, a bridge, and solid obstacles. Two residents have short conversations. The HUD displays the player's starting health. The placeholder artwork is drawn from original pixel shapes and uses animated lantern light, hanging mineral crystals, and a raycast cave ceiling.
+Lantern Hollow retains the river crossing and its two residents. Two routes lead into Glassreach, where the north shelf and the bioluminescent south grove meet near the Listening Vault. You can approach its mechanism or gather clues and a key item in any order. Inspections and discoveries enter the journal. Actions that open gates affect rendering and collision together.
+
+Progress and settings live for the current browser session and reset on reload. Jump and crouch change the camera and movement, with collision still on a flat ground plane. The region uses original placeholder pixel art and synthesized sound. Its sections are authored separately and share one runtime map.
 
 ## Project structure
 
 | Path | Responsibility |
 | --- | --- |
 | `src/main.ts` | Phaser and Arcade Physics configuration |
-| `src/scenes/WorldScene.ts` | Connects the world, first-person view, input, and interaction |
-| `src/entities/Player.ts` | Player movement, physics body, and health |
-| `src/world/types.ts` and `settlement.ts` | Map schema and Lantern Hollow content |
-| `src/world/art.ts`, `FirstPersonView.ts`, and `collision.ts` | Pixel textures, first-person rendering and light, and static colliders |
-| `src/ui/` | HUD and reusable dialogue view |
+| `src/scenes/WorldScene.ts` | Connects input, movement, region data, and interactions |
+| `src/entities/Player.ts` | Player movement, eye height, physics body, and health |
+| `src/world/settlement.ts`, `glassreach.ts` | Authored areas, terrain, inhabitants, and puzzle objects |
+| `src/world/FirstPersonView.ts`, `CavernBackdrop.ts`, `collision.ts` | First-person rendering, illustrated panorama, and static colliders |
+| `src/exploration/` | Items, discoveries, gates, and synthesized ambience |
+| `src/ui/` | HUD, dialogue, journal, inventory, and pause settings |
 
-To add a resident, add an entry with a unique ID, position, palette, and dialogue lines to the map’s residents. A new area can supply another `WorldMap` with its own floor layout, spawn point, buildings, props, and residents. The art module is separate from movement and collision so the placeholder visuals can be replaced incrementally.
+Add world objects through the typed interaction records in `src/world/types.ts`. A mechanism can require a named item, reveal a gate by ID, and record a discovery. Additional regions can supply their own terrain and content without changing the player or UI modules.
 
 [Development roadmap](ROADMAP.md)

@@ -8,6 +8,7 @@ export function createColliders(scene: Phaser.Scene, map: WorldMap) {
     const zone = scene.add.zone(x, y, width, height).setOrigin(0);
     scene.physics.add.existing(zone, true);
     solids.add(zone);
+    return zone;
   }
 
   // Group adjacent blocked tiles into one static body per horizontal run.
@@ -31,5 +32,16 @@ export function createColliders(scene: Phaser.Scene, map: WorldMap) {
     add(prop.x - width / 2, prop.y - 7, width, 9);
   }
   for (const resident of map.residents) add(resident.x - 5, resident.y - 8, 10, 8);
-  return solids;
+  const gates = new Map(map.gates?.map(gate =>
+    [gate.id, add(gate.x, gate.y, gate.width, gate.height)] as const));
+  return {
+    solids,
+    openGate(id: string) {
+      const zone = gates.get(id);
+      if (zone) {
+        solids.remove(zone, true, true);
+        gates.delete(id);
+      }
+    },
+  };
 }

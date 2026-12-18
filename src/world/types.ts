@@ -3,12 +3,12 @@ export interface Point {
   y: number;
 }
 
-export type Ground = 'wall' | 'stone' | 'path' | 'water' | 'bridge';
+export type Ground = 'wall' | 'stone' | 'path' | 'water' | 'bridge' | 'moss';
 
 export interface Building extends Point {
   width: number;
   height: number;
-  roof: 'copper' | 'slate' | 'violet';
+  roof: 'copper' | 'slate' | 'violet' | 'ancient';
 }
 
 export interface Prop extends Point {
@@ -34,5 +34,31 @@ export interface WorldMap {
   buildings: readonly Building[];
   props: readonly Prop[];
   residents: readonly Resident[];
+  areas?: readonly Area[];
+  interactables?: readonly Interactable[];
+  gates?: readonly Gate[];
   ceilingCrystals?: readonly Point[];
+}
+
+export interface Discovery {
+  id: string;
+  title: string;
+  text: string;
+}
+
+export type Interactable = Point & { id: string; name: string } & (
+  | { kind: 'inspect'; discovery: Discovery }
+  | { kind: 'collect'; item: string; description: string }
+  | { kind: 'mechanism'; gate: string; requires?: string; hint: string; success: Discovery }
+  | { kind: 'gate'; gate: string; hint: string }
+);
+
+export interface Gate extends Building {
+  id: string;
+}
+
+export interface Area extends Point {
+  name: string;
+  width: number;
+  height: number;
 }

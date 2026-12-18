@@ -47,7 +47,7 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
 .reticle {
   position: absolute;
   left: 50%;
-  top: 45.3%;
+  top: 50%;
   width: 4px;
   height: 4px;
   transform: translate(-50%, -50%) rotate(45deg);
@@ -70,3 +70,32 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
   text-align: center;
 }
 .dialogue p { line-height: 1.45; color: #fff1e0; }
+
+.game-frame:fullscreen { display: grid; align-items: center; border: 0; background: #100e17; }
+.game-frame:fullscreen #game { width: min(100vw, 166.66vh); margin: auto; }
+.game-frame:fullscreen #world-labels { width: min(100vw, 166.66vh); height: min(100vh, 60vw); margin: auto; }
+.expedition-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: auto;
+  padding: clamp(16px, 5vw, 52px) clamp(18px, 10vw, 130px);
+  background: #100d19f5;
+}
+.menu-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.menu-top h2 { font-size: clamp(23px, 4vw, 42px); }
+.expedition-menu button {
+  background: #211a2d;
+  border: 1px solid #73506c;
+  color: #ffe4c7;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.expedition-menu button:focus-visible, .expedition-menu input:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+#menu-settings { display: grid; gap: 16px; padding-top: 20px; max-width: 430px; }
+#menu-settings label { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+#menu-settings input { grid-column: 1 / -1; width: 100%; accent-color: var(--teal); }
+#menu-settings button { justify-self: start; }
+#menu-notice { color: #efb17b; }
+#menu-entries h3 { margin: 20px 0 5px; color: var(--teal); }
+#menu-entries p { line-height: 1.5; }
