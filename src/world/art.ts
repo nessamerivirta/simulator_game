@@ -18,6 +18,7 @@ function randomGenerator(seed: number) {
 }
 
 const floorColors = {
+  chasm: ['#142931', '#192c36', '#1d3039', '#1e3540'],
   moss: ['#244144', '#2a4d49', '#304752', '#26434b'],
   stone: ['#30283e', '#352c44', '#322a41', '#392d47'],
   path: ['#554051', '#5f4657', '#574353', '#62495b'],
@@ -143,7 +144,13 @@ export function propTexture(prop: Prop) {
   const canvas = document.createElement('canvas');
   canvas.width = 36;
   canvas.height = 34;
-  paintProp(painter(canvas.getContext('2d')!), { ...prop, x: 18, y: 29 });
+  const context = canvas.getContext('2d')!;
+  if (prop.kind === 'crystal') {
+    context.translate(18, 29);
+    context.scale(0.65, 0.65);
+    context.translate(-18, -29);
+  }
+  paintProp(painter(context), { ...prop, x: 18, y: 29 });
   return canvas;
 }
 

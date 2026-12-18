@@ -4,10 +4,18 @@ export class Hud {
   private readonly location = document.querySelector<HTMLElement>('#location-name')!;
   private readonly prompt = document.querySelector<HTMLElement>('#prompt')!;
 
+  private locationTimer?: number;
   private nearby?: string;
 
   setLocation(name: string) {
+    const region = this.location.parentElement!;
+    window.clearTimeout(this.locationTimer);
+    region.hidden = true;
     this.location.textContent = name;
+    // Restart the fade even when crossing two boundaries in quick succession.
+    void region.offsetWidth;
+    region.hidden = false;
+    this.locationTimer = window.setTimeout(() => { region.hidden = true; }, 3200);
   }
 
   setHealth(health: number, maxHealth: number) {

@@ -8,22 +8,17 @@
 </head>
 <body>
   <main class="shell">
-    <header class="masthead">
-      <div class="wordmark"><span class="sigil" aria-hidden="true"></span><h1>BENEATH</h1></div>
-      <span class="build-label">LANTERN HOLLOW &amp; GLASSREACH</span>
-    </header>
     <section class="game-frame" aria-label="Beneath game">
       <div id="game"></div>
       <div class="top-hud">
         <div class="health" aria-label="Health">
-          <span class="hud-label">VITALITY</span>
+
           <div class="health-row">
             <progress id="health" max="100" value="100" aria-label="Vitality"></progress>
             <span id="health-value">100 / 100</span>
           </div>
         </div>
-        <div class="location">
-          <span class="hud-label">CURRENT LOCATION</span>
+        <div class="location" hidden aria-live="polite">
           <h2 id="location-name"></h2>
         </div>
       </div>
@@ -53,17 +48,27 @@
           </label>
           <button type="button" id="menu-fullscreen">Toggle fullscreen</button>
           <p id="menu-notice" role="status"></p>
+          <details class="controls">
+            <summary>Controls</summary>
+            <dl>
+              <dt>Move</dt><dd><kbd>WASD</kbd></dd>
+              <dt>Look</dt><dd>Click the game to capture the mouse. <kbd>←</kbd> <kbd>→</kbd> also turn.</dd>
+              <dt>Jump / Sprint / Crouch</dt><dd><kbd>Space</kbd> <kbd>Shift</kbd> <kbd>Ctrl</kbd></dd>
+              <dt>Interact</dt><dd><kbd>E</kbd></dd>
+              <dt>Inventory / Journal</dt><dd><kbd>Tab</kbd> <kbd>J</kbd></dd>
+              <dt>Pause / Fullscreen</dt><dd><kbd>Esc</kbd> <kbd>F</kbd></dd>
+            </dl>
+          </details>
+        </div>
+      </section>
+      <section id="main-menu" class="main-menu" aria-labelledby="game-title">
+        <div class="main-menu-content">
+          <span class="sigil" aria-hidden="true"></span>
+          <h1 id="game-title">BENEATH</h1>
+          <button type="button" id="start-game">Enter Lantern Hollow</button>
         </div>
       </section>
     </section>
-    <footer class="controls">
-      <span><kbd>WASD</kbd> <kbd>↑ ↓</kbd> Move</span>
-      <span><kbd>← →</kbd> or click for mouse look</span>
-      <span><kbd>Space</kbd> Jump <kbd>Shift</kbd> Sprint <kbd>Ctrl</kbd> Crouch</span>
-      <span><kbd>E</kbd> Interact</span>
-      <span><kbd>Tab</kbd> Inventory <kbd>J</kbd> Journal</span>
-      <span><kbd>Esc</kbd> Pause <kbd>F</kbd> Fullscreen</span>
-    </footer>
   </main>
   <script type="module" src="/src/main.ts"></script>
 </body>

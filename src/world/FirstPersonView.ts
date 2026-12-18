@@ -11,7 +11,7 @@ const EYE_HEIGHT = 18;
 const CEILING_HEIGHT = 71;
 const HORIZON = 87;
 
-const FAR = 420;
+const FAR = 570;
 const CELL = 4;
 const CAVERN_WALL = 1;
 const COTTAGE = 2;
@@ -39,6 +39,13 @@ export class FirstPersonView {
   private readonly frame: ImageData;
   private readonly depth = new Float32Array(WIDTH);
   private readonly ground: ImageData;
+  private readonly elevation: Float32Array;
+  private readonly terrainDepth = new Float32Array(WIDTH * HEIGHT);
+  private readonly terrainColor = new Int32Array(HEIGHT);
+  private readonly terrainShade = new Float32Array(HEIGHT);
+  private readonly heightFieldStartX: number;
+  private readonly heightAt: (x: number, y: number) => number;
+  private terrainVisible = false;
   private readonly cells: Uint8Array;
   private readonly buildingCells: Uint16Array;
   private readonly cottages: readonly (CottageArt | undefined)[];
@@ -62,6 +69,9 @@ export class FirstPersonView {
     this.rows = this.ground.height / CELL;
     this.cells = new Uint8Array(this.columns * this.rows);
     this.buildings = map.buildings;
+    this.heightFieldStartX = map.heightFieldStartX ?? (map.heightAt ? -Infinity : Infinity);
+    this.heightAt = map.heightAt ?? (() => 0);
+    this.elevation = new Float32Array(this.cells.length);
     this.cottages = map.buildings.map(cottageArt);
     this.buildingCells = new Uint16Array(this.cells.length);
     this.gateCells = new Uint16Array(this.cells.length);
@@ -74,6 +84,7 @@ export class FirstPersonView {
         const x = col * CELL + CELL / 2;
         const y = row * CELL + CELL / 2;
         const index = row * this.columns + col;
+        this.elevation[index] = this.heightAt(x, y);
         const buildingIndex = map.buildings.findIndex(b => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height);
         if (buildingIndex >= 0) {
           this.buildingCells[index] = buildingIndex + 1;
@@ -97,7 +108,7 @@ export class FirstPersonView {
       const glow = prop.kind === 'lantern' ? '255,142,67'
         : prop.kind === 'crystal' ? prop.tint === 'purple' ? '193,98,244' : '67,234,203'
         : undefined;
-      this.sprites.push({ ...prop, image: propTexture(prop), width: 36, height: 34, lift: -5, glow });
+      this.sprites.push({ ...prop, image: propTexture(prop), width: 36, height: 34, lift: this.heightAt(prop.x, prop.y) - 5, glow });
     }
     for (const [index, point] of (map.ceilingCrystals ?? []).entries()) {
       const purple = index % 3 === 1;
@@ -109,7 +120,7 @@ export class FirstPersonView {
     for (const object of map.interactables ?? []) {
       if (object.kind === 'gate') continue;
       this.sprites.push({ ...object, object, image: objectTexture(object.kind), width: 28, height: 31,
-        lift: -3, glow: object.kind === 'collect' || object.kind === 'mechanism' ? '86,213,207' : undefined });
+        lift: this.heightAt(object.x, object.y) - 3, glow: object.kind === 'collect' || object.kind === 'mechanism' ? '86,213,207' : undefined });
     }
     const labels = document.querySelector<HTMLElement>('#world-labels')!;
     labels.replaceChildren();
@@ -122,7 +133,7 @@ export class FirstPersonView {
       label.textContent = resident.name;
       label.hidden = true;
       labels.append(label);
-      this.sprites.push({ ...resident, image, width: 17, height: 24, lift: -1, label });
+      this.sprites.push({ ...resident, image, width: 17, height: 24, lift: this.heightAt(resident.x, resident.y) - 1, label });
     }
     scene.add.image(0, 0, this.texture.key).setOrigin(0)
       .setDisplaySize(scene.scale.width, scene.scale.height);
@@ -185,9 +196,39 @@ export class FirstPersonView {
     this.focal = WIDTH / 2 / Math.tan(degrees * Math.PI / 360);
   }
 
+  // Project the height field front to back. Each sample fills only the
+  // rows it reveals, so ledges occlude the ravine without a second 3D pass.
+  private terrainColumn(x: number, origin: Point, dx: number, dy: number,
+    horizon: number, eye: number, limit: number) {
+    this.terrainColor.fill(-1);
+    let nextRow = HEIGHT - 1;
+    let previousHeight = eye - EYE_HEIGHT;
+    for (let distance = 3; distance < limit && nextRow >= 0; distance += distance < 120 ? 3 : 6) {
+      const px = Math.floor(origin.x + dx * distance);
+      const py = Math.floor(origin.y + dy * distance);
+      const cell = this.cell(px, py);
+      if (cell < 0) break;
+      const height = this.elevation[cell];
+      const row = Math.max(0, Math.ceil(horizon + (eye - height) * this.focal / distance));
+      const cliff = Math.abs(previousHeight - height) > 24;
+      previousHeight = height;
+      if (row > nextRow) continue;
+      const shade = (0.82 + this.illumination[cell]) / (1 + distance / 325);
+      const color = (py * this.ground.width + px) * 4;
+      for (; nextRow >= row; nextRow--) {
+        this.terrainDepth[nextRow * WIDTH + x] = distance;
+        this.terrainColor[nextRow] = color;
+        this.terrainShade[nextRow] = cliff ? shade * (0.54 + (nextRow % 7) * 0.035) : shade;
+      }
+    }
+  }
+
   render(origin: Point, angle: number, time: number, pitch = 0, eyeHeight = EYE_HEIGHT) {
     const horizon = Math.round(HORIZON + pitch);
     const focal = this.focal;
+    this.terrainVisible = origin.x + FAR > this.heightFieldStartX;
+    const eye = eyeHeight + this.heightAt(origin.x, origin.y);
+    if (this.terrainVisible) this.terrainDepth.fill(Infinity);
     for (let y = Math.max(0, horizon + 1); y < HEIGHT; y++) {
       this.floorDistances[y] = eyeHeight * focal / (y - horizon);
     }
@@ -203,7 +244,7 @@ export class FirstPersonView {
       const backdropColumn = this.backdrop.column(angle + Math.atan(side));
       this.depth[x] = hit?.distance ?? FAR;
       const material = hit && materials[hit.material - 1];
-      const bottom = hit ? horizon + eyeHeight * focal / hit.distance : -1;
+
       const wallU = hit ? Math.floor(hit.vertical ? origin.y + dy * hit.distance : origin.x + dx * hit.distance) : 0;
       const buildingIndex = hit ? this.buildingCells[hit.index] - 1 : -1;
       const cottage = this.cottages[buildingIndex];
@@ -213,20 +254,29 @@ export class FirstPersonView {
         0, face.texture.width - 1) : 0;
       const rockWall = hit?.material === CAVERN_WALL;
       const rockContour = rockWall ? 8 * Math.sin(wallU * 0.076) + 4 * Math.cos(wallU * 0.17) : 0;
-      const wallHeight = face?.heightAt[local] ?? (material?.height ?? 0) + rockContour;
-      const top = hit ? horizon - (wallHeight - eyeHeight) * focal / hit.distance : HEIGHT;
+      const wallHeight = building?.elevation ?? face?.heightAt[local] ?? (material?.height ?? 0) + rockContour;
+      const foundation = hit ? this.elevation[hit.index] : 0;
+      const bottom = hit ? horizon + (eye - foundation) * focal / hit.distance : -1;
+      const top = hit ? horizon - (wallHeight + foundation - eye) * focal / hit.distance : HEIGHT;
+      if (this.terrainVisible) this.terrainColumn(x, origin, dx, dy, horizon, eye, this.depth[x]);
 
       for (let y = 0; y < HEIGHT; y++) {
         const offset = (y * WIDTH + x) * 4;
-        if (y <= horizon && (y < top || y >= bottom)) {
-          this.backdrop.paintPixel(pixels, offset, backdropColumn, y, horizon);
+        const terrain = this.terrainVisible ? this.terrainColor[y] : -1;
+        if (terrain < 0 && (y <= horizon || this.terrainVisible) && (y < top || y >= bottom)) {
+          this.backdrop.paintPixel(pixels, offset, backdropColumn, Math.min(y, horizon), horizon);
           continue;
         }
         let r = 18;
         let g = 13;
         let b = 27;
         let shade = 0.7 + 0.55 * y / HEIGHT;
-        if (hit && material && y >= top && y < bottom) {
+        if (terrain >= 0) {
+          r = floor.data[terrain];
+          g = floor.data[terrain + 1];
+          b = floor.data[terrain + 2];
+          shade = this.terrainShade[y];
+        } else if (hit && material && y >= top && y < bottom) {
           const z = Math.max(0, Math.floor((bottom - y) * hit.distance / focal));
           const course = Math.floor(z / 5);
           const seam = z % 5 === 0 || (wallU + course % 2 * 5) % 10 === 0;
@@ -251,10 +301,13 @@ export class FirstPersonView {
               (band === 0 ? 0.54 : band < 4 ? 1.24 : 0.90 + variation * 0.045);
             if (band === 2) { g += 11; b += 15; }
           }
-          if (hit.material === ANCIENT && (z === 25 || z === 26) && wallU % 17 < 12) {
+          const spire = (building?.elevation ?? 0) >= 90;
+          const accent = spire ? z > 38 && z < wallHeight - 8 && wallU % 12 < 2
+            : (z === 25 || z === 26) && wallU % 17 < 12;
+          if (hit.material === ANCIENT && accent) {
             r = 83; g = 188; b = 179; shade = 0.94;
           }
-        } else if (y > horizon) {
+        } else if (!this.terrainVisible && y > horizon) {
           const distance = this.floorDistances[y];
           const px = Math.floor(origin.x + dx * distance);
           const py = Math.floor(origin.y + dy * distance);
@@ -266,9 +319,11 @@ export class FirstPersonView {
             shade = (0.79 + this.illumination[this.cell(px, py)]) / (1 + distance / 245);
           }
         }
-        pixels[offset] = r * shade;
-        pixels[offset + 1] = g * shade;
-        pixels[offset + 2] = b * shade;
+        const range = terrain >= 0 ? this.terrainDepth[y * WIDTH + x] : this.depth[x];
+        const haze = this.terrainVisible ? Math.max(0, range - 95) * 0.00115 : 0;
+        pixels[offset] = r * shade * (1 - haze) + 35 * haze;
+        pixels[offset + 1] = g * shade * (1 - haze) + 54 * haze;
+        pixels[offset + 2] = b * shade * (1 - haze) + 66 * haze;
         pixels[offset + 3] = 255;
       }
     }
@@ -286,25 +341,35 @@ export class FirstPersonView {
     for (const { sprite, distance, lateral } of visible) {
       const scale = focal / distance;
       const center = WIDTH / 2 + lateral * scale;
-      const base = horizon + (eyeHeight - sprite.lift) * scale;
+      const base = horizon + (eye - sprite.lift) * scale;
       const left = center - sprite.width * scale / 2;
       if (left > WIDTH || left + sprite.width * scale < 0) continue;
       const top = base - sprite.height * scale;
       const start = Math.max(0, Math.ceil(left));
       const end = Math.min(WIDTH, Math.ceil(left + sprite.width * scale));
-      // Consecutive unobstructed columns share one canvas draw.
-      let run = -1;
-      for (let x = start; x <= end; x++) {
-        const clear = x < end && distance <= this.depth[x];
-        if (clear && run < 0) run = x;
-        if (!clear && run >= 0) {
-          const sourceStart = Math.max(0, (run - left) / scale);
-          const sourceEnd = Math.min(sprite.width, (x - left) / scale);
-          context.drawImage(sprite.image, sourceStart, 0, sourceEnd - sourceStart, sprite.height,
-            run, Math.round(top), x - run, Math.max(1, Math.round(sprite.height * scale)));
-          run = -1;
+      const spriteBottom = Math.min(HEIGHT, Math.round(base));
+      const spriteTop = Math.max(0, Math.floor(top));
+      let drawn = false;
+      context.save();
+      context.beginPath();
+      for (let x = start; x < end; x++) {
+        if (distance > this.depth[x]) continue;
+        let clip = spriteBottom;
+        if (this.terrainVisible) {
+          while (clip > spriteTop && this.terrainDepth[(clip - 1) * WIDTH + x] < distance) clip--;
+        }
+        if (clip > spriteTop) {
+          context.rect(x, spriteTop, 1, clip - spriteTop);
+          drawn = true;
         }
       }
+      if (drawn) {
+        context.clip();
+        if (this.terrainVisible) context.globalAlpha = 1 - Math.max(0, distance - 90) * 0.00055;
+        context.drawImage(sprite.image, Math.round(left), Math.round(top),
+          Math.max(1, Math.round(sprite.width * scale)), Math.max(1, Math.round(sprite.height * scale)));
+      }
+      context.restore();
       const centerVisible = center >= 0 && center < WIDTH && distance < this.depth[Math.floor(center)];
       if (sprite.label && centerVisible && distance < 95 && top > 16) {
         const labelX = Phaser.Math.Clamp(center / WIDTH * 100, 15, 85);
@@ -312,7 +377,7 @@ export class FirstPersonView {
         sprite.label.style.top = `${(top - 4) / HEIGHT * 100}%`;
         sprite.label.hidden = false;
       }
-      if (sprite.glow && centerVisible) {
+      if (sprite.glow && centerVisible && drawn) {
         const radius = Math.max(8, Math.min(40, scale * 12));
         const glowY = top + scale * (sprite.glowOffset ?? 13);
         const glow = context.createRadialGradient(center, glowY, 0, center, glowY, radius);

@@ -27,6 +27,7 @@ export class WorldScene extends Phaser.Scene {
   private mousePitch = 0;
   private pitch = 0;
   private area = '';
+  private started = false;
 
   constructor(private readonly map: WorldMap) {
     super('world');
@@ -45,6 +46,7 @@ export class WorldScene extends Phaser.Scene {
     this.keys = keyboard.addKeys('W,A,S,D,E,SHIFT,CTRL') as typeof this.keys;
 
     this.input.on('pointerdown', () => {
+      if (!this.started) return;
       this.ambience.start();
       if (!this.dialogue.isOpen && !this.menu.isOpen) this.input.mouse?.requestPointerLock();
     });
@@ -56,6 +58,12 @@ export class WorldScene extends Phaser.Scene {
     });
 
     const events = new AbortController();
+    document.querySelector('#start-game')!.addEventListener('click', () => {
+      this.started = true;
+      document.querySelector<HTMLElement>('#main-menu')!.hidden = true;
+      this.ambience.start();
+      keyboard.resetKeys();
+    }, { once: true, signal: events.signal });
     document.addEventListener('keydown', event => this.handleMenuKey(event), { signal: events.signal });
     let wasLocked = false;
     document.addEventListener('pointerlockchange', () => {
@@ -70,6 +78,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
+    if (!this.started) {
+      this.view.render(this.player.body.center, this.player.heading, time);
+      return;
+    }
     const { W, A, S, D, E, SHIFT, CTRL } = this.keys;
     const blocked = this.dialogue.isOpen || this.menu.isOpen;
     const keyboard = this.input.keyboard!;
@@ -121,7 +133,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private handleMenuKey(event: KeyboardEvent) {
-    if (event.repeat || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (!this.started || event.repeat || event.metaKey || event.altKey || event.ctrlKey) return;
     const key = event.key.toLowerCase();
     if (key === 'escape' && document.pointerLockElement) return;
     if (key === 'tab' && this.menu.isPaused) return;

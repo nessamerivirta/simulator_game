@@ -3,11 +3,12 @@ export interface Point {
   y: number;
 }
 
-export type Ground = 'wall' | 'stone' | 'path' | 'water' | 'bridge' | 'moss';
+export type Ground = 'wall' | 'stone' | 'path' | 'water' | 'bridge' | 'moss' | 'chasm';
 
 export interface Building extends Point {
   width: number;
   height: number;
+  elevation?: number;
   roof: 'copper' | 'slate' | 'violet' | 'ancient';
 }
 
@@ -28,6 +29,8 @@ export interface WorldMap {
   columns: number;
   rows: number;
   tileSize: number;
+  heightAt?: (x: number, y: number) => number;
+  heightFieldStartX?: number;
   groundAt: (column: number, row: number) => Ground;
   spawn: Point;
   spawnHeading: number; // Radians, clockwise from east.

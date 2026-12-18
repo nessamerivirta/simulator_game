@@ -1,4 +1,4 @@
-import { reachAreas, reachBuildings, reachColumns, reachGates, reachGround, reachObjects, reachProps } from './glassreach';
+import { reachAreas, reachBuildings, reachColumns, reachGates, reachGround, reachHeight, reachObjects, reachProps } from './glassreach';
 import type { Ground, WorldMap } from './types';
 
 function groundAt(column: number, row: number): Ground {
@@ -27,6 +27,8 @@ export const settlement: WorldMap = {
   rows: 46,
   tileSize: 16,
   groundAt,
+  heightAt: reachHeight,
+  heightFieldStartX: 1030,
   spawn: { x: 414, y: 391 },
   spawnHeading: 0.27,
   buildings: [

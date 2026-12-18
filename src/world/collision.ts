@@ -16,7 +16,7 @@ export function createColliders(scene: Phaser.Scene, map: WorldMap) {
     let start = -1;
     for (let column = 0; column <= map.columns; column++) {
       const tile = column < map.columns ? map.groundAt(column, row) : 'stone';
-      const blocked = tile === 'wall' || tile === 'water';
+      const blocked = tile === 'wall' || tile === 'water' || tile === 'chasm';
       if (blocked && start === -1) start = column;
       if (!blocked && start !== -1) {
         add(start * size, row * size, (column - start) * size, size);
