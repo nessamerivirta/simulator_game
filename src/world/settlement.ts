@@ -1,10 +1,12 @@
+import { finaleAreas, finaleGates, finaleGround, finaleHeight, finaleObjects, finaleProps, finaleResidents, finaleWalls, worldColumns } from './finale';
 import { sideAreas, sideObjects, sideProps, sideWalls, wildlife } from './sidePaths';
 import { hollowObjects, maraTopics, orenTopics } from './mystery';
 import { hollowHeight } from './terraces';
-import { reachAreas, reachBuildings, reachColumns, reachGates, reachGround, reachHeight, reachObjects, reachProps } from './glassreach';
+import { reachAreas, reachBuildings, reachGates, reachGround, reachHeight, reachObjects, reachProps } from './glassreach';
 import type { Ground, WorldMap } from './types';
 
 function groundAt(column: number, row: number): Ground {
+  if (column >= 123 || (column >= 116 && row < 26)) return finaleGround(column, row);
   if (column >= 70) return reachGround(column, row);
   if (column >= 65 && ((row >= 12 && row <= 17) || (row >= 30 && row <= 35))) return 'path';
   const rim = 3 + Math.round(1.7 * Math.cos(column * 0.39));
@@ -23,21 +25,22 @@ function groundAt(column: number, row: number): Ground {
 
 export const settlement: WorldMap = {
   name: 'Lantern Hollow',
-  columns: reachColumns,
-  areas: [...reachAreas, ...sideAreas],
+  columns: worldColumns,
+  areas: [...reachAreas, ...sideAreas, ...finaleAreas],
   creatures: wildlife,
-  interactables: [...hollowObjects, ...reachObjects, ...sideObjects],
-  gates: reachGates,
+  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects],
+  gates: [...reachGates, ...finaleGates],
   rows: 46,
   tileSize: 16,
   groundAt,
-  heightAt: (x, y) => hollowHeight(x, y) + reachHeight(x, y),
+  heightAt: (x, y) => x >= 1856 ? finaleHeight(x, y) : hollowHeight(x, y) + reachHeight(x, y),
   heightFieldStartX: 1030,
   spawn: { x: 414, y: 391 },
   spawnHeading: 0.27,
   buildings: [
     ...reachBuildings,
     ...sideWalls,
+    ...finaleWalls,
     { x: 270, y: 261, width: 104, height: 77, roof: 'copper' },
     { x: 518, y: 253, width: 119, height: 81, roof: 'slate' },
     { x: 279, y: 433, width: 113, height: 63, roof: 'violet' },
@@ -50,6 +53,7 @@ export const settlement: WorldMap = {
   props: [
     ...reachProps,
     ...sideProps,
+    ...finaleProps,
     { kind: 'lantern', x: 397, y: 347 }, { kind: 'lantern', x: 486, y: 346 },
     { kind: 'lantern', x: 399, y: 431 }, { kind: 'lantern', x: 496, y: 424 },
     { kind: 'lantern', x: 650, y: 354 }, { kind: 'lantern', x: 262, y: 367 },
@@ -82,6 +86,7 @@ export const settlement: WorldMap = {
     { x: 240, y: 378 }, { x: 436, y: 226 }, { x: 483, y: 529 },
   ],
   residents: [
+    ...finaleResidents,
     {
       id: 'mara', name: 'Mara · Lamplighter', topics: maraTopics, x: 475, y: 375, coat: '#b66b52',
       dialogue: [

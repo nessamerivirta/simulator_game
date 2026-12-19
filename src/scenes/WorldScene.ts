@@ -1,3 +1,5 @@
+import { Ending } from '../ui/Ending';
+import { daylight } from '../world/finale';
 import { Wildlife } from '../exploration/Wildlife';
 import Phaser from 'phaser';
 import { WalkSway } from '../entities/WalkSway';
@@ -23,6 +25,8 @@ export class WorldScene extends Phaser.Scene {
   private collision!: ReturnType<typeof createColliders>;
   private readonly hud = new Hud();
   private readonly dialogue = new Dialogue();
+  private readonly endingUI = new Ending();
+  private ending?: { start: number; phase: 'ascending' | 'surface'; surfaceAt?: number };
   private readonly save = readSave();
   private readonly expedition = new Expedition(this.save?.expedition);
   private readonly wildlife: Wildlife;
@@ -73,14 +77,14 @@ export class WorldScene extends Phaser.Scene {
     this.keys = keyboard.addKeys('W,A,S,D,E,SHIFT,CTRL') as typeof this.keys;
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (!this.started) return;
+      if (!this.started || this.ending) return;
       this.ambience.start();
       if (this.dialogue.isOpen || this.menu.isOpen || pointer.button !== 0) return;
       if (this.input.mouse?.locked) this.ward();
       else this.input.mouse?.requestPointerLock();
     });
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-      if (this.input.mouse?.locked && !this.dialogue.isOpen && !this.menu.isOpen) {
+      if (!this.ending && this.input.mouse?.locked && !this.dialogue.isOpen && !this.menu.isOpen) {
         this.mouseTurn += pointer.movementX;
         this.mousePitch += pointer.movementY;
       }
@@ -95,6 +99,14 @@ export class WorldScene extends Phaser.Scene {
       this.ambience.start();
       keyboard.resetKeys();
     }, { once: true, signal: events.signal });
+    this.endingUI.onReturn(() => {
+      this.ending = undefined;
+      this.endingUI.close();
+      this.hollow?.leaveSurface();
+      this.ambience.setLevel(this.menu.volume);
+      keyboard.resetKeys();
+      this.saveProgress();
+    }, events.signal);
     document.querySelector('#menu-save')!.addEventListener('click', () => {
       const success = this.saveProgress();
       document.querySelector('#menu-notice')!.textContent = success
@@ -105,7 +117,7 @@ export class WorldScene extends Phaser.Scene {
     let wasLocked = false;
     document.addEventListener('pointerlockchange', () => {
       const locked = document.pointerLockElement === this.game.canvas;
-      if (wasLocked && !locked && !this.menu.isOpen) {
+      if (wasLocked && !locked && !this.menu.isOpen && !this.ending) {
         if (this.dialogue.isOpen) this.dialogue.close();
         else this.openMenu('pause');
       }
@@ -115,6 +127,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
+    if (this.ending) {
+      this.updateEnding(time);
+      return;
+    }
     if (!this.started) {
       this.renderWorld(time);
       return;
@@ -231,9 +247,40 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  private renderWorld(time: number) {
+  private beginLift() {
+    if (this.ending) return;
+    this.dialogue.close();
+    this.player.body.setVelocity(0);
+    this.input.keyboard?.resetKeys();
+    this.ending = { start: this.time.now, phase: 'ascending' };
+    if (document.pointerLockElement) document.exitPointerLock();
+    this.hud.setNearby();
+    this.saveProgress();
+    this.endingUI.begin();
+    this.ambience.echo(190);
+  }
+
+  private updateEnding(time: number) {
+    const sequence = this.ending!;
+    if (sequence.phase === 'ascending') {
+      const progress = Phaser.Math.Clamp((time - sequence.start) / this.endingUI.duration, 0, 1);
+      if (progress < 1) {
+        this.renderWorld(time, progress * 93);
+        return;
+      }
+      sequence.phase = 'surface';
+      sequence.surfaceAt = time;
+      this.expedition.record(daylight);
+      this.saveProgress();
+      this.ambience.setLevel(0);
+      this.endingUI.arrive(!this.hollow);
+    }
+    this.hollow?.renderSurface(Phaser.Math.Clamp((time - sequence.surfaceAt!) / 2800, 0, 1));
+  }
+
+  private renderWorld(time: number, liftHeight = 0) {
     const origin = this.player.body.center;
-    const eye = this.player.eyeHeight + this.sway.height;
+    const eye = this.player.eyeHeight + this.sway.height + liftHeight;
     const sway = this.sway.side;
     const viewOrigin = sway ? {
       x: origin.x - Math.sin(this.player.heading) * sway,
@@ -250,7 +297,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private handleMenuKey(event: KeyboardEvent) {
-    if (!this.started || event.repeat || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (!this.started || this.ending || event.repeat || event.metaKey || event.altKey || event.ctrlKey) return;
     const key = event.key.toLowerCase();
     if (key === 'q' && !this.dialogue.isOpen && !this.menu.isOpen) {
       this.ward();
@@ -282,7 +329,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private verb(object: Interactable) {
-    return { inspect: 'Inspect', collect: 'Take', mechanism: 'Use', puzzle: 'Tune', gate: 'Examine' }[object.kind];
+    return { inspect: 'Inspect', collect: 'Take', mechanism: 'Use', puzzle: 'Tune', lift: 'Board', gate: 'Examine' }[object.kind];
   }
 
   private hideObject(id: string) {
@@ -297,6 +344,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private talk(resident: Resident, lines = resident.dialogue) {
+    if (resident.discovery) {
+      this.expedition.record(resident.discovery);
+      this.saveProgress();
+    }
     this.dialogue.open({
       name: resident.name, dialogue: lines,
       choices: resident.topics?.map(topic => ({
@@ -314,6 +365,10 @@ export class WorldScene extends Phaser.Scene {
     const { puzzle, name } = target;
     if (this.expedition.openGates.has(puzzle.gate)) {
       this.dialogue.open({ name, dialogue: [puzzle.success.text] });
+      return;
+    }
+    if (puzzle.prerequisite && !this.expedition.journal.has(puzzle.prerequisite)) {
+      this.dialogue.open({ name, dialogue: [puzzle.lockedHint ?? 'The control markings are unfamiliar.'] });
       return;
     }
     this.dialogue.open({
@@ -350,6 +405,17 @@ export class WorldScene extends Phaser.Scene {
   private interact(target: Target) {
     if (!('kind' in target)) {
       this.talk(target);
+      return;
+    }
+    if (target.kind === 'lift') {
+      if (!this.expedition.openGates.has(target.gate)) {
+        this.dialogue.open({ name: target.name, dialogue: ['The lift is unpowered.'] });
+      } else {
+        this.dialogue.open({
+          name: target.name, dialogue: ['The lift is ready. Iven holds the return switch.'],
+          choices: [{ label: 'Ascend to the surface', choose: () => this.beginLift() }],
+        });
+      }
       return;
     }
     if (target.kind === 'puzzle') {

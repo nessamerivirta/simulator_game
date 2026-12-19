@@ -1,3 +1,5 @@
+import { SurfaceView } from './SurfaceView';
+import { finaleArchitecture } from './FinaleArchitecture';
 import type { Animal } from '../../exploration/Wildlife';
 import { WildlifeArt } from './WildlifeArt';
 import * as T from 'three';
@@ -59,6 +61,8 @@ export class HollowView {
   private slowTicks = 0;
   private pixelBudget = 1050000;
   private readonly halo = glowTexture();
+  private surface?: SurfaceView;
+  private surfaceFrame = '';
   private readonly atmosphere: HollowAtmosphere;
   private readonly beaconSignal: T.MeshStandardMaterial;
   private readonly beaconWarm = new T.Color(0x49c7a6);
@@ -126,6 +130,12 @@ export class HollowView {
       [1630, 29, 194, 0x9483d8, 3200, 150], [1700, 31, 356, 0x846bca, 2550, 152],
       [1722, 35, 475, 0xdd985d, 3900, 200], [1834, 34, 482, 0x5bc3ba, 4170, 190],
       [1926, 51, 470, 0x997ed9, 5050, 185],
+      [1938, 41, 287, 0xb189db, 3470, 176], [2044, 57, 191, 0x6bbdd8, 4400, 218],
+      [2158, 59, 224, 0x519edc, 5500, 212], [2214, 36, 321, 0x76ceaa, 5200, 197],
+      [2326, 75, 265, 0x5abdd5, 7200, 241], [2371, 38, 199, 0x8c74cf, 3750, 175],
+      [2433, 84, 236, 0xf1cf88, 6050, 190], [2440, 38, 291, 0x72c8a9, 3590, 167],
+      [2039, 45, 468, 0xe9a46c, 4340, 147], [2112, 35, 451, 0x5daab4, 4330, 158],
+      [2208, 61, 472, 0xbb9ed5, 4600, 168],
     ]) this.light(x, y, z, tint, energy, reach);
     for (let i = 0; i < 8; i++) {
       const light = new T.PointLight();
@@ -146,6 +156,10 @@ export class HollowView {
     this.wisp(1238, 39, 622, 0x4c9f9e, 179, 105, 0.24);
     this.wisp(1292, -15, 376, 0x697bc5, 122, 85, 0.23);
     this.wisp(1779, 24, 473, 0x6a8ca8, 101, 38, 0.20);
+    this.wisp(2073, 27, 207, 0x507dad, 163, 62, 0.26);
+    this.wisp(2190, 16, 236, 0x4ca09a, 185, 50, 0.27);
+    this.wisp(2327, 45, 246, 0x70aade, 196, 86, 0.25);
+    this.wisp(2440, 70, 223, 0xc3ac78, 96, 142, 0.26);
     this.glow(649, 76, 392, 0x62dbd6, 46, 0.32);
     this.glow(562, 73, 424, 0x64cea9, 67, 0.19);
 
@@ -154,6 +168,7 @@ export class HollowView {
     reachCliffs(this.scene, map);
     reachCrossing(this.scene, map, this.heightAt);
     drownedArch(this.scene, this.heightAt);
+    finaleArchitecture(this.scene, this.heightAt);
     shadows(this.scene, map, this.halo);
     stairway(this.scene, this.heightAt);
     crossing(this.scene, this.heightAt);
@@ -366,7 +381,36 @@ export class HollowView {
     }
   }
 
+  renderSurface(progress: number) {
+    const width = this.viewHost.clientWidth;
+    const height = this.viewHost.clientHeight;
+    if (!width || !height) return;
+    const frame = `${width}:${height}:${progress}`;
+    if (frame === this.surfaceFrame) return;
+    this.surfaceFrame = frame;
+    this.surface ??= new SurfaceView();
+    if (width !== this.width || height !== this.height) {
+      this.width = width;
+      this.height = height;
+      const density = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(this.pixelBudget / (width * height)));
+      this.renderer.setPixelRatio(density);
+      this.renderer.setSize(width, height, false);
+      this.composer.setPixelRatio(density);
+      this.composer.setSize(width, height);
+      this.camera.aspect = width / height;
+    }
+    this.surface.render(this.renderer, width, height, progress);
+  }
+
+  leaveSurface() {
+    this.surface?.dispose();
+    this.surface = undefined;
+    this.surfaceFrame = '';
+    this.lastFrame = '';
+  }
+
   dispose() {
+    this.leaveSurface();
     this.bloom.dispose();
     this.composer.dispose();
     this.renderer.dispose();

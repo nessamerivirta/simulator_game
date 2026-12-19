@@ -129,7 +129,7 @@ export const reachObjects: Interactable[] = [
     id: 'upper-door', name: 'Sealed upper conduit', x: 1938, y: 472, kind: 'inspect',
     discovery: {
       id: 'upper-conduit-seal', title: 'The sealed upper conduit',
-      text: 'Cold air moves through the seams. The release socket is on the other side. The conduit remains sealed.',
+      text: 'Cold air moves through the seams. The shutter is tied to a root valve. A branch of the archive leads north beneath living roots.',
     },
   },
 

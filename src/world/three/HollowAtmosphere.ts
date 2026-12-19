@@ -319,10 +319,12 @@ function river(scene: T.Scene, map: WorldMap, time: { value: number }) {
           vec3(0.045, 0.43, 0.36) * glint * beacon +
           vec3(0.34, 0.18, 0.035) * glint * exp(-abs(world.z - 415.0) * 0.05));
         float lake = step(1040.0, world.x);
-        float radius = length((world.xz - vec2(1288.0, 136.0)) * vec2(0.65, 1.0));
+        float overgrowth = step(1940.0, world.x);
+        vec2 center = mix(vec2(1288.0, 136.0), vec2(2193.0, 245.0), overgrowth);
+        float radius = length((world.xz - center) * vec2(0.65, 1.0));
         float shimmer = pow(max(0.0, sin(radius * 0.22 - seconds * 0.7)), 9.0) * exp(-radius / 110.0);
         vec3 still = mix(vec3(0.009, 0.036, 0.057), vec3(0.018, 0.093, 0.123), grazing);
-        float spill = exp(-abs(world.x - 1323.0) * 0.019) * grazing;
+        float spill = exp(-abs(world.x - (center.x + 35.0)) * 0.019) * grazing;
         still += vec3(0.025, 0.22, 0.21) * (shimmer * 0.53 + glint * spill * 0.48);
         color = mix(color, still, lake);
         float haze = smoothstep(130.0, 550.0, distance(cameraPosition, world));
@@ -374,6 +376,9 @@ export class HollowAtmosphere {
       [1202, 128, 83, 24, 8, 0], [1338, 115, 98, 29, -7, 1],
       [1241, 586, 76, 29, -11, 0], [1301, 575, 90, 34, -13, 1],
       [1367, 528, 56, 20, 10, 1], [1441, 569, 68, 23, -8, 2],
+      [1977, 250, 81, 31, 14, 2], [2041, 142, 104, 35, 18, 0],
+      [2123, 286, 93, 34, 15, 1], [2205, 183, 96, 38, -8, 1],
+      [2262, 316, 112, 39, -19, 2], [2356, 141, 98, 29, 13, 0], [2467, 261, 92, 33, -9, 1],
     ]) giantFungus(scene, x, heightAt(x, z), z, height, radius, lean, family, filaments);
     veilStrands(scene, filaments, this.time);
     for (const [x, z, size, family] of [
@@ -381,6 +386,8 @@ export class HollowAtmosphere {
       [566, 436, 20, 2], [604, 421, 13, 1], [721, 438, 22, 1], [773, 340, 16, 0],
       [1124, 533, 12, 1], [1213, 558, 15, 2], [1295, 548, 16, 1], [1362, 553, 13, 0],
       [1215, 170, 12, 0], [1333, 166, 15, 1], [1394, 182, 13, 0],
+      [2004, 219, 18, 1], [2119, 288, 18, 2], [2212, 178, 21, 1],
+      [2306, 318, 24, 0], [2389, 188, 19, 1], [2444, 257, 16, 2],
     ]) fronds(scene, x, heightAt(x, z), z, size, family);
 
     veinTree(scene, 563, heightAt(563, 424), 424);

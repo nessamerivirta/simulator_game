@@ -22,8 +22,8 @@ Implemented. The existing map now has a few small hidden pockets with field disc
 
 ## 5. Upper Conduit finale
 
-Design one final area beyond the sealed conduit to resolve the beacon and Iven’s story. Aim for a 20–30 minute main storyline with optional exploration before and after the finale.
+Implemented. The Overgrowth branches around a luminous pool and leads to a root-fed mechanism. The Upper Conduit resolves the beacon and Iven’s story on the way to a short elevator ascent and surface ending. Players can return underground with their progress intact.
 
 ## 6. Polish
 
-Playtest the full route, refine atmosphere and accessibility, and prepare a playable GitHub Pages release.
+Time first-time playthroughs against the 20–30 minute goal, refine hints and accessibility, and prepare a GitHub Pages release.

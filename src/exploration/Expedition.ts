@@ -44,6 +44,9 @@ export class Expedition {
 
   testPuzzle(name: string, puzzle: ResonancePuzzle): InteractionResult {
     if (this.openGates.has(puzzle.gate)) return { name, dialogue: [puzzle.success.text] };
+    if (puzzle.prerequisite && !this.journal.has(puzzle.prerequisite)) {
+      return { name, dialogue: [puzzle.lockedHint ?? 'The control markings are unfamiliar.'] };
+    }
     if (!puzzle.rings.every(({ solution }, index) => this.ring(puzzle, index) === solution)) {
       return { name, dialogue: [puzzle.failure] };
     }
@@ -70,6 +73,8 @@ export class Expedition {
         return message(object.description);
       case 'puzzle':
         return message(object.puzzle.instruction);
+      case 'lift':
+        return message('The lift waits beneath the shaft.');
       case 'gate':
         return message(object.hint);
       case 'mechanism':

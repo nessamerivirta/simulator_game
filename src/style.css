@@ -163,3 +163,45 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
   pointer-events: none;
 }
 #menu-entries .journal-section { color: #9dc9c6; border-bottom: 1px solid #53656c; padding-bottom: 4px; }
+
+#surface-fallback { position: absolute; inset: 0; object-fit: cover; z-index: 4; }
+.ending {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: end start;
+  pointer-events: none;
+}
+.ending.ascending {
+  animation: lift-ascend var(--ascent-duration, 4800ms) linear both;
+  background: #080b14;
+}
+@keyframes lift-ascend {
+  0% { background-color: #080b1400; }
+  41% { background-color: #080b147a; }
+  75% { background-color: #0c101cf0; }
+  100% { background-color: #fff2ce; }
+}
+#lift-ride { margin: 0 auto 12vh; padding: 8px 13px; color: #f0dfc8; background: #080b14b8; font: 13px var(--mono); }
+.surface-message {
+  pointer-events: auto;
+  padding: clamp(20px, 5vw, 55px);
+  padding-top: 40px;
+  color: #fff6d8;
+  background: linear-gradient(90deg, #162929ea, #162929a1 78%, #16292900);
+  width: min(94vw, 660px);
+  animation: daylight-appear 1.15s ease-out both;
+}
+.surface-message h2 { font-size: clamp(38px, 7vw, 90px); letter-spacing: 0.03em; }
+.surface-message p { margin: 7px 0 17px; }
+.surface-message button {
+  padding: 9px 15px;
+  cursor: pointer;
+  background: #283c37;
+  border: 1px solid #e1ceb0;
+  color: #fff6d8;
+}
+@keyframes daylight-appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.game-frame:has(.ending:not([hidden])) :is(.top-hud, .reticle, #world-labels, .field-feedback) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .surface-message { animation: none; } }

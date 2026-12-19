@@ -23,6 +23,7 @@ export interface Resident extends Point {
   coat: string;
   dialogue: readonly string[];
   topics?: readonly Topic[];
+  discovery?: Discovery;
 }
 
 export interface Creature extends Point {
@@ -71,6 +72,8 @@ export interface ResonancePuzzle {
   instruction: string;
   failure: string;
   success: Discovery;
+  prerequisite?: string;
+  lockedHint?: string;
 }
 
 export type Interactable = Point & { id: string; name: string } & (
@@ -78,6 +81,7 @@ export type Interactable = Point & { id: string; name: string } & (
   | { kind: 'collect'; item: string; description: string; discovery?: Discovery }
   | { kind: 'mechanism'; gate: string; requires?: string; hint: string; success: Discovery }
   | { kind: 'puzzle'; puzzle: ResonancePuzzle }
+  | { kind: 'lift'; gate: string }
   | { kind: 'gate'; gate: string; hint: string }
 );
 
