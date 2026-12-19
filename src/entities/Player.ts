@@ -11,6 +11,7 @@ export class Player {
   private lift = 0;
   private posture = 18;
 
+  get grounded() { return this.elevation === 0 && this.lift === 0; }
   get eyeHeight() { return this.posture + this.elevation; }
   private readonly walk = new Phaser.Math.Vector2();
 

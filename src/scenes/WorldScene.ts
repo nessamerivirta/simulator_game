@@ -159,8 +159,13 @@ export class WorldScene extends Phaser.Scene {
       this.ambience.echo(142);
     }
     this.ambience.setLevel(this.menu.volume);
-    const velocity = this.player.body.velocity;
-    this.sway.update(Math.hypot(velocity.x, velocity.y), delta, !blocked);
+    const gait = CTRL.isDown ? 'crouch' : SHIFT.isDown ? 'sprint' : 'walk';
+    const grounded = this.player.grounded && !this.dialogue.isOpen && !this.menu.isOpen;
+    const foot = this.sway.update(this.player.body.center, delta, grounded, gait);
+    if (foot !== undefined) {
+      const tile = this.map.tileSize;
+      this.ambience.step(this.map.groundAt(Math.floor(x / tile), Math.floor(y / tile)), gait, foot);
+    }
     if (time >= this.nextSave) {
       this.nextSave = time + 2200;
       this.saveProgress();
@@ -190,13 +195,18 @@ export class WorldScene extends Phaser.Scene {
   private renderWorld(time: number) {
     const origin = this.player.body.center;
     const eye = this.player.eyeHeight + this.sway.height;
+    const sway = this.sway.side;
+    const viewOrigin = sway ? {
+      x: origin.x - Math.sin(this.player.heading) * sway,
+      y: origin.y + Math.cos(this.player.heading) * sway,
+    } : origin;
     const useHollow = this.hollow !== undefined;
     this.hollow?.setVisible(useHollow);
     if (useHollow) {
-      this.hollow?.render(origin, this.player.heading, this.pitch, eye, this.menu.fov, time);
+      this.hollow?.render(viewOrigin, this.player.heading, this.pitch, eye, this.menu.fov, time);
     } else {
       this.view.setFov(this.menu.fov);
-      this.view.render(origin, this.player.heading, time, this.pitch, eye);
+      this.view.render(viewOrigin, this.player.heading, time, this.pitch, eye);
     }
   }
 

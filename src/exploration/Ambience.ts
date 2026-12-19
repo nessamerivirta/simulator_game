@@ -1,12 +1,18 @@
+import type { Foot, Gait } from '../entities/WalkSway';
+import type { Ground } from '../world/types';
+import { Footsteps } from './Footsteps';
+
 export class Ambience {
   private context?: AudioContext;
   private gain?: GainNode;
+  private footsteps?: Footsteps;
   private level = 0.45;
 
   start() {
     if (!this.context) {
       const context = new AudioContext();
       this.context = context;
+      this.footsteps = new Footsteps(context);
       const buffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
       const samples = buffer.getChannelData(0);
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -28,6 +34,10 @@ export class Ambience {
     if (this.level === level) return;
     this.level = level;
     if (this.context && this.gain) this.gain.gain.setTargetAtTime(level * 0.16, this.context.currentTime, 0.1);
+  }
+
+  step(ground: Ground, gait: Gait, foot: Foot) {
+    this.footsteps?.play(ground, gait, foot, this.level);
   }
 
   echo(note = 260) {
