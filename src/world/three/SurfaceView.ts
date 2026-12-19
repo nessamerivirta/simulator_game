@@ -4,7 +4,9 @@ export class SurfaceView {
   private readonly scene = new T.Scene();
   private readonly camera = new T.PerspectiveCamera(54, 1, 0.1, 1900);
 
-  constructor() {
+  private readonly companion?: T.Object3D;
+
+  constructor(iven?: T.Object3D) {
     this.scene.background = new T.Color(0x9bd5ed);
     this.scene.fog = new T.FogExp2(0xc5e4ef, 0.00205);
     this.scene.add(new T.HemisphereLight(0xfff0ce, 0x426269, 2.3));
@@ -83,6 +85,12 @@ export class SurfaceView {
     const sun = new T.Mesh(new T.SphereGeometry(16, 20, 12), new T.MeshBasicMaterial({ color: 0xfff6d2, fog: false }));
     sun.position.set(-152, 123, -422);
     this.scene.add(sun);
+    if (iven) {
+      this.companion = iven.clone();
+      this.companion.position.set(13, -1.5, -26);
+      this.companion.rotation.y = Math.PI;
+      this.scene.add(this.companion);
+    }
   }
 
   render(renderer: T.WebGLRenderer, width: number, height: number, progress: number) {
@@ -94,6 +102,7 @@ export class SurfaceView {
   }
 
   dispose() {
+    this.companion?.removeFromParent();
     const geometries = new Set<T.BufferGeometry>();
     const materials = new Set<T.Material>();
     this.scene.traverse(object => {

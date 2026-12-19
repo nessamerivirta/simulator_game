@@ -1,4 +1,4 @@
-import type { Area, Building, Discovery, Gate, Ground, Interactable, Prop, Resident, ResonancePuzzle } from './types';
+import type { Area, Building, Discovery, Gate, Ground, Interactable, Prop, Resident } from './types';
 
 export const worldColumns = 163;
 
@@ -30,38 +30,7 @@ export const reunion: Discovery = {
 
 export const daylight: Discovery = {
   id: 'surface-reached', title: 'Daylight',
-  text: 'The lift reached open air. A living tree grows above the same vent that fed the roots of the Overgrowth. The world outside survived, and the way back to Lantern Hollow is open.',
-};
-
-const rootSeal: ResonancePuzzle = {
-  id: 'root-seal', gate: 'upper-conduit', symbols: ['Seed', 'Rain', 'Leaf', 'Stone'],
-  rings: [
-    { label: 'Below the soil', solution: 'Seed' },
-    { label: 'Through the soil', solution: 'Rain' },
-    { label: 'Into the light', solution: 'Leaf' },
-  ],
-  instruction: 'Set one symbol for each stage of the plant’s growth, then test the valve. Look for carvings below the soil, beside the water channel, and near the warm crack.',
-  failure: 'The channels dampen and fall silent. The carvings hold their places.',
-  success: {
-    id: 'conduit-open', title: 'The roots let go',
-    text: 'Water passes from the seed chamber to the roots. A stone valve turns. The Upper Conduit shutter back in the Relay Archive releases.',
-  },
-};
-
-const liftRelay: ResonancePuzzle = {
-  id: 'lift-relay', gate: 'lift-shutter', symbols: ['Collector', 'Receiver', 'Lift'],
-  rings: [
-    { label: 'Power comes from', solution: 'Collector' },
-    { label: 'Power goes to', solution: 'Lift' },
-  ],
-  instruction: 'Choose where the power comes from and where it goes. The service diagram beside Iven shows which line brings power down and which one feeds the platform.',
-  failure: 'The platform remains dark. The receiver carries a message. The lift needs power from the surface collector.',
-  prerequisite: 'iven-found',
-  lockedHint: 'The panel is live, but its markings are unfamiliar. Someone is waiting beside the service rail.',
-  success: {
-    id: 'lift-ready', title: 'A way upward',
-    text: 'The collector feeds the platform. Counterweights stir above, and the lift shutter slides aside.',
-  },
+  text: 'Iven and I rode the lift to open air. A living tree grows above the same vent that fed the roots of the Overgrowth. The world outside survived, and the way back to Lantern Hollow is open.',
 };
 
 export const finaleAreas: Area[] = [
@@ -91,18 +60,18 @@ export const finaleResidents: Resident[] = [{
     'You heard it too. I’m alive because these roots pulled water through a cracked pipe. I was wrong to think this was just a cave.',
     'It’s a habitat. Our ancestors built it when the surface became unlivable. The beacon has been calling home all this time.',
     'Sunlight woke a machine on the surface called the collector. It started sending an old signal before I pressed send. Every third flash comes late because the beacon pauses to listen, then flashes blue when it hears the reply.',
-    'The green leaf came down the collector’s vent. Its roots are still alive above us. Give the lift power from the collector. I’ll hold the return switch here.',
+    'The green leaf came down the collector’s vent. Its roots are still alive above us. Give the lift power from the collector. Get the cable connected and we can ride up together.',
   ],
   topics: [
     { label: 'Was someone answering?', dialogue: ['The collector had an old return signal. Sunlight woke it up. It told us the way was open, long before I knew how to ask.'] },
-    { label: 'Will you come up?', dialogue: ['Next ride. Someone should keep the door open for the first person who comes back with a story about the sky.'] },
+    { label: 'Will you come up?', dialogue: ['Yes. I want to see what the leaf was reaching for. The lift can bring us both back.'] },
   ],
 }];
 
 export const finaleObjects: Interactable[] = [
   { id: 'iven-overgrowth', name: 'Iven’s trail mark', kind: 'inspect', x: 1920, y: 280,
     discovery: { id: 'iven-overgrowth', title: 'Fresh survey chalk',
-      text: '“Still following the green. The paper is getting wet. If I can open the conduit from the far side, I’ll wait by the rail.”' } },
+      text: '“Still following the green. The paper is getting wet. I crossed before the stair filled. If you follow, look for the fork in the water channel. I’ll wait by the rail.”' } },
   { id: 'seed-relief', name: 'Buried relief', kind: 'inspect', x: 2043, y: 175,
     discovery: { id: 'root-seed', title: 'The buried seed', text: 'The oldest relief shows a Seed tucked beneath a layer of unbroken stone.' } },
   { id: 'rain-relief', name: 'Rainroot channel', kind: 'inspect', x: 2202, y: 307,
@@ -110,7 +79,16 @@ export const finaleObjects: Interactable[] = [
   { id: 'sunwell-leaf', name: 'Green shoot', kind: 'inspect', form: 'plant', x: 2413, y: 201,
     discovery: { id: 'root-leaf', title: 'A leaf that turns upward',
       text: 'The Leaf carving faces a crack that carries warm air. A green shoot identical to Mara’s leaf strains toward it.' } },
-  { id: 'root-console', name: 'Root valve', kind: 'puzzle', x: 2426, y: 252, puzzle: rootSeal },
+  { id: 'root-console', name: 'Water channel gate', kind: 'mechanism', form: 'valve', x: 2426, y: 252,
+    gate: 'upper-conduit', hint: 'One channel feeds the flooded conduit stair. The other drops into an empty basin.',
+    action: { label: 'Turn the gate toward the empty basin',
+      other: { label: 'Turn the gate toward the stair', response: 'Water runs toward the stair. The steps stay underwater.' } },
+    success: { id: 'conduit-open', title: 'The conduit stair is clear',
+      text: 'Water rushes into the basin. The stair is draining. Head back to the east end of the Relay Archive to reach Iven.' } },
+  { id: 'stair-channel', name: 'Channel to the stair', kind: 'inspect', x: 2398, y: 222,
+    discovery: { id: 'stair-channel', title: 'Water above the stair', text: 'This wet channel drops into a pipe marked with the same stair symbol as the archive. Water is still flowing down it.' } },
+  { id: 'catch-basin', name: 'Empty catch basin', kind: 'inspect', x: 2453, y: 271,
+    discovery: { id: 'catch-basin', title: 'Room for the water', text: 'The low basin beside the gate is dry. It could take the water that is filling the stair.' } },
   { id: 'moss-ribbon', name: 'Silverleaf ribbon', kind: 'inspect', form: 'plant', x: 2275, y: 135,
     discovery: { id: 'moss-ribbon', title: 'Silverleaf ribbons', category: 'field',
       text: 'The pale ribbons fold when touched by falling water and unfurl again in the mist.' } },
@@ -120,8 +98,14 @@ export const finaleObjects: Interactable[] = [
       text: 'Lichen grew in rings around a transparent pebble. Their color shifts when seen through the lens.' } },
   { id: 'service-diagram', name: 'Service diagram', kind: 'inspect', x: 2061, y: 477,
     discovery: { id: 'service-diagram', title: 'How the habitat worked',
-      text: 'The surface Collector feeds water, daylight signals, and power downward. The Receiver relays signals to the villages. A separate power line leads to the Lift.' } },
-  { id: 'lift-console', name: 'Lift controls', kind: 'puzzle', x: 2127, y: 457, puzzle: liftRelay },
+      text: 'The lit cable brings power down from the surface. The dark cable leads to the lift. The blue pipe carries signals, not power.' } },
+  { id: 'lift-console', name: 'Lift power switch', kind: 'mechanism', form: 'switch', x: 2127, y: 457,
+    gate: 'lift-shutter', afterDiscovery: 'iven-found',
+    hint: 'A lit cable comes down from the surface. A dark cable runs to the lift. Iven can show you where they meet.',
+    action: { label: 'Connect the lit cable to the lift',
+      other: { label: 'Connect the lift to the blue line', response: 'The blue line carries a signal, but no power reaches the lift.' } },
+    success: { id: 'lift-ready', title: 'The lift has power',
+      text: 'You connect the cables and close the switch. Lights come on along the platform and the safety shutter opens. Iven is ready to board.' } },
   { id: 'surface-lift', name: 'Surface lift', kind: 'lift', x: 2210, y: 474, gate: 'lift-shutter' },
 ];
 

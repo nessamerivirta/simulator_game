@@ -8,6 +8,11 @@ const trim = new T.MeshStandardMaterial({ color: 0x7d8174, roughness: 0.72, flat
 const inlay = new T.MeshStandardMaterial({ color: 0x76a69a, emissive: 0x287a76, emissiveIntensity: 0.63 });
 const portal = new T.TorusGeometry(1, 0.09, 6, 18, Math.PI);
 const disc = new T.CylinderGeometry(1, 1, 1, 12);
+const pool = new T.MeshPhysicalMaterial({
+  color: 0x285e68, emissive: 0x143540, emissiveIntensity: 0.8, roughness: 0.23,
+  clearcoat: 0.8, transparent: true, opacity: 0.86,
+});
+const wheel = new T.TorusGeometry(1, 0.15, 6, 16);
 const crystal = new T.OctahedronGeometry();
 
 export function ruin(scene: T.Scene, building: Building, heightAt: GroundHeight) {
@@ -45,6 +50,25 @@ export function reachGate(scene: T.Scene, gate: Gate, heightAt: GroundHeight) {
   const height = gate.elevation ?? 56;
   const door = new T.Group();
   scene.add(door);
+  if (gate.form === 'water') {
+    box(door, pool, x, y + height / 2, z, gate.width, height, gate.height);
+    for (let i = 0; i < 6; i++) {
+      box(door, inlay, x + Math.sin(i) * gate.width * 0.27, y + height + 0.06,
+        z + gate.height * (i / 6 - 0.42), gate.width * 0.28, 0.12, 0.36);
+    }
+    return door;
+  }
+  if (gate.form === 'shutter') {
+    box(door, palette.metal, x, y + height / 2, z, gate.width, height, gate.height);
+    for (const offset of [-0.36, -0.12, 0.12, 0.36]) {
+      box(door, trim, x + gate.width * offset, y + height / 2, z + gate.height / 2, 1.7, height - 4, 1.1);
+    }
+    for (const side of [-1, 1]) {
+      pillar(scene, x + side * gate.width / 2, z, y, height + 12, 5);
+    }
+    box(scene, palette.fieldstone, x, y + height + 8, z, gate.width + 9, 8, gate.height + 5);
+    return door;
+  }
   box(door, palette.cliff, x, y + height / 2, z, gate.width, height, gate.height);
   box(door, palette.metal, x, y + height - 3.5, z, gate.width + 1, 4.2, gate.height);
   for (const sign of [-1, 1]) {
@@ -179,13 +203,24 @@ export function reachObject(scene: T.Scene, object: Interactable, heightAt: Grou
     mesh(group, crystal, palette.cyan, x, y + 2.4, z, 1.3, 2.3, 1.3);
     return group;
   }
-  const mechanism = object.kind === 'puzzle' || object.kind === 'mechanism';
+  const mechanism = object.kind === 'mechanism';
   if (mechanism) {
+    if (object.form === 'rock') {
+      rock(group, x, y + 3.2, z, 5, 6.4, 5.2, palette.fieldstone);
+      return group;
+    }
     mesh(group, disc, palette.stone, x, y + 3.5, z, 5.7, 7, 5.7);
-    for (let i = 0; i < (object.kind === 'puzzle' ? 3 : 1); i++) {
-      const ring = mesh(group, portal, i === 1 ? inlay : palette.metal,
-        x, y + 7.3, z, 2.9 + i * 1.65, 2.9 + i * 1.65, 3);
-      ring.rotation.y = Math.PI / 2;
+    if (object.form === 'winch' || object.form === 'valve') {
+      mesh(group, wheel, palette.metal, x, y + 8.6, z, 4.1, 4.1, 3.2);
+      box(group, palette.metal, x, y + 8.6, z, 8, 0.9, 0.9);
+      box(group, palette.metal, x, y + 8.6, z, 0.9, 8, 0.9);
+    } else if (object.form === 'switch') {
+      box(group, palette.metal, x, y + 7, z, 7.5, 5, 2.4);
+      const handle = box(group, inlay, x, y + 9, z + 1.35, 0.85, 3.1, 1.1);
+      handle.rotation.z = -0.6;
+    } else {
+      const organ = mesh(group, portal, palette.metal, x, y + 7.3, z, 2.9, 2.9, 3);
+      organ.rotation.y = Math.PI / 2;
     }
   } else {
     rock(group, x, y + 2.5, z, 4.9, 3.7, 3.9, palette.fieldstone);

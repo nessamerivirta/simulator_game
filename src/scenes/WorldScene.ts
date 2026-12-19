@@ -59,6 +59,12 @@ export class WorldScene extends Phaser.Scene {
       console.info('Using the compatible first-person renderer.', error);
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hollow?.dispose());
+    const previousPosition = this.save?.player;
+    // Before the service door existed, saves could already be on its far side.
+    const alreadyBeyondDoor = previousPosition && previousPosition.x >= 1856 && previousPosition.y < 416;
+    if (alreadyBeyondDoor || this.expedition.openGates.has('upper-conduit')) {
+      this.expedition.openGates.add('overgrowth-door');
+    }
     for (const id of this.expedition.openGates) this.openGate(id);
     for (const object of this.map.interactables ?? []) {
       if (!this.expedition.visible(object)) this.hideObject(object.id);
@@ -329,7 +335,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private verb(object: Interactable) {
-    return { inspect: 'Inspect', collect: 'Take', mechanism: 'Use', puzzle: 'Tune', lift: 'Board', gate: 'Examine' }[object.kind];
+    return { inspect: 'Inspect', collect: 'Take', mechanism: 'Use', lift: 'Board', gate: 'Examine' }[object.kind];
   }
 
   private hideObject(id: string) {
@@ -337,10 +343,10 @@ export class WorldScene extends Phaser.Scene {
     this.hollow?.hideObject(id);
   }
 
-  private openGate(id: string) {
+  private openGate(id: string, animate = false) {
     this.collision.openGate(id);
     this.view.openGate(id);
-    this.hollow?.openGate(id);
+    this.hollow?.openGate(id, animate);
   }
 
   private talk(resident: Resident, lines = resident.dialogue) {
@@ -361,59 +367,6 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  private tune(target: Extract<Interactable, { kind: 'puzzle' }>, text = target.puzzle.instruction) {
-    const { puzzle, name } = target;
-    if (this.expedition.openGates.has(puzzle.gate)) {
-      this.dialogue.open({ name, dialogue: [puzzle.success.text] });
-      return;
-    }
-    if (puzzle.prerequisite && !this.expedition.journal.has(puzzle.prerequisite)) {
-      this.dialogue.open({ name, dialogue: [puzzle.lockedHint ?? 'The control markings are unfamiliar.'] });
-      return;
-    }
-    this.dialogue.open({
-      name, dialogue: [text],
-      choices: [
-        ...puzzle.rings.map((ring, index) => {
-          const clue = ring.clue;
-          const detail = clue?.hint;
-          const setting = this.expedition.ring(puzzle, index) ?? 'Unset';
-          const label = clue ? `${ring.label} · ${clue.landmark}` : ring.label;
-          return {
-            label: `${label} · ${setting}`,
-            detail,
-            choose: () => this.dialogue.open({
-              name: label, dialogue: ['Choose the symbol for this ring.'],
-              choices: puzzle.symbols.map(symbol => ({
-                label: symbol,
-                choose: () => {
-                  this.expedition.setRing(puzzle, index, symbol);
-                  this.saveProgress();
-                  this.tune(target);
-                },
-              })),
-            }),
-          };
-        }),
-        {
-          label: 'Send a pulse',
-          choose: () => {
-            const unset = puzzle.rings.find((_, index) => !this.expedition.ring(puzzle, index));
-            if (unset && puzzle.rings.some(ring => ring.clue)) {
-              this.tune(target, `Choose a symbol for the ${unset.label.toLowerCase()} before sending a pulse.`);
-              return;
-            }
-            const result = this.expedition.testPuzzle(name, puzzle);
-            if (result.openedGate) this.openGate(result.openedGate);
-            this.ambience.echo(result.openedGate ? 180 : 290);
-            this.saveProgress();
-            this.tune(target, result.dialogue[0]);
-          },
-        },
-      ],
-    });
-  }
-
   private interact(target: Target) {
     if (!('kind' in target)) {
       this.talk(target);
@@ -424,19 +377,38 @@ export class WorldScene extends Phaser.Scene {
         this.dialogue.open({ name: target.name, dialogue: ['The lift is unpowered.'] });
       } else {
         this.dialogue.open({
-          name: target.name, dialogue: ['The lift is ready. Iven holds the return switch.'],
+          name: target.name, dialogue: ['The lift is ready. Iven steps onto the platform beside you.'],
           choices: [{ label: 'Ascend to the surface', choose: () => this.beginLift() }],
         });
       }
       return;
     }
-    if (target.kind === 'puzzle') {
-      this.tune(target);
+    if (target.kind === 'mechanism' && target.action && !this.expedition.openGates.has(target.gate) &&
+      (!target.afterDiscovery || this.expedition.journal.has(target.afterDiscovery))) {
+      const { action } = target;
+      const choices = [{ label: action.label, choose: () => this.useObject(target) }];
+      if (action.other) {
+        const { label, response } = action.other;
+        choices.push({ label, choose: () => this.dialogue.open({ name: target.name, dialogue: [response] }) });
+      }
+      this.dialogue.open({ name: target.name, dialogue: [target.hint], choices });
       return;
     }
+    this.useObject(target);
+  }
+
+  private useObject(target: Interactable) {
     const result = this.expedition.interact(target);
     if (!this.expedition.visible(target)) this.hideObject(target.id);
-    if (result.openedGate) this.openGate(result.openedGate);
+    if (result.openedGate) {
+      this.openGate(result.openedGate, true);
+      for (const object of this.map.interactables ?? []) {
+        if (object.kind === 'inspect' && object.afterGate === result.openedGate) {
+          this.view.showObject(object.id);
+          this.hollow?.showObject(object.id);
+        }
+      }
+    }
     this.saveProgress();
     this.ambience.echo(result.openedGate ? 180 : 290);
     this.dialogue.open(result);

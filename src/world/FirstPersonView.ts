@@ -18,10 +18,12 @@ const CELL = 4;
 const CAVERN_WALL = 1;
 const COTTAGE = 2;
 const ANCIENT = 3;
+const FLOOD = 4;
 const materials = [
   { color: [61, 58, 76], height: 66 },
   { color: [111, 63, 70], height: 36 },
   { color: [78, 70, 105], height: 53 },
+  { color: [45, 98, 115], height: 15 },
 ];
 
 interface Billboard extends Point {
@@ -55,6 +57,7 @@ export class FirstPersonView {
   private readonly buildings: readonly Building[];
   private readonly gateCells: Uint16Array;
   private readonly gateIds: readonly string[];
+  private readonly gateMaterials: readonly number[];
   private readonly openGates = new Set<string>();
   private readonly hiddenObjects = new Set<string>();
   private readonly floorDistances = new Float32Array(HEIGHT);
@@ -80,6 +83,7 @@ export class FirstPersonView {
     this.gateCells = new Uint16Array(this.cells.length);
     const gates = map.gates ?? [];
     this.gateIds = gates.map(gate => gate.id);
+    this.gateMaterials = gates.map(gate => gate.form === 'water' ? FLOOD : ANCIENT);
     this.illumination = new Float32Array(this.cells.length);
     const lights = map.props.filter(prop => prop.kind === 'lantern' || prop.kind === 'crystal');
     for (let row = 0; row < this.rows; row++) {
@@ -176,7 +180,7 @@ export class FirstPersonView {
       if (col < 0 || col >= this.columns || row < 0 || row >= this.rows) break;
       const index = row * this.columns + col;
       const gate = this.gateCells[index];
-      const material = gate && !this.openGates.has(this.gateIds[gate - 1]) ? ANCIENT : this.cells[index];
+      const material = gate && !this.openGates.has(this.gateIds[gate - 1]) ? this.gateMaterials[gate - 1] : this.cells[index];
       if (material) return { distance: Math.max(distance, 0.3), index, material, vertical };
     }
     return undefined;
@@ -197,6 +201,10 @@ export class FirstPersonView {
 
   hideObject(id: string) {
     this.hiddenObjects.add(id);
+  }
+
+  showObject(id: string) {
+    this.hiddenObjects.delete(id);
   }
 
   setFov(degrees: number) {

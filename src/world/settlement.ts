@@ -1,6 +1,6 @@
 import { finaleAreas, finaleGates, finaleGround, finaleHeight, finaleObjects, finaleProps, finaleResidents, finaleWalls, worldColumns } from './finale';
 import { sideAreas, sideObjects, sideProps, sideWalls, wildlife } from './sidePaths';
-import { hollowObjects, maraTopics, orenTopics } from './mystery';
+import { hollowObjects, maraTopics, orenClue, orenTopics } from './mystery';
 import { hollowHeight } from './terraces';
 import { reachAreas, reachBuildings, reachGates, reachGround, reachHeight, reachObjects, reachProps } from './glassreach';
 import type { Ground, WorldMap } from './types';
@@ -88,6 +88,21 @@ export const settlement: WorldMap = {
   residents: [
     ...finaleResidents,
     {
+      id: 'sela', name: 'Sela · Glowbed keeper', x: 1503, y: 391, coat: '#627958',
+      dialogue: [
+        'Hold your lamp low. These caps curl up if the flame gets too close.',
+        'We used to grow enough light here for every house in the Hollow. I still keep a bed for the families who come to gather it.',
+      ],
+      topics: [{ label: 'Did Iven come through here?',
+        discovery: { id: 'sela-archive', title: 'Iven took the southeast trail',
+          text: 'Sela saw Iven leave the Glowbeds for the archive. The winch beside its north door opens the way into the Overgrowth.' },
+        dialogue: [
+          'He stopped to listen at the pipes. Then he took the southeast trail to the archive. The entrance is open.',
+          'He meant to go north from the archive into the Overgrowth. If that door is stuck again, look for the winch on the west wall.',
+        ],
+      }],
+    },
+    {
       id: 'mara', name: 'Mara · Lamplighter', topics: maraTopics, x: 475, y: 375, coat: '#b66b52',
       dialogue: [
         'A green leaf fell through the ceiling last night. A real one. I hid it before the watch arrived.',
@@ -96,7 +111,7 @@ export const settlement: WorldMap = {
       ],
     },
     {
-      id: 'oren', name: 'Oren · Bridgekeeper', topics: orenTopics, x: 786, y: 396, coat: '#52968f',
+      id: 'oren', name: 'Oren · Bridgekeeper', topics: orenTopics, discovery: orenClue, x: 786, y: 396, coat: '#52968f',
       dialogue: [
         'Hear that under the bridge? My father called it the river. My grandfather swore it was a machine.',
         'Some of that water runs uphill. Iven noticed something strange at Stillwater Lake, too. From the far side of the bridge, take the upper trail north to look for his notes.',

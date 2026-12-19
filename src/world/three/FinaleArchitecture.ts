@@ -6,7 +6,7 @@ const ring = new T.TorusGeometry(1, 0.085, 6, 24, Math.PI);
 const growth = new T.MeshStandardMaterial({ color: 0x3c5450, roughness: 0.91, flatShading: true });
 const inlay = new T.MeshStandardMaterial({ color: 0x7db4a1, emissive: 0x3d7c6f, emissiveIntensity: 0.57 });
 
-function tube(scene: T.Scene, points: readonly (readonly [number, number, number])[],
+function tube(scene: T.Object3D, points: readonly (readonly [number, number, number])[],
   width: number, material: T.Material) {
   const shape = new T.CatmullRomCurve3(points.map(([x, y, z]) => new T.Vector3(x, y, z)));
   mesh(scene, new T.TubeGeometry(shape, 22, width, 7), material, 0, 0, 0);
@@ -35,6 +35,50 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
     box(scene, palette.fieldstone, x, heightAt(x, z) + 0.27, z, 15.1, 0.52, 18);
   }
 
+  // The growers built outdoor beds and hung household lamps under the cave canopy.
+  for (const [x, z] of [[1458, 294], [1510, 286], [1593, 291], [1456, 425], [1519, 445], [1604, 420]]) {
+    const y = heightAt(x, z);
+    mesh(scene, ring, palette.fieldstone, x, y + 1.0, z, 16, 11, 3).rotation.x = -Math.PI / 2;
+    mesh(scene, ring, growth, x, y + 1.5, z, 13, 9, 2).rotation.x = -Math.PI / 2;
+    for (const offset of [-9, 6, 12]) {
+      box(scene, palette.metal, x + offset, y + 1.15, z - 7, 3, 2.2, 4);
+    }
+  }
+  for (const x of [1469, 1575]) {
+    const z = 351;
+    tube(scene, [[x, 0, z - 44], [x, 27, z - 34], [x + 8, 49, z], [x + 2, 28, z + 36], [x, 0, z + 48]], 2.8, growth);
+    for (const offset of [-19, -8, 7, 21]) {
+      const height = 32 - Math.abs(offset) * 0.32;
+      box(scene, palette.metal, x + 5, height + 5, z + offset, 0.4, 18, 0.4);
+      box(scene, palette.amber, x + 5, height - 4, z + offset, 2.1, 3.8, 2.1);
+    }
+  }
+
+  // The archive chain links the winch, the jammed door, and its overhead pulley.
+  for (let x = 1825; x < 1887; x += 2.6) {
+    const link = mesh(scene, ring, palette.metal, x, 20 - Math.sin(x / 20) * 1.2, 421, 1.5, 1.1, 1);
+    link.rotation.x = Math.round(x / 2.6) % 2 ? Math.PI / 2 : 0;
+  }
+  tube(scene, [[1814, 8, 425], [1826, 20, 421], [1888, 21, 421], [1889, 44, 413]], 0.35, palette.metal);
+
+  // The two branches come away from the gate at different heights.
+  const height = heightAt(2426, 252);
+  tube(scene, [[2390, height + 1, 211], [2407, height + 1, 232], [2425, height + 1, 251],
+    [2439, height - 0.5, 271], [2460, height - 2, 286]], 2.6, palette.stone);
+  tube(scene, [[2411, height + 1, 220], [2426, height + 1, 250], [2410, height + 1, 282],
+    [2371, height + 1, 308]], 1.5, palette.metal);
+  const basin = new T.Group();
+  scene.add(basin);
+  const basinBottom = heightAt(2460, 286);
+  box(scene, palette.deepStone, 2460, basinBottom + 0.2, 286, 21, 0.4, 17);
+  for (const side of [-1, 1]) {
+    box(scene, palette.fieldstone, 2460 + side * 11, basinBottom + 1.1, 286, 1.8, 2.2, 19);
+    box(scene, palette.fieldstone, 2460, basinBottom + 1.1, 286 + side * 9.5, 24, 2.2, 1.8);
+  }
+  box(basin, inlay, 2460, basinBottom + 0.95, 286, 19, 0.22, 16);
+  tube(basin, [[2425, height + 2, 252], [2439, height + 0.6, 271], [2460, basinBottom + 1, 286]], 0.66, inlay);
+  basin.visible = false;
+
   // The conduit uses the same worn stone, with just enough infrastructure to show its purpose.
   for (const z of [430, 512]) {
     tube(scene, [[1976, 39, z], [2012, 53, z], [2084, 53, z], [2140, 47, z], [2205, 80, z]],
@@ -49,6 +93,20 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
   for (let x = 1980; x < 2224; x += 20) {
     box(scene, palette.stone, x, 0.19, 474, 19.7, 0.43, 62);
   }
+  for (let step = 0; step < 5; step++) {
+    box(scene, palette.stone, 1936 + step * 6, step * 0.12, 474, 5.9, 0.3 + step * 0.24, 64);
+  }
+  const liveCable = [[2126, 7, 456], [2125, 18, 443], [2156, 33, 431], [2205, 67, 430], [2205, 124, 430]] as const;
+  const liftCable = [[2128, 5, 458], [2144, 2, 451], [2170, 1.4, 451], [2205, 1.5, 450]] as const;
+  tube(scene, liveCable, 0.63, palette.amber);
+  tube(scene, liftCable, 0.71, palette.recess);
+  const liftPower = new T.Group();
+  scene.add(liftPower);
+  tube(liftPower, liftCable, 0.79, palette.amber);
+  for (const z of [448, 500]) {
+    box(liftPower, palette.amber, 2207, 1.75, z, 23, 0.65, 1.15);
+  }
+  liftPower.visible = false;
   box(scene, palette.fieldstone, 2207, 0.55, 474, 29, 1.13, 61);
   for (const z of [448, 500]) {
     for (const x of [2196, 2218]) {
@@ -57,4 +115,5 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
     box(scene, palette.metal, 2207, 7, z, 23, 1.2, 1);
     box(scene, inlay, 2207, 1.3, z, 23, 0.53, 1);
   }
+  return { basin, liftPower };
 }

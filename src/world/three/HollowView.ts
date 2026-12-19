@@ -7,7 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import type { Point, Prop, WorldMap } from '../types';
+import type { Gate, Point, Prop, WorldMap } from '../types';
 import { box, ground, mesh, palette, pillar, rock, shell } from './CavernGeometry';
 import { drownedArch, reachCliffs, reachCrossing, reachGate, reachObject, ruin } from './ReachArchitecture';
 import { HollowResident } from './HollowResident';
@@ -50,6 +50,10 @@ export class HollowView {
   private readonly labelHost = document.querySelector<HTMLElement>('#world-labels')!;
   private readonly targets = new Map<string, T.Object3D>();
   private readonly gates = new Map<string, T.Group>();
+  private readonly gateForms = new Map<string, Gate>();
+  private readonly movingGates = new Map<T.Group, { start: number; distance: number }>();
+  private iven?: T.Object3D;
+  private readonly storyVisuals: ReturnType<typeof finaleArchitecture>;
   private readonly lightSources: { position: T.Vector3; color: number; energy: number; reach: number }[] = [];
   private readonly activeLights: T.PointLight[] = [];
   private readonly wildlife: { animal: Animal; art: WildlifeArt }[];
@@ -168,7 +172,12 @@ export class HollowView {
     reachCliffs(this.scene, map);
     reachCrossing(this.scene, map, this.heightAt);
     drownedArch(this.scene, this.heightAt);
-    finaleArchitecture(this.scene, this.heightAt);
+    this.storyVisuals = finaleArchitecture(this.scene, this.heightAt);
+    for (const [x, z, scale] of [[1455, 311, 17], [1503, 280, 28], [1592, 297, 22],
+      [1607, 420, 25], [1523, 443, 18], [1456, 410, 15]]) {
+      this.fungi(x, this.heightAt(x, z), z, scale);
+      this.light(x, this.heightAt(x, z) + scale * 0.8, z, 0x75bda7, 1600, 100);
+    }
     shadows(this.scene, map, this.halo);
     stairway(this.scene, this.heightAt);
     crossing(this.scene, this.heightAt);
@@ -179,7 +188,10 @@ export class HollowView {
       if (building.roof === 'ancient') ruin(this.scene, building, this.heightAt);
       else dwelling(this.scene, building, this.heightAt);
     }
-    for (const gate of map.gates ?? []) this.gates.set(gate.id, reachGate(this.scene, gate, this.heightAt));
+    for (const gate of map.gates ?? []) {
+      this.gates.set(gate.id, reachGate(this.scene, gate, this.heightAt));
+      this.gateForms.set(gate.id, gate);
+    }
     for (const prop of map.props) this.prop(prop);
     for (const [x, z, height, size] of [[292, 360, 135, 8], [451, 307, 151, 9], [586, 414, 148, 10],
       [722, 384, 156, 10], [821, 325, 142, 8], [958, 481, 139, 6], [656, 526, 142, 11],
@@ -198,6 +210,7 @@ export class HollowView {
     map.residents.forEach((resident, index) => {
       const model = new HollowResident(resident, this.heightAt(resident.x, resident.y));
       this.scene.add(model.object);
+      if (resident.id === 'iven') this.iven = model.object;
       this.residents.push({ model, index });
     });
     for (const object of map.interactables ?? []) {
@@ -209,7 +222,7 @@ export class HollowView {
       return { animal, art };
     });
     this.atmosphere = new HollowAtmosphere(this.scene, map);
-    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.gates.values(), ...this.residents.map(r => r.model.object), ...this.wildlife.map(a => a.art.root)]));
+    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.gates.values(), ...Object.values(this.storyVisuals), ...this.residents.map(r => r.model.object), ...this.wildlife.map(a => a.art.root)]));
     this.viewHost.insertBefore(this.renderer.domElement, this.viewHost.querySelector('.top-hud'));
   }
 
@@ -292,18 +305,33 @@ export class HollowView {
     if (prop.kind === 'crate') box(this.scene, palette.metal, x, floor + 3, z, 8, 6, 7);
   }
 
-  openGate(id: string) {
+  openGate(id: string, animate = false) {
+    if (id === 'upper-conduit') this.storyVisuals.basin.visible = true;
+    if (id === 'lift-shutter') this.storyVisuals.liftPower.visible = true;
     const gate = this.gates.get(id);
-    if (gate) {
+    const data = this.gateForms.get(id);
+    if (gate && data?.form && animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.movingGates.set(gate, {
+        start: performance.now(), distance: (data.elevation ?? 32) * (data.form === 'water' ? -1.2 : 1.2),
+      });
+    } else if (gate) {
       gate.visible = false;
-      this.lastFrame = '';
     }
+    this.lastFrame = '';
   }
 
   hideObject(id: string) {
+    this.setObjectVisibility(id, false);
+  }
+
+  showObject(id: string) {
+    this.setObjectVisibility(id, true);
+  }
+
+  private setObjectVisibility(id: string, visible: boolean) {
     const object = this.targets.get(id);
     if (object) {
-      object.visible = false;
+      object.visible = visible;
       this.lastFrame = '';
     }
   }
@@ -333,6 +361,14 @@ export class HollowView {
     if (frame === this.lastFrame && this.width === width) return;
     this.lastFrame = frame;
     this.atmosphere.update(time / 1000);
+    for (const [gate, movement] of this.movingGates) {
+      const progress = T.MathUtils.clamp((performance.now() - movement.start) / 1100, 0, 1);
+      gate.position.y = progress * movement.distance;
+      if (progress === 1) {
+        gate.visible = false;
+        this.movingGates.delete(gate);
+      }
+    }
     // The third heartbeat starts late and shifts toward violet.
     const beat = time % 6900;
     const cold = beat >= 4400;
@@ -388,7 +424,7 @@ export class HollowView {
     const frame = `${width}:${height}:${progress}`;
     if (frame === this.surfaceFrame) return;
     this.surfaceFrame = frame;
-    this.surface ??= new SurfaceView();
+    this.surface ??= new SurfaceView(this.iven);
     if (width !== this.width || height !== this.height) {
       this.width = width;
       this.height = height;

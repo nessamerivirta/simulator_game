@@ -1,4 +1,3 @@
-import { relay } from './mystery';
 import type { Area, Building, Gate, Ground, Interactable, Prop } from './types';
 
 export const reachColumns = 125;
@@ -50,7 +49,7 @@ export const reachAreas: Area[] = [
   { name: 'The Needle Crossing', x: 1220, y: 350, width: 146, height: 52 },
   { name: 'Gloam Grove', x: 1090, y: 490, width: 280, height: 168 },
   { name: 'The Echo Niche', x: 1512, y: 138, width: 153, height: 90 },
-  { name: 'The Listening Vault', x: 1410, y: 240, width: 245, height: 270 },
+  { name: 'The Glowbeds', x: 1410, y: 240, width: 245, height: 270 },
   { name: 'The Unmarked Stair', x: 1651, y: 305, width: 90, height: 135 },
 ];
 
@@ -63,10 +62,12 @@ export const reachBuildings: Building[] = [
   { x: 1530, y: 213, width: 57, height: 12, roof: 'ancient', elevation: 32 },
   { x: 1660, y: 145, width: 18, height: 59, roof: 'ancient', elevation: 70 },
   { x: 1712, y: 176, width: 20, height: 80, roof: 'ancient', elevation: 62 },
-  { x: 1420, y: 248, width: 235, height: 19, roof: 'ancient' },
-  { x: 1420, y: 468, width: 235, height: 19, roof: 'ancient' },
-  { x: 1420, y: 267, width: 19, height: 65, roof: 'ancient' },
-  { x: 1420, y: 389, width: 19, height: 79, roof: 'ancient' },
+  { x: 1420, y: 248, width: 66, height: 19, roof: 'ancient', elevation: 22 },
+  { x: 1555, y: 248, width: 100, height: 19, roof: 'ancient', elevation: 31 },
+  { x: 1420, y: 468, width: 85, height: 19, roof: 'ancient', elevation: 24 },
+  { x: 1570, y: 468, width: 85, height: 19, roof: 'ancient', elevation: 32 },
+  { x: 1420, y: 267, width: 19, height: 65, roof: 'ancient', elevation: 25 },
+  { x: 1420, y: 389, width: 19, height: 79, roof: 'ancient', elevation: 29 },
   { x: 1636, y: 267, width: 19, height: 66, roof: 'ancient' },
   { x: 1636, y: 384, width: 19, height: 84, roof: 'ancient' },
   { x: 1655, y: 310, width: 80, height: 23, roof: 'ancient' },
@@ -77,8 +78,9 @@ export const reachBuildings: Building[] = [
 ];
 
 export const reachGates: Gate[] = [
-  { id: 'archive-mouth', x: 1757, y: 415, width: 20, height: 114, roof: 'ancient' },
-  { id: 'upper-conduit', x: 1942, y: 415, width: 18, height: 114, roof: 'ancient', elevation: 70 },
+  { id: 'overgrowth-door', x: 1856, y: 403, width: 64, height: 13, roof: 'ancient', form: 'shutter', elevation: 38 },
+  { id: 'stillwater-sluice', x: 1176, y: 160, width: 39, height: 29, roof: 'ancient', form: 'water', elevation: 7 },
+  { id: 'upper-conduit', x: 1942, y: 415, width: 18, height: 114, roof: 'ancient', elevation: 18, form: 'water' },
   { id: 'listening-seam', x: 1636, y: 333, width: 19, height: 51, roof: 'ancient' },
 ];
 
@@ -94,7 +96,7 @@ export const reachObjects: Interactable[] = [
     id: 'iven-notes', name: 'Iven’s field notebook', x: 1386, y: 181, kind: 'inspect',
     discovery: {
       id: 'iven-field-notes', title: 'Iven’s last field notes',
-      text: '“The lake ripples when the beacon flashes late. I’ll test the three-ring relay in the Listening Vault, east of Needle Crossing. If something answers, I’ll follow the signal.”',
+      text: '“The lake ripples when the beacon flashes late. The old pipes at the Glowbeds carry the same beat. I’m going to the archive on the southeast trail to see where they lead.”',
     },
   },
   {
@@ -115,22 +117,36 @@ export const reachObjects: Interactable[] = [
     id: 'silt-keepsake', name: 'Carved silt token', x: 1694, y: 209, kind: 'collect',
     item: 'Silt token', description: 'A smooth stone with a spiral thumbprint. Children once traded these along the old maintenance cut.',
   },
-  { id: 'relay-console', name: 'Three-ring relay', x: 1493, y: 353, kind: 'puzzle', puzzle: relay },
-  { id: 'archive-door', name: 'Archive shutter', x: 1753, y: 468, kind: 'gate', gate: 'archive-mouth',
-    hint: 'Three inactive channels converge on the shutter. The matching relay is inside the Listening Vault.' },
+  { id: 'glowbeds-ledger', name: 'Growers’ tally', kind: 'inspect', x: 1493, y: 353,
+    discovery: { id: 'glowbeds-ledger', title: 'The Glowbeds',
+      text: 'Families brought their lamps here at the end of each shift. Children watered the beds, and the growers traded glowcaps for bread and salt.' } },
+  { id: 'lake-sluice', name: 'Stuck lake sluice', kind: 'mechanism', form: 'valve', x: 1164, y: 187,
+    gate: 'stillwater-sluice', hint: '',
+    success: { id: 'lake-sluice', title: 'A shelf below Stillwater',
+      text: 'You push the stuck lever free. Water drains from the low shelf beside the sluice, exposing an old survey marker.' } },
+  { id: 'lake-survey', name: 'Exposed survey marker', kind: 'inspect', x: 1192, y: 173, afterGate: 'stillwater-sluice',
+    discovery: { id: 'lake-survey', title: 'Survey route to open air', category: 'field',
+      text: 'A line climbs from the lake to the Upper Conduit. Small tool marks show where crews once stopped to service the route to open air.' } },
+  { id: 'north-service-door', name: 'Jammed north service door', kind: 'gate', x: 1884, y: 418,
+    gate: 'overgrowth-door', hint: 'The door has stopped partway up. A chain runs west along the wall into the winch alcove.' },
+  { id: 'winch-stone', name: 'Stone wedged in the winch', kind: 'mechanism', form: 'rock', x: 1819, y: 443,
+    gate: 'winch-cleared', once: true, hint: '',
+    success: { id: 'winch-cleared', title: 'The winch is clear',
+      text: 'You pry the stone out of the gears. The winch handle moves freely now.' } },
+  { id: 'north-winch', name: 'North door winch', kind: 'mechanism', form: 'winch', x: 1824, y: 425,
+    gate: 'overgrowth-door', afterDiscovery: 'winch-cleared', hint: 'A stone is wedged in the gears beside the winch. Clear it before you turn the handle.',
+    success: { id: 'overgrowth-door', title: 'The north door is open',
+      text: 'You crank the handle. The chain pulls the door up, opening the north trail into the Overgrowth.' } },
   {
     id: 'archive-cylinder', name: 'Iven’s recording cylinder', x: 1846, y: 472, kind: 'inspect',
     discovery: {
       id: 'archive-recording', title: 'A signal from above',
-      text: '“I heard a reply before I sent my signal. Whatever sent it is also reaching the beacon back home. I’m taking the north tunnel into the Overgrowth to see where the signal comes from.”',
+      text: '“I heard a reply before I sent my signal. Whatever sent it is also reaching the beacon back home. I’m taking the north service door into the Overgrowth. If it jams again, follow the chain west to the winch.”',
     },
   },
   {
-    id: 'upper-door', name: 'Sealed upper conduit', x: 1938, y: 472, kind: 'inspect',
-    discovery: {
-      id: 'upper-conduit-seal', title: 'The sealed upper conduit',
-      text: 'Cold air moves through the seams. The shutter is tied to a root valve. A branch of the archive leads north beneath living roots.',
-    },
+    id: 'upper-door', name: 'Flooded conduit stair', x: 1938, y: 472, kind: 'gate', gate: 'upper-conduit',
+    hint: 'Water covers the conduit steps. Iven’s voice carries through the rail vent. A pipe feeding the stair runs north into the Overgrowth.',
   },
 
   {
@@ -151,14 +167,14 @@ export const reachObjects: Interactable[] = [
     id: 'bridge-log', name: 'Water-stained logbook', x: 862, y: 425, kind: 'inspect',
     discovery: {
       id: 'bridge-log', title: 'Water-stained logbook',
-      text: '“North shelf for stone. South grove for glass. Both roads meet at the listening doors.”',
+      text: '“North shelf for stone. South grove for glass. Both roads meet at the Glowbeds.”',
     },
   },
   {
     id: 'north-inscription', name: 'Split inscription', x: 1244, y: 216, kind: 'inspect',
     discovery: {
       id: 'north-inscription', title: 'The missing note',
-      text: '“Return the throat of glass to the listening engine. The wall will remember its opening.”',
+      text: '“Return the throat of glass to the growers’ wind organ. The wall will remember its opening.”',
     },
   },
   {
@@ -166,9 +182,9 @@ export const reachObjects: Interactable[] = [
     item: 'Glass reed', description: 'A hollow crystal that hums when you turn it toward the ruin.',
   },
   {
-    id: 'listening-engine', name: 'Listening engine', x: 1579, y: 353, kind: 'mechanism',
+    id: 'listening-engine', name: 'Growers’ wind organ', x: 1579, y: 353, kind: 'mechanism',
     gate: 'listening-seam', requires: 'Glass reed',
-    hint: 'Three rings turn in silence. The narrow, hollow socket is empty.',
+    hint: 'The old wind organ is silent. Its reed socket is empty.',
     success: {
       id: 'listening-engine', title: 'A wall that listens',
       text: 'The reed sings in the socket. An unmarked section of the east wall slides aside.',

@@ -64,33 +64,19 @@ export interface Topic {
   discovery?: Discovery;
 }
 
-export interface ResonancePuzzle {
-  id: string;
-  gate: string;
-  symbols: readonly string[];
-  rings: readonly {
-    label: string;
-    solution: string;
-    clue?: { landmark: string; hint: string };
-  }[];
-  instruction: string;
-  failure: string;
-  success: Discovery;
-  prerequisite?: string;
-  lockedHint?: string;
-}
-
 export type Interactable = Point & { id: string; name: string } & (
-  | { kind: 'inspect'; discovery: Discovery; form?: 'plant' }
+  | { kind: 'inspect'; discovery: Discovery; form?: 'plant'; afterGate?: string }
   | { kind: 'collect'; item: string; description: string; discovery?: Discovery }
-  | { kind: 'mechanism'; gate: string; requires?: string; hint: string; success: Discovery }
-  | { kind: 'puzzle'; puzzle: ResonancePuzzle }
+  | { kind: 'mechanism'; gate: string; requires?: string; afterDiscovery?: string; hint: string; success: Discovery;
+      action?: { label: string; other?: { label: string; response: string } };
+      once?: boolean; form?: 'rock' | 'winch' | 'valve' | 'switch'; }
   | { kind: 'lift'; gate: string }
   | { kind: 'gate'; gate: string; hint: string }
 );
 
 export interface Gate extends Building {
   id: string;
+  form?: 'water' | 'shutter';
 }
 
 export interface Area extends Point {
