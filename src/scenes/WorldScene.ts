@@ -376,14 +376,14 @@ export class WorldScene extends Phaser.Scene {
       choices: [
         ...puzzle.rings.map((ring, index) => {
           const clue = ring.clue;
-          const detail = clue && (this.expedition.journal.has(clue.discoveryId) ? clue.observation : clue.directions);
+          const detail = clue?.hint;
           const setting = this.expedition.ring(puzzle, index) ?? 'Unset';
           const label = clue ? `${ring.label} · ${clue.landmark}` : ring.label;
           return {
             label: `${label} · ${setting}`,
             detail,
             choose: () => this.dialogue.open({
-              name: label, dialogue: [detail ?? 'Choose the symbol to set in this ring.'],
+              name: label, dialogue: ['Choose the symbol for this ring.'],
               choices: puzzle.symbols.map(symbol => ({
                 label: symbol,
                 choose: () => {

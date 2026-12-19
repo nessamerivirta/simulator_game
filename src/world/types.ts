@@ -71,7 +71,7 @@ export interface ResonancePuzzle {
   rings: readonly {
     label: string;
     solution: string;
-    clue?: { landmark: string; discoveryId: string; directions: string; observation: string };
+    clue?: { landmark: string; hint: string };
   }[];
   instruction: string;
   failure: string;

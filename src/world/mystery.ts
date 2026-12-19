@@ -50,22 +50,19 @@ export const relay: ResonancePuzzle = {
   symbols: ['Flame', 'Cup', 'Frond', 'Eye'],
   rings: [
     { label: 'Outer ring', solution: 'Cup', clue: {
-      landmark: 'Stillwater Lake', discoveryId: 'lake-cup',
-      directions: 'Take the high trail north and inspect the water gauge at the lake.',
-      observation: 'Your journal records a Cup carved into the water gauge.',
+      landmark: 'Stillwater Lake',
+      hint: 'Look for a mark where the water lies still.',
     } },
     { label: 'Middle ring', solution: 'Frond', clue: {
-      landmark: 'Gloam Grove', discoveryId: 'grove-frond',
-      directions: 'Take the south trail and inspect the carved growing bed among the fungi.',
-      observation: 'Your journal records a Frond carved into the growing bed.',
+      landmark: 'Gloam Grove',
+      hint: 'Look for a carving where the grove drinks.',
     } },
     { label: 'Inner ring', solution: 'Flame', clue: {
-      landmark: 'Lantern Hollow beacon', discoveryId: 'beacon-watch',
-      directions: 'Inspect the Lamplighter’s tally by the beacon arch, or ask Mara about the beacon.',
-      observation: 'Your journal records a Flame on the old lantern plates.',
+      landmark: 'Lantern Hollow beacon',
+      hint: 'Look for the old mark of the light that keeps watch.',
     } },
   ],
-  instruction: 'Find the symbol at each of the three landmarks listed below. Back here, click a ring, then click the symbol you found at its landmark. Do that for all three rings. Click Send a pulse to test your choices and open the archive door.',
+  instruction: 'Each ring has a landmark. Look for its marking in the world and check your notes with J. At the relay, select a ring and choose the matching symbol. When all three are set, select Send a pulse to test them.',
   failure: 'The archive door stayed shut. Compare each ring’s symbol with the marking at its landmark. Your selections are still set.',
   success: {
     id: 'archive-open', title: 'The buried relay',
