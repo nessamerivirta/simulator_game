@@ -40,7 +40,7 @@ const rootSeal: ResonancePuzzle = {
     { label: 'Through the soil', solution: 'Rain' },
     { label: 'Into the light', solution: 'Leaf' },
   ],
-  instruction: 'Three carvings fit a single living cycle. A buried beginning, what carries it upward, and what turns to the light.',
+  instruction: 'Set one symbol for each stage of the plant’s growth, then test the valve. Look for carvings below the soil, beside the water channel, and near the warm crack.',
   failure: 'The channels dampen and fall silent. The carvings hold their places.',
   success: {
     id: 'conduit-open', title: 'The roots let go',
@@ -54,7 +54,7 @@ const liftRelay: ResonancePuzzle = {
     { label: 'Power comes from', solution: 'Collector' },
     { label: 'Power goes to', solution: 'Lift' },
   ],
-  instruction: 'Route power to the lift. The diagram shows one line bringing power down from daylight, another feeding the platform.',
+  instruction: 'Choose where the power comes from and where it goes. The service diagram beside Iven shows which line brings power down and which one feeds the platform.',
   failure: 'The platform remains dark. The receiver carries a message. The lift needs power from the surface collector.',
   prerequisite: 'iven-found',
   lockedHint: 'The panel is live, but its markings are unfamiliar. Someone is waiting beside the service rail.',
@@ -90,7 +90,7 @@ export const finaleResidents: Resident[] = [{
   dialogue: [
     'You heard it too. I’m alive because these roots pulled water through a cracked pipe. I was wrong to think this was just a cave.',
     'It’s a habitat. Our ancestors built it when the surface became unlivable. The beacon has been calling home all this time.',
-    'What I heard was the surface collector’s scheduled reply. It had started before I pressed send. On every third beat the beacon paused to listen, then folded the reply into its own light.',
+    'Sunlight woke a machine on the surface called the collector. It started sending an old signal before I pressed send. Every third flash comes late because the beacon pauses to listen, then flashes blue when it hears the reply.',
     'The green leaf came down the collector’s vent. Its roots are still alive above us. Give the lift power from the collector. I’ll hold the return switch here.',
   ],
   topics: [

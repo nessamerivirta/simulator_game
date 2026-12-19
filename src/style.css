@@ -51,7 +51,7 @@ progress::-moz-progress-bar { background: #df7e6a; }
 .prompt { padding: 7px 12px; color: #f7d8bc; font-size: 12px; }
 .dialogue { width: min(86%, 680px); padding: 13px 18px; border-top-color: var(--gold); box-shadow: 0 7px 28px #080610; }
 .dialogue p { margin: 7px 0 10px; font-family: Georgia, serif; font-size: clamp(14px, 2vw, 20px); }
-.dialogue-footer { justify-content: space-between; color: #c4a8ba; font-size: 10px; }
+.dialogue-footer { justify-content: space-between; gap: 12px; color: #e2cad8; font-size: 12px; }
 .controls { color: #dbc5d4; font-size: 13px; }
 .controls summary { cursor: pointer; color: var(--teal); }
 .controls dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }

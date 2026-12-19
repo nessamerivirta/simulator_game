@@ -8,12 +8,12 @@ export const beaconClue: Discovery = {
 export const maraTopics: Topic[] = [
   {
     label: 'What happened to the beacon?',
-    dialogue: ['I keep its count by ear. A lamp can gutter. That thing has been steady since my grandmother’s grandmother.', 'Now every third pulse comes late. Iven asked me to mark the beats. Then he stopped coming back for them.'],
+    dialogue: ['The beacon is the light above the arch. It used to flash at the same pace, day after day.', 'Now every third flash is late and turns cold blue. Iven was counting the flashes before he disappeared. The old lantern plates use a Flame symbol for the beacon.'],
     discovery: beaconClue,
   },
   {
     label: 'Who is Iven?',
-    dialogue: ['The sort who comes home with a pocketful of wet string and calls it evidence.', 'His coat is still on the peg. Please bring me something better than a story about how careful he was.'],
+    dialogue: ['Iven’s our surveyor. He maps the caves. He comes home with a pocketful of wet string and calls it evidence.', 'His coat is still on the peg. If you see him, tell him I’m keeping his lamp lit.'],
     discovery: { id: 'mara-iven', title: 'Iven’s empty peg', text: 'Mara says Iven was counting the beacon’s late pulses before he disappeared.' },
   },
   {
@@ -31,7 +31,7 @@ export const maraTopics: Topic[] = [
 export const orenTopics: Topic[] = [
   {
     label: 'Did Iven cross the bridge?',
-    dialogue: ['Twice. First with rope. Second without it. He said the lake had no wind, yet it kept answering the beacon.', 'Follow the high shelf north for the lake, or take the south path into the grove. I’m keeping the bridge open either way.'],
+    dialogue: ['Yes. He went to Stillwater Lake. The water rippled each time the beacon flashed, even though the air was still.', 'Follow the high shelf north for the lake, or take the south path into the grove. I’m keeping the bridge open either way.'],
     discovery: { id: 'oren-iven', title: 'Iven went north', text: 'Oren saw Iven head for the still lake after noticing that its ripples answered the beacon.' },
   },
   {
@@ -40,7 +40,7 @@ export const orenTopics: Topic[] = [
   },
   {
     label: 'What is moving around the cistern?',
-    dialogue: ['Shellbacks. They guard their puddles, then lose interest if you back off. Give them room, or use your ward pulse. The gliders won’t bother you.'],
+    dialogue: ['Shellbacks. They guard their puddles, then lose interest if you back off. Give them room, or press Q to push them back with a ward pulse. The gliders won’t bother you.'],
   },
 ];
 
@@ -53,8 +53,8 @@ export const relay: ResonancePuzzle = {
     { label: 'Middle ring', solution: 'Frond' },
     { label: 'Inner ring', solution: 'Flame' },
   ],
-  instruction: 'Three rings feed one thread from the outside inward. Beside them: “Begin where water lies still. Follow what drinks without feet. End at the light that keeps watch.”',
-  failure: 'The outer thread flashes once. The signal breaks before it reaches the centre. The rings stay where you left them.',
+  instruction: 'Choose one symbol for each ring, then send a pulse to test them. Read this inscription from the outer ring to the inner ring: “Begin where water lies still. Follow what drinks without feet. End at the light that keeps watch.”',
+  failure: 'That sequence didn’t open the door. Your symbols are still set. Check the inscription against your journal clues and try again.',
   success: {
     id: 'archive-open', title: 'The buried relay',
     text: 'A cold pulse crosses the rings and runs east beneath the floor. The archive door on the southeast trail opens.',

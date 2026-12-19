@@ -94,7 +94,7 @@ export const reachObjects: Interactable[] = [
     id: 'iven-notes', name: 'Iven’s field notebook', x: 1386, y: 181, kind: 'inspect',
     discovery: {
       id: 'iven-field-notes', title: 'Iven’s last field notes',
-      text: '“Same late pulse at the beacon and the lake. I’ll try the relay inside the old vault tonight. If it answers, there is someone upstream.”',
+      text: '“The lake ripples when the beacon flashes late. I’ll test the three-ring relay in the Listening Vault, east of Needle Crossing. If something answers, I’ll follow the signal.”',
     },
   },
   {
@@ -122,7 +122,7 @@ export const reachObjects: Interactable[] = [
     id: 'archive-cylinder', name: 'Iven’s recording cylinder', x: 1846, y: 472, kind: 'inspect',
     discovery: {
       id: 'archive-recording', title: 'A signal from above',
-      text: '“It answered before I transmitted. The Hollow’s beacon is a receiver. If anyone hears this, don’t follow me until you know what sent the reply.”',
+      text: '“I heard a reply before I sent my signal. Whatever sent it is also reaching the beacon back home. I’m taking the north tunnel into the Overgrowth to see where the signal comes from.”',
     },
   },
   {

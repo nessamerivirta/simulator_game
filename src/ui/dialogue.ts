@@ -55,7 +55,10 @@ export class Dialogue {
     this.speaker.textContent = conversation.name;
     this.line.textContent = conversation.dialogue[this.index];
     this.lineNumber.textContent = `${this.index + 1} / ${conversation.dialogue.length}`;
-    this.instruction.textContent = this.index + 1 === conversation.dialogue.length ? '[E] Close' : '[E] Continue';
+    const advance = this.index + 1 === conversation.dialogue.length ? '[E] Close' : '[E] Continue';
+    this.instruction.textContent = conversation.choices?.length
+      ? `${advance} · Press a number or click to choose`
+      : advance;
     this.options.replaceChildren();
     for (const [index, choice] of (conversation.choices ?? []).entries()) {
       const button = document.createElement('button');

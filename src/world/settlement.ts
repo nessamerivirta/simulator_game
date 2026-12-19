@@ -91,15 +91,15 @@ export const settlement: WorldMap = {
       id: 'mara', name: 'Mara · Lamplighter', topics: maraTopics, x: 475, y: 375, coat: '#b66b52',
       dialogue: [
         'A green leaf fell through the ceiling last night. A real one. I hid it before the watch arrived.',
-        'They’ll say it grew down here. I’ve tended every lamp in the Hollow. Plants down here turn toward the stone, never away from it.',
-        'Keep that between us. They bricked up the upper stairs for people who ask questions like ours.',
+        'It’s unlike anything that grows here. And now the beacon’s flashing out of rhythm. Iven went to find out why, and he hasn’t come back.',
+        'If you want to look for him, follow the main path east to the river bridge. Ask Oren, the bridgekeeper, which way Iven went.',
       ],
     },
     {
       id: 'oren', name: 'Oren · Bridgekeeper', topics: orenTopics, x: 786, y: 396, coat: '#52968f',
       dialogue: [
         'Hear that under the bridge? My father called it the river. My grandfather swore it was a machine.',
-        'Watch where the current goes. Half of it runs uphill.',
+        'Some of that water runs uphill. Iven noticed something strange at Stillwater Lake, too. From the far side of the bridge, take the upper trail north to look for his notes.',
       ],
     },
   ],

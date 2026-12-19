@@ -1,4 +1,5 @@
 import type { Expedition } from '../exploration/Expedition';
+import { storyHint } from '../world/storyHint';
 
 export type MenuView = 'pause' | 'inventory' | 'journal';
 
@@ -46,6 +47,7 @@ export class ExpeditionMenu {
       if (!this.expedition.inventory.size) this.append('Nothing carried', 'Important objects you collect appear here.');
     }
     if (view === 'journal') {
+      this.append('Where to look next', storyHint(this.expedition));
       const entries = [...this.expedition.journal.values()];
       for (const [heading, field] of [['Expedition notes', false], ['Field discoveries', true]] as const) {
         const section = entries.filter(entry => (entry.category === 'field') === field);
