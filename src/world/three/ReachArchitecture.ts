@@ -87,6 +87,20 @@ export function reachCrossing(scene: T.Scene, map: WorldMap, heightAt: GroundHei
   arch.rotation.y = Math.PI / 2;
 }
 
+// A drowned stone arch gives Stillwater an identifiable, high-contrast shoreline.
+export function drownedArch(scene: T.Scene, heightAt: GroundHeight) {
+  const x = 1305;
+  const z = 124;
+  const floor = heightAt(x, z);
+  for (const [offset, height] of [[-19, 39], [19, 45]]) {
+    rock(scene, x + offset, floor + 11, z, 10, 13, 14, palette.deepStone, true);
+    pillar(scene, x + offset, z, floor + 3, height, 7);
+    box(scene, palette.metal, x + offset, floor + height * 0.72, z + 4, 1, 21, 0.9);
+  }
+  mesh(scene, portal, palette.cliff, x, floor + 40, z, 22, 23, 22);
+  mesh(scene, portal, inlay, x, floor + 40, z + 2.2, 17.2, 18.5, 6);
+}
+
 export function reachCliffs(scene: T.Scene, map: WorldMap) {
   const size = map.tileSize;
   const heightAt = map.heightAt ?? (() => 0);

@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import type { Point, Prop, WorldMap } from '../types';
 import { box, ground, mesh, palette, pillar, rock, shell } from './CavernGeometry';
-import { reachCliffs, reachCrossing, reachGate, reachObject, ruin } from './ReachArchitecture';
+import { drownedArch, reachCliffs, reachCrossing, reachGate, reachObject, ruin } from './ReachArchitecture';
 import { HollowResident } from './HollowResident';
 import { HollowAtmosphere } from './HollowAtmosphere';
 import { batchSettlement } from './batch';
@@ -115,9 +115,9 @@ export class HollowView {
     this.light(566, 89, 428, 0x718ce8, 4600, 193);
     this.light(491, 45, 349, 0x746bd4, 1750, 126);
     for (const [x, y, z, tint, energy, reach] of [
-      [1090, 52, 233, 0x70acd6, 2850, 190], [1196, 67, 151, 0x467cdb, 4850, 235],
-      [1330, 63, 135, 0x59d9c4, 4200, 180], [1380, 37, 196, 0xb892e3, 3400, 190],
-      [1205, 6, 556, 0x58d9ad, 4050, 195], [1300, 33, 572, 0x937be5, 5450, 215],
+      [1090, 52, 233, 0x70acd6, 2850, 190], [1196, 67, 151, 0x3e91dd, 4750, 231],
+      [1330, 63, 135, 0x54d5cd, 4600, 201], [1380, 37, 196, 0xb892e3, 3400, 190],
+      [1205, 6, 556, 0x41d2bd, 4400, 197], [1300, 33, 572, 0x567ede, 6100, 228],
       [1383, 73, 386, 0x67cfe0, 5650, 240], [1360, -56, 390, 0x4365d1, 4750, 215],
       [1486, 27, 351, 0xfbb36b, 2750, 154], [1563, 42, 366, 0x73c7bc, 3700, 185],
       [1630, 29, 194, 0x9483d8, 3200, 150], [1700, 31, 356, 0x846bca, 2550, 152],
@@ -135,10 +135,12 @@ export class HollowView {
     this.wisp(779, 63, 337, 0x9381d4, 185, 87, 0.31);
     this.wisp(862, 24, 426, 0x74c9cf, 226, 58, 0.3);
     this.wisp(987, 80, 382, 0x8e88ce, 240, 110, 0.32);
-    this.wisp(1252, 51, 131, 0x678bc6, 146, 25, 0.26);
+    this.wisp(1252, 43, 131, 0x4997bf, 164, 23, 0.21);
+    this.wisp(1302, 64, 87, 0x459fa7, 147, 104, 0.27);
     this.wisp(1358, 53, 121, 0x617bb6, 123, 32, 0.24);
     this.wisp(1183, 20, 566, 0x519b91, 165, 44, 0.15);
-    this.wisp(1332, 37, 561, 0x7d73b5, 165, 57, 0.23);
+    this.wisp(1332, 31, 561, 0x5377b6, 175, 47, 0.24);
+    this.wisp(1238, 39, 622, 0x4c9f9e, 179, 105, 0.24);
     this.wisp(1292, -15, 376, 0x697bc5, 122, 85, 0.23);
     this.wisp(1779, 24, 473, 0x6a8ca8, 101, 38, 0.20);
     this.glow(649, 76, 392, 0x62dbd6, 46, 0.32);
@@ -148,6 +150,7 @@ export class HollowView {
     shell(this.scene, map);
     reachCliffs(this.scene, map);
     reachCrossing(this.scene, map, this.heightAt);
+    drownedArch(this.scene, this.heightAt);
     shadows(this.scene, map, this.halo);
     stairway(this.scene, this.heightAt);
     crossing(this.scene, this.heightAt);

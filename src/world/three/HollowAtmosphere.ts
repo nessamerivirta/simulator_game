@@ -15,8 +15,16 @@ function curveMesh(parent: T.Object3D, points: T.Vector3[], radius: number, mate
   return mesh(parent, new T.TubeGeometry(curve, segments, radius, 4), material, 0, 0, 0);
 }
 
+interface Filament {
+  root: T.Vector3;
+  length: number;
+  lean: number;
+  phase: number;
+  color: T.Color;
+}
+
 function giantFungus(scene: T.Scene, x: number, y: number, z: number, height: number, radius: number,
-  lean: number, family: number) {
+  lean: number, family: number, filaments: Filament[]) {
   const group = new T.Group();
   group.position.set(x, y, z);
   scene.add(group);
@@ -45,8 +53,8 @@ function giantFungus(scene: T.Scene, x: number, y: number, z: number, height: nu
     ], 0.95, stalkMaterial, 7);
   }
 
-  const rings = 5;
-  const slices = 22;
+  const rings = 6;
+  const slices = 26;
   const positions: number[] = [];
   const indices: number[] = [];
   function surface(t: number, a: number, under: boolean) {
@@ -75,6 +83,25 @@ function giantFungus(scene: T.Scene, x: number, y: number, z: number, height: nu
     geometry.computeVertexNormals();
     mesh(group, geometry, under ? underside : flesh, 0, 0, 0);
   }
+  if (x > 1080) {
+    const rim = new T.MeshStandardMaterial({
+      color: 0x68c5c6, emissive: family === 2 ? 0x6187cf : 0x3daeb4, emissiveIntensity: 0.69,
+      roughness: 0.55,
+    });
+    const rimPoints = Array.from({ length: 28 }, (_, i) => surface(0.984, i / 27 * TAU, true));
+    curveMesh(group, rimPoints, radius * 0.009, rim, 46);
+    for (let i = 0; i < 19; i++) {
+      const angle = i * 2.399 + family * 0.91;
+      const root = surface(0.63 + i % 4 * 0.108, angle, true);
+      root.add(group.position);
+      filaments.push({ root,
+        length: Math.min(height - 6, radius * (0.50 + i % 6 * 0.19)),
+        lean: Math.sin(i * 1.53) * radius * 0.16,
+        phase: i * 2.17 + x * 0.014,
+        color: new T.Color(family === 2 && i % 4 === 0 ? 0x8eacf2 : i % 4 === 1 ? 0x55bdb3 : 0x58ced3),
+      });
+    }
+  }
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * TAU;
     const first = surface(0.27, a, true);
@@ -84,13 +111,73 @@ function giantFungus(scene: T.Scene, x: number, y: number, z: number, height: nu
     mid.y -= 0.35;
     edge.y -= 0.4;
     curveMesh(group, [first, mid, edge], radius * 0.012, signal, 8);
-    if (i % 3 === 0) {
+    if (x < 1080 && i % 3 === 0) {
       const tip = edge.clone().add(new T.Vector3(1, -radius * (0.25 + 0.03 * i), 2));
       curveMesh(group, [edge, edge.clone().lerp(tip, 0.5).add(new T.Vector3(2, 0, -1)), tip],
         radius * 0.014, signal, 8);
       mesh(group, aperture, signal, tip.x, tip.y, tip.z, 0.65, 1.1, 0.65);
     }
   }
+}
+
+// Two crossed strips per strand give the canopy depth from either approach.
+function veilStrands(scene: T.Scene, entries: readonly Filament[], time: { value: number }) {
+  const pos: number[] = [];
+  const colors: number[] = [];
+  const phases: number[] = [];
+  const strands: number[] = [];
+  for (const { root, length, lean, phase, color } of entries) {
+    const steps = 7;
+    const thickness = 0.10 + 0.07 * (0.5 + Math.sin(phase));
+    for (const axis of [0, 1]) {
+      function vertex(row: number, side: number) {
+        const t = row / steps;
+        const width = thickness * (1 - 0.90 * t) * side;
+        pos.push(root.x + lean * t * t + (axis ? 0 : width),
+          root.y - t * length, root.z + Math.sin(t * 3.2 + phase) * t * 1.7 + (axis ? width : 0));
+        colors.push(color.r, color.g, color.b);
+        phases.push(phase);
+        strands.push(t);
+      }
+      for (let row = 0; row < steps; row++) {
+        vertex(row, -1); vertex(row + 1, -1); vertex(row, 1);
+        vertex(row, 1); vertex(row + 1, -1); vertex(row + 1, 1);
+      }
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('tint', new T.Float32BufferAttribute(colors, 3));
+  geo.setAttribute('phase', new T.Float32BufferAttribute(phases, 1));
+  geo.setAttribute('strand', new T.Float32BufferAttribute(strands, 1));
+  const material = new T.ShaderMaterial({
+    uniforms: { seconds: time },
+    transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+    vertexShader: `
+      uniform float seconds;
+      attribute vec3 tint;
+      attribute float phase, strand;
+      varying vec3 hue;
+      varying float glow;
+      void main() {
+        vec3 p = position;
+        p.x += sin(phase + seconds * 0.69 - strand * 2.7) * strand * 1.8;
+        p.z += cos(phase + seconds * 0.42) * strand * 1.1;
+        vec4 eye = modelViewMatrix * vec4(p, 1.0);
+        hue = tint;
+        glow = (0.47 + 0.12 * sin(phase + seconds)) * pow(1.0 - strand, 0.75) *
+          exp(-max(0.0, -eye.z) * 0.0018);
+        gl_Position = projectionMatrix * eye;
+      }`,
+    fragmentShader: `
+      varying vec3 hue;
+      varying float glow;
+      void main() {
+        gl_FragColor = vec4(hue, glow);
+        #include <colorspace_fragment>
+      }`,
+  });
+  scene.add(new T.Mesh(geo, material));
 }
 
 function fronds(scene: T.Scene, x: number, y: number, z: number, height: number, family: number) {
@@ -234,9 +321,10 @@ function river(scene: T.Scene, map: WorldMap, time: { value: number }) {
         float lake = step(1040.0, world.x);
         float radius = length((world.xz - vec2(1288.0, 136.0)) * vec2(0.65, 1.0));
         float shimmer = pow(max(0.0, sin(radius * 0.22 - seconds * 0.7)), 9.0) * exp(-radius / 110.0);
-        color += lake * (vec3(0.033, 0.056, 0.103) * grazing +
-          vec3(0.058, 0.28, 0.26) * glint * 0.32 +
-          vec3(0.14, 0.36, 0.39) * shimmer * 0.5);
+        vec3 still = mix(vec3(0.009, 0.036, 0.057), vec3(0.018, 0.093, 0.123), grazing);
+        float spill = exp(-abs(world.x - 1323.0) * 0.019) * grazing;
+        still += vec3(0.025, 0.22, 0.21) * (shimmer * 0.53 + glint * spill * 0.48);
+        color = mix(color, still, lake);
         float haze = smoothstep(130.0, 550.0, distance(cameraPosition, world));
         gl_FragColor = vec4(mix(color, vec3(0.028, 0.058, 0.11), haze), 1.0);
         #include <colorspace_fragment>
@@ -277,14 +365,17 @@ export class HollowAtmosphere {
 
   constructor(scene: T.Scene, map: WorldMap) {
     const heightAt = map.heightAt ?? (() => 0);
+    const filaments: Filament[] = [];
     for (const [x, z, height, radius, lean, family] of [
       [507, 341, 66, 26, 13, 0],
       [606, 444, 61, 27, -7, 1], [728, 455, 122, 42, -24, 1],
       [807, 319, 97, 40, -17, 0], [918, 394, 128, 45, -18, 2],
-      [1125, 561, 63, 26, 13, 1], [1160, 596, 103, 37, 17, 2],
+      [1125, 561, 69, 26, 13, 1], [1160, 596, 114, 39, 17, 2],
+      [1202, 128, 83, 24, 8, 0], [1338, 115, 98, 29, -7, 1],
       [1241, 586, 76, 29, -11, 0], [1301, 575, 90, 34, -13, 1],
       [1367, 528, 56, 20, 10, 1], [1441, 569, 68, 23, -8, 2],
-    ]) giantFungus(scene, x, heightAt(x, z), z, height, radius, lean, family);
+    ]) giantFungus(scene, x, heightAt(x, z), z, height, radius, lean, family, filaments);
+    veilStrands(scene, filaments, this.time);
     for (const [x, z, size, family] of [
       [494, 351, 12, 1], [512, 359, 16, 0], [542, 419, 14, 2],
       [566, 436, 20, 2], [604, 421, 13, 1], [721, 438, 22, 1], [773, 340, 16, 0],
