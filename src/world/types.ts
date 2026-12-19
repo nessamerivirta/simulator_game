@@ -68,7 +68,11 @@ export interface ResonancePuzzle {
   id: string;
   gate: string;
   symbols: readonly string[];
-  rings: readonly { label: string; solution: string }[];
+  rings: readonly {
+    label: string;
+    solution: string;
+    clue?: { landmark: string; discoveryId: string; directions: string; observation: string };
+  }[];
   instruction: string;
   failure: string;
   success: Discovery;

@@ -49,12 +49,24 @@ export const relay: ResonancePuzzle = {
   gate: 'archive-mouth',
   symbols: ['Flame', 'Cup', 'Frond', 'Eye'],
   rings: [
-    { label: 'Outer ring', solution: 'Cup' },
-    { label: 'Middle ring', solution: 'Frond' },
-    { label: 'Inner ring', solution: 'Flame' },
+    { label: 'Outer ring', solution: 'Cup', clue: {
+      landmark: 'Stillwater Lake', discoveryId: 'lake-cup',
+      directions: 'Take the high trail north and inspect the water gauge at the lake.',
+      observation: 'Your journal records a Cup carved into the water gauge.',
+    } },
+    { label: 'Middle ring', solution: 'Frond', clue: {
+      landmark: 'Gloam Grove', discoveryId: 'grove-frond',
+      directions: 'Take the south trail and inspect the carved growing bed among the fungi.',
+      observation: 'Your journal records a Frond carved into the growing bed.',
+    } },
+    { label: 'Inner ring', solution: 'Flame', clue: {
+      landmark: 'Lantern Hollow beacon', discoveryId: 'beacon-watch',
+      directions: 'Inspect the Lamplighter’s tally by the beacon arch, or ask Mara about the beacon.',
+      observation: 'Your journal records a Flame on the old lantern plates.',
+    } },
   ],
-  instruction: 'Choose one symbol for each ring, then send a pulse to test them. Read this inscription from the outer ring to the inner ring: “Begin where water lies still. Follow what drinks without feet. End at the light that keeps watch.”',
-  failure: 'That sequence didn’t open the door. Your symbols are still set. Check the inscription against your journal clues and try again.',
+  instruction: 'Find the symbol at each of the three landmarks listed below. Back here, click a ring, then click the symbol you found at its landmark. Do that for all three rings. Click Send a pulse to test your choices and open the archive door.',
+  failure: 'The archive door stayed shut. Compare each ring’s symbol with the marking at its landmark. Your selections are still set.',
   success: {
     id: 'archive-open', title: 'The buried relay',
     text: 'A cold pulse crosses the rings and runs east beneath the floor. The archive door on the southeast trail opens.',

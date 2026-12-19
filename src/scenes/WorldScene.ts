@@ -374,23 +374,35 @@ export class WorldScene extends Phaser.Scene {
     this.dialogue.open({
       name, dialogue: [text],
       choices: [
-        ...puzzle.rings.map((ring, index) => ({
-          label: `${ring.label} · ${this.expedition.ring(puzzle, index) ?? 'Unset'}`,
-          choose: () => this.dialogue.open({
-            name: `${name} · ${ring.label}`, dialogue: ['Choose the symbol to set in this ring.'],
-            choices: puzzle.symbols.map(symbol => ({
-              label: symbol,
-              choose: () => {
-                this.expedition.setRing(puzzle, index, symbol);
-                this.saveProgress();
-                this.tune(target);
-              },
-            })),
-          }),
-        })),
+        ...puzzle.rings.map((ring, index) => {
+          const clue = ring.clue;
+          const detail = clue && (this.expedition.journal.has(clue.discoveryId) ? clue.observation : clue.directions);
+          const setting = this.expedition.ring(puzzle, index) ?? 'Unset';
+          const label = clue ? `${ring.label} · ${clue.landmark}` : ring.label;
+          return {
+            label: `${label} · ${setting}`,
+            detail,
+            choose: () => this.dialogue.open({
+              name: label, dialogue: [detail ?? 'Choose the symbol to set in this ring.'],
+              choices: puzzle.symbols.map(symbol => ({
+                label: symbol,
+                choose: () => {
+                  this.expedition.setRing(puzzle, index, symbol);
+                  this.saveProgress();
+                  this.tune(target);
+                },
+              })),
+            }),
+          };
+        }),
         {
           label: 'Send a pulse',
           choose: () => {
+            const unset = puzzle.rings.find((_, index) => !this.expedition.ring(puzzle, index));
+            if (unset && puzzle.rings.some(ring => ring.clue)) {
+              this.tune(target, `Choose a symbol for the ${unset.label.toLowerCase()} before sending a pulse.`);
+              return;
+            }
             const result = this.expedition.testPuzzle(name, puzzle);
             if (result.openedGate) this.openGate(result.openedGate);
             this.ambience.echo(result.openedGate ? 180 : 290);

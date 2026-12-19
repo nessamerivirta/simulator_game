@@ -1,5 +1,6 @@
 export interface DialogueChoice {
   label: string;
+  detail?: string;
   choose: () => void;
 }
 
@@ -64,6 +65,12 @@ export class Dialogue {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = `${index + 1}. ${choice.label}`;
+      if (choice.detail) {
+        const detail = document.createElement('span');
+        detail.className = 'choice-detail';
+        detail.textContent = choice.detail;
+        button.append(detail);
+      }
       button.addEventListener('click', () => this.select(index));
       this.options.append(button);
     }

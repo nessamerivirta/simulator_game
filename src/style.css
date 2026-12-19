@@ -139,6 +139,7 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
 
 #dialogue-options { display: grid; gap: 5px; margin: 8px 0 12px; }
 #dialogue-options:empty { display: none; }
+#dialogue-options .choice-detail { display: block; margin-top: 3px; color: #bfb9c9; font-size: 0.875em; line-height: 1.35; }
 #dialogue-options button {
   text-align: left;
   background: #211a2d;
