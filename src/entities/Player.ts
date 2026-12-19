@@ -23,6 +23,14 @@ export class Player {
     this.body.setCollideWorldBounds(true);
   }
 
+  recover(spawn: Point, heading: number) {
+    this.body.reset(spawn.x, spawn.y);
+    this.heading = heading;
+    this.elevation = this.lift = 0;
+    this.posture = 18;
+    this.health = this.maxHealth;
+  }
+
   move(forward: number, strafe: number, delta: number, sprint = false, crouch = false, jump = false) {
     const step = Math.min(delta, 50) / 1000;
     const speed = crouch ? 52 : sprint ? 147 : 93;

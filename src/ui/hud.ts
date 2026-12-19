@@ -4,6 +4,8 @@ export class Hud {
   private readonly location = document.querySelector<HTMLElement>('#location-name')!;
   private readonly prompt = document.querySelector<HTMLElement>('#prompt')!;
 
+  private readonly feedback = document.querySelector<HTMLElement>('#field-feedback')!;
+  private feedbackTimer?: number;
   private locationTimer?: number;
   private nearby?: string;
 
@@ -16,6 +18,13 @@ export class Hud {
     void region.offsetWidth;
     region.hidden = false;
     this.locationTimer = window.setTimeout(() => { region.hidden = true; }, 3200);
+  }
+
+  signal(text: string) {
+    window.clearTimeout(this.feedbackTimer);
+    this.feedback.textContent = text;
+    this.feedback.hidden = false;
+    this.feedbackTimer = window.setTimeout(() => { this.feedback.hidden = true; }, 2300);
   }
 
   setHealth(health: number, maxHealth: number) {

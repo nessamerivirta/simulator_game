@@ -148,3 +148,18 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
   cursor: pointer;
 }
 #dialogue-options button:is(:hover, :focus-visible) { border-color: var(--teal); }
+
+.field-feedback {
+  position: absolute;
+  top: 59%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 5px 10px;
+  color: #e4d7b9;
+  background: #131522cc;
+  font: 12px var(--mono);
+  text-align: center;
+  pointer-events: none;
+}
+#menu-entries .journal-section { color: #9dc9c6; border-bottom: 1px solid #53656c; padding-bottom: 4px; }

@@ -1,3 +1,4 @@
+import { Wildlife } from '../exploration/Wildlife';
 import Phaser from 'phaser';
 import { WalkSway } from '../entities/WalkSway';
 import { readSave, writeSave } from '../exploration/SaveFile';
@@ -24,6 +25,7 @@ export class WorldScene extends Phaser.Scene {
   private readonly dialogue = new Dialogue();
   private readonly save = readSave();
   private readonly expedition = new Expedition(this.save?.expedition);
+  private readonly wildlife: Wildlife;
   private readonly sway = new WalkSway();
   private nextSave = 0;
   private readonly menu = new ExpeditionMenu(this.expedition);
@@ -38,6 +40,7 @@ export class WorldScene extends Phaser.Scene {
 
   constructor(private readonly map: WorldMap) {
     super('world');
+    this.wildlife = new Wildlife(map.creatures ?? []);
   }
 
   create() {
@@ -45,9 +48,9 @@ export class WorldScene extends Phaser.Scene {
     this.player = new Player(this, this.map.spawn, this.map.spawnHeading);
     this.collision = createColliders(this, this.map);
     this.physics.add.collider(this.player.position, this.collision.solids);
-    this.view = new FirstPersonView(this, this.map);
+    this.view = new FirstPersonView(this, this.map, this.wildlife.animals);
     try {
-      this.hollow = new HollowView(this.map);
+      this.hollow = new HollowView(this.map, this.wildlife.animals);
     } catch (error) {
       console.info('Using the compatible first-person renderer.', error);
     }
@@ -61,6 +64,7 @@ export class WorldScene extends Phaser.Scene {
       this.player.body.reset(savedPlayer.x, savedPlayer.y);
       this.player.heading = Phaser.Math.Angle.Wrap(savedPlayer.heading);
       this.pitch = Phaser.Math.Clamp(savedPlayer.pitch, -51, 65);
+      this.player.health = Phaser.Math.Clamp(Math.round(savedPlayer.vitality ?? 100), 1, this.player.maxHealth);
     }
     this.hud.setHealth(this.player.health, this.player.maxHealth);
 
@@ -68,10 +72,12 @@ export class WorldScene extends Phaser.Scene {
     this.arrows = keyboard.createCursorKeys();
     this.keys = keyboard.addKeys('W,A,S,D,E,SHIFT,CTRL') as typeof this.keys;
 
-    this.input.on('pointerdown', () => {
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (!this.started) return;
       this.ambience.start();
-      if (!this.dialogue.isOpen && !this.menu.isOpen) this.input.mouse?.requestPointerLock();
+      if (this.dialogue.isOpen || this.menu.isOpen || pointer.button !== 0) return;
+      if (this.input.mouse?.locked) this.ward();
+      else this.input.mouse?.requestPointerLock();
     });
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
       if (this.input.mouse?.locked && !this.dialogue.isOpen && !this.menu.isOpen) {
@@ -150,6 +156,7 @@ export class WorldScene extends Phaser.Scene {
       this.player.move(forward, strafe, delta, SHIFT.isDown, CTRL.isDown, jump);
       this.hud.setNearby(nearby?.name, nearby && 'kind' in nearby ? this.verb(nearby) : 'Talk to');
     }
+    if (!this.dialogue.isOpen && !this.menu.isOpen) this.updateWildlife(time, delta);
     const { x, y } = this.player.body.center;
     const area = this.map.areas?.filter(zone =>
       x >= zone.x && x < zone.x + zone.width && y >= zone.y && y < zone.y + zone.height).at(-1)?.name ?? this.map.name;
@@ -173,6 +180,38 @@ export class WorldScene extends Phaser.Scene {
     this.renderWorld(time);
   }
 
+  private ward() {
+    this.ambience.start();
+    const result = this.wildlife.pulse(this.player.body.center, this.player.heading, this.time.now,
+      (from, to) => this.view.canSee(from, to));
+    if (!result) return;
+    this.hud.signal(result === 'retreat' ? 'The shellback retreats.' : result === 'hit' ? 'The shellback recoils.' : 'Ward pulse');
+    this.ambience.echo(result === 'miss' ? 160 : 211);
+  }
+
+  private updateWildlife(time: number, delta: number) {
+    const position = this.player.body.center;
+    if (position.x < 1040 && this.player.health < this.player.maxHealth) {
+      this.player.health = this.player.maxHealth;
+      this.hud.setHealth(this.player.health, this.player.maxHealth);
+      this.hud.signal('Lantern Hollow is safe. Vitality restored.');
+    }
+    const damage = this.wildlife.update(position, time, delta, point => this.isWalkable(point),
+      (from, to) => this.view.canSee(from, to));
+    if (!damage) return;
+    this.player.health = Math.max(0, this.player.health - damage);
+    if (!this.player.health) {
+      this.player.recover(this.map.spawn, this.map.spawnHeading);
+      this.pitch = 0;
+      this.input.keyboard?.resetKeys();
+      this.hud.signal('You recover in Lantern Hollow. Your discoveries are safe.');
+    } else {
+      this.hud.signal('Shellback attack · back away or press Q.');
+    }
+    this.hud.setHealth(this.player.health, this.player.maxHealth);
+    this.saveProgress();
+  }
+
   private isWalkable(point: { x: number; y: number }) {
     const { tileSize, columns, rows } = this.map;
     const { x, y } = point;
@@ -187,7 +226,7 @@ export class WorldScene extends Phaser.Scene {
     if (!this.started) return false;
     const { x, y } = this.player.body.center;
     return writeSave({
-      version: 1, player: { x, y, heading: this.player.heading, pitch: this.pitch },
+      version: 1, player: { x, y, heading: this.player.heading, pitch: this.pitch, vitality: this.player.health },
       expedition: this.expedition.snapshot(),
     });
   }
@@ -213,6 +252,10 @@ export class WorldScene extends Phaser.Scene {
   private handleMenuKey(event: KeyboardEvent) {
     if (!this.started || event.repeat || event.metaKey || event.altKey || event.ctrlKey) return;
     const key = event.key.toLowerCase();
+    if (key === 'q' && !this.dialogue.isOpen && !this.menu.isOpen) {
+      this.ward();
+      return;
+    }
     if (this.dialogue.isOpen && /^[1-4]$/.test(key) && this.dialogue.select(Number(key) - 1)) {
       event.preventDefault();
       return;

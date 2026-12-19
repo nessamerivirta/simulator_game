@@ -25,6 +25,11 @@ export interface Resident extends Point {
   topics?: readonly Topic[];
 }
 
+export interface Creature extends Point {
+  id: string;
+  species: 'glider' | 'crawler';
+}
+
 export interface WorldMap {
   name: string;
   columns: number;
@@ -38,6 +43,7 @@ export interface WorldMap {
   buildings: readonly Building[];
   props: readonly Prop[];
   residents: readonly Resident[];
+  creatures?: readonly Creature[];
   areas?: readonly Area[];
   interactables?: readonly Interactable[];
   gates?: readonly Gate[];
@@ -48,6 +54,7 @@ export interface Discovery {
   id: string;
   title: string;
   text: string;
+  category?: 'field';
 }
 
 export interface Topic {
@@ -67,8 +74,8 @@ export interface ResonancePuzzle {
 }
 
 export type Interactable = Point & { id: string; name: string } & (
-  | { kind: 'inspect'; discovery: Discovery }
-  | { kind: 'collect'; item: string; description: string }
+  | { kind: 'inspect'; discovery: Discovery; form?: 'plant' }
+  | { kind: 'collect'; item: string; description: string; discovery?: Discovery }
   | { kind: 'mechanism'; gate: string; requires?: string; hint: string; success: Discovery }
   | { kind: 'puzzle'; puzzle: ResonancePuzzle }
   | { kind: 'gate'; gate: string; hint: string }

@@ -66,6 +66,7 @@ export class Expedition {
       case 'collect':
         this.collected.add(object.id);
         this.inventory.set(object.item, object.description);
+        if (object.discovery) this.record(object.discovery);
         return message(object.description);
       case 'puzzle':
         return message(object.puzzle.instruction);

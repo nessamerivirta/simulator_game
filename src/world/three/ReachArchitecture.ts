@@ -166,6 +166,15 @@ export function reachObject(scene: T.Scene, object: Interactable, heightAt: Grou
   scene.add(group);
 
   if (object.kind === 'gate') return group;
+  if (object.kind === 'inspect' && object.form === 'plant') {
+    for (let i = 0; i < 7; i++) {
+      const a = i * 2.399;
+      const frond = mesh(group, crystal, palette.cyan, x + Math.cos(a) * 1.6, y + 3.0, z + Math.sin(a) * 1.6,
+        0.51, 3.1 + (i % 3) * 0.45, 1.25);
+      frond.rotation.set(0.37 * Math.sin(a), a, 0.55 * Math.cos(a));
+    }
+    return group;
+  }
   if (object.kind === 'collect') {
     mesh(group, crystal, palette.cyan, x, y + 2.4, z, 1.3, 2.3, 1.3);
     return group;

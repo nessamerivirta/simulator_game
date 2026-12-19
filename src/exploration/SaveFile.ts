@@ -10,7 +10,7 @@ export interface ExpeditionState {
 
 export interface SaveFile {
   version: 1;
-  player: Point & { heading: number; pitch: number };
+  player: Point & { heading: number; pitch: number; vitality?: number };
   expedition: ExpeditionState;
 }
 
@@ -25,7 +25,9 @@ const isPair = (value: unknown) => Array.isArray(value) && value.length === 2 &&
 function isSave(value: unknown): value is SaveFile {
   if (!isRecord(value) || value.version !== 1 || !isRecord(value.player) || !isRecord(value.expedition)) return false;
   const { player, expedition } = value;
-  return [player.x, player.y, player.heading, player.pitch].every(number => typeof number === 'number' && Number.isFinite(number)) &&
+  const vitality = player.vitality;
+  return (vitality === undefined || (typeof vitality === 'number' && Number.isFinite(vitality))) &&
+    [player.x, player.y, player.heading, player.pitch].every(number => typeof number === 'number' && Number.isFinite(number)) &&
     isList(expedition.inventory, isPair) && isList(expedition.rings, isPair) &&
     isList(expedition.openGates, isText) && isList(expedition.collected, isText) &&
     isList(expedition.journal, clue => isRecord(clue) && isText(clue.id) && isText(clue.title) && isText(clue.text));

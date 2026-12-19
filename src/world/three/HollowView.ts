@@ -1,3 +1,5 @@
+import type { Animal } from '../../exploration/Wildlife';
+import { WildlifeArt } from './WildlifeArt';
 import * as T from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -48,6 +50,7 @@ export class HollowView {
   private readonly gates = new Map<string, T.Group>();
   private readonly lightSources: { position: T.Vector3; color: number; energy: number; reach: number }[] = [];
   private readonly activeLights: T.PointLight[] = [];
+  private readonly wildlife: { animal: Animal; art: WildlifeArt }[];
   private readonly residents: { model: HollowResident; index: number }[] = [];
   private readonly look = new T.Vector3();
   private readonly projected = new T.Vector3();
@@ -64,7 +67,7 @@ export class HollowView {
   private width = 0;
   private height = 0;
 
-  constructor(map: WorldMap) {
+  constructor(map: WorldMap, animals: readonly Animal[] = []) {
     this.heightAt = map.heightAt ?? (() => 0);
     this.renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     const gl = this.renderer.getContext();
@@ -185,8 +188,13 @@ export class HollowView {
     for (const object of map.interactables ?? []) {
       this.targets.set(object.id, reachObject(this.scene, object, this.heightAt));
     }
+    this.wildlife = animals.map(animal => {
+      const art = new WildlifeArt(animal);
+      this.scene.add(art.root);
+      return { animal, art };
+    });
     this.atmosphere = new HollowAtmosphere(this.scene, map);
-    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.gates.values(), ...this.residents.map(r => r.model.object)]));
+    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.gates.values(), ...this.residents.map(r => r.model.object), ...this.wildlife.map(a => a.art.root)]));
     this.viewHost.insertBefore(this.renderer.domElement, this.viewHost.querySelector('.top-hud'));
   }
 
@@ -336,6 +344,7 @@ export class HollowView {
     this.camera.lookAt(this.look);
     this.updateLights();
 
+    for (const { animal, art } of this.wildlife) art.update(time, this.heightAt(animal.x, animal.y));
     for (const { model } of this.residents) model.updateIdle(time / 1000, origin.x, origin.y);
     // Keep the glow sprites and local light spill on slower GPUs.
     if (this.pixelBudget >= 750000) this.composer.render();

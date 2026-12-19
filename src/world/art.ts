@@ -239,3 +239,24 @@ export function objectTexture(kind: import('./types').Interactable['kind']) {
   }
   return canvas;
 }
+
+export function creatureTexture(species: 'glider' | 'crawler') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 20;
+  canvas.height = 10;
+  const draw = painter(canvas.getContext('2d')!);
+  if (species === 'glider') {
+    draw('#296d79', 1, 5, 18, 2);
+    draw('#52a8a2', 4, 4, 12, 2);
+    draw('#a6ead6', 8, 3, 4, 3);
+    draw('#296d79', 9, 7, 2, 2);
+  } else {
+    draw('#221e2e', 2, 6, 16, 2);
+    draw('#414257', 4, 3, 12, 4);
+    draw('#80668c', 6, 2, 7, 2);
+    for (const x of [3, 7, 12, 16]) draw('#332e3d', x, 7, 2, 3);
+    draw('#f0b968', 6, 5, 2, 1);
+    draw('#f0b968', 12, 5, 2, 1);
+  }
+  return canvas;
+}

@@ -16,14 +16,14 @@ Implemented across Lantern Hollow and Glassreach. Explore rock-integrated buildi
 
 Implemented. The beacon mystery connects a missing inhabitant, Stillwater Lake, the fungal grove, and the Listening Vault. Solve the relay by interpreting environmental clues. The archive reveals a message and a sealed route onward. A versioned local save keeps position, inventory, clues, and gate state.
 
-## 4. Deeper environmental mysteries
+## 4. Optional exploration and wildlife
 
-Build more puzzles whose clues cross region boundaries. Load areas independently as the world grows. Give ancient machinery and ecosystems consistent rules that players can infer. Test gravity effects as an exploration tool where they support those puzzles.
+Implemented. The existing map now has a few small hidden pockets with field discoveries, peaceful gliders, and territorial shellbacks. A ward pulse and a safe return to Lantern Hollow keep encounters simple.
 
-## 5. Civilizations and story
+## 5. Upper Conduit finale
 
-Develop local cultures and NPCs with their own motives. Let the falling leaf lead toward the underground world's history and the search for an exit, with detours that stand on their own.
+Design one final area beyond the sealed conduit to resolve the beacon and Iven’s story. Aim for a 20–30 minute main storyline with optional exploration before and after the finale.
 
-## 6. Environmental danger and release polish
+## 6. Polish
 
-Introduce occasional hazards and limited combat where the world calls for it. Expand positional ambience, improve Windows/browser coverage and accessibility, and prepare a playable GitHub Pages release.
+Playtest the full route, refine atmosphere and accessibility, and prepare a playable GitHub Pages release.

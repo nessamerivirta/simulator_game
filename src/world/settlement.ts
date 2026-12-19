@@ -1,3 +1,4 @@
+import { sideAreas, sideObjects, sideProps, sideWalls, wildlife } from './sidePaths';
 import { hollowObjects, maraTopics, orenTopics } from './mystery';
 import { hollowHeight } from './terraces';
 import { reachAreas, reachBuildings, reachColumns, reachGates, reachGround, reachHeight, reachObjects, reachProps } from './glassreach';
@@ -23,8 +24,9 @@ function groundAt(column: number, row: number): Ground {
 export const settlement: WorldMap = {
   name: 'Lantern Hollow',
   columns: reachColumns,
-  areas: reachAreas,
-  interactables: [...hollowObjects, ...reachObjects],
+  areas: [...reachAreas, ...sideAreas],
+  creatures: wildlife,
+  interactables: [...hollowObjects, ...reachObjects, ...sideObjects],
   gates: reachGates,
   rows: 46,
   tileSize: 16,
@@ -35,6 +37,7 @@ export const settlement: WorldMap = {
   spawnHeading: 0.27,
   buildings: [
     ...reachBuildings,
+    ...sideWalls,
     { x: 270, y: 261, width: 104, height: 77, roof: 'copper' },
     { x: 518, y: 253, width: 119, height: 81, roof: 'slate' },
     { x: 279, y: 433, width: 113, height: 63, roof: 'violet' },
@@ -46,6 +49,7 @@ export const settlement: WorldMap = {
   ],
   props: [
     ...reachProps,
+    ...sideProps,
     { kind: 'lantern', x: 397, y: 347 }, { kind: 'lantern', x: 486, y: 346 },
     { kind: 'lantern', x: 399, y: 431 }, { kind: 'lantern', x: 496, y: 424 },
     { kind: 'lantern', x: 650, y: 354 }, { kind: 'lantern', x: 262, y: 367 },

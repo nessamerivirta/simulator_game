@@ -46,7 +46,16 @@ export class ExpeditionMenu {
       if (!this.expedition.inventory.size) this.append('Nothing carried', 'Important objects you collect appear here.');
     }
     if (view === 'journal') {
-      for (const clue of this.expedition.journal.values()) this.append(clue.title, clue.text);
+      const entries = [...this.expedition.journal.values()];
+      for (const [heading, field] of [['Expedition notes', false], ['Field discoveries', true]] as const) {
+        const section = entries.filter(entry => (entry.category === 'field') === field);
+        if (!section.length) continue;
+        const title = document.createElement('h3');
+        title.className = 'journal-section';
+        title.textContent = heading;
+        this.entries.append(title);
+        for (const clue of section) this.append(clue.title, clue.text);
+      }
       if (!this.expedition.journal.size) this.append('No entries yet', 'Inspect objects and inscriptions to record what you find.');
     }
     if (document.pointerLockElement) document.exitPointerLock();

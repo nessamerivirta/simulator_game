@@ -1,3 +1,5 @@
+import type { Animal } from '../exploration/Wildlife';
+import { creatureTexture } from './art';
 import Phaser from 'phaser';
 import { CavernBackdrop } from './CavernBackdrop';
 import { cottageArt, type CottageArt } from './CottageArt';
@@ -31,6 +33,7 @@ interface Billboard extends Point {
   label?: HTMLElement;
   glowOffset?: number;
   object?: Interactable;
+  animal?: Animal;
 }
 
 export class FirstPersonView {
@@ -61,7 +64,7 @@ export class FirstPersonView {
   private readonly rows: number;
   private readonly sprites: Billboard[] = [];
 
-  constructor(scene: Phaser.Scene, map: WorldMap) {
+  constructor(scene: Phaser.Scene, map: WorldMap, animals: readonly Animal[] = []) {
     this.texture = scene.textures.createCanvas('first-person', WIDTH, HEIGHT)!;
     this.frame = this.texture.context.createImageData(WIDTH, HEIGHT);
     this.ground = groundTexture(map);
@@ -121,6 +124,10 @@ export class FirstPersonView {
       if (object.kind === 'gate') continue;
       this.sprites.push({ ...object, object, image: objectTexture(object.kind), width: 28, height: 31,
         lift: this.heightAt(object.x, object.y) - 3, glow: object.kind === 'collect' || object.kind === 'mechanism' ? '86,213,207' : undefined });
+    }
+    for (const animal of animals) {
+      this.sprites.push({ x: animal.x, y: animal.y, animal, image: creatureTexture(animal.home.species),
+        width: 20, height: 10, lift: 0 });
     }
     const labels = document.querySelector<HTMLElement>('#world-labels')!;
     labels.replaceChildren();
@@ -331,11 +338,16 @@ export class FirstPersonView {
     context.putImageData(this.frame, 0, 0);
     context.imageSmoothingEnabled = false;
     const visible = this.sprites.map(sprite => {
+      if (sprite.animal) {
+        sprite.x = sprite.animal.x;
+        sprite.y = sprite.animal.y;
+        sprite.lift = this.heightAt(sprite.x, sprite.y) + (sprite.animal.home.species === 'glider' ? 8 : 0);
+      }
       if (sprite.label) sprite.label.hidden = true;
       const dx = sprite.x - origin.x;
       const dy = sprite.y - origin.y;
       return { sprite, distance: dx * forwardX + dy * forwardY, lateral: -dx * forwardY + dy * forwardX };
-    }).filter(({ sprite, distance }) => distance > 3 && distance < FAR &&
+    }).filter(({ sprite, distance }) => distance > 3 && distance < FAR && !sprite.animal?.gone &&
       (!sprite.object || !this.hiddenObjects.has(sprite.object.id))).sort((a, b) => b.distance - a.distance);
 
     for (const { sprite, distance, lateral } of visible) {
