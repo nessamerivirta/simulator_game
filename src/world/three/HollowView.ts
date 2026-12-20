@@ -1,3 +1,4 @@
+import { districtLandmarks } from './DistrictLandmarks';
 import { SurfaceView } from './SurfaceView';
 import { finaleArchitecture } from './FinaleArchitecture';
 import type { Animal } from '../../exploration/Wildlife';
@@ -55,6 +56,7 @@ export class HollowView {
   private readonly gateForms = new Map<string, Gate>();
   private readonly movingGates = new Map<T.Group, { start: number; distance: number }>();
   private iven?: T.Object3D;
+  private readonly updateDistrictGlow: (time: number) => void;
   private readonly storyVisuals: ReturnType<typeof finaleArchitecture>;
   private readonly lightSources: { position: T.Vector3; color: number; energy: number; reach: number }[] = [];
   private readonly activeLights: T.PointLight[] = [];
@@ -179,6 +181,12 @@ export class HollowView {
     reachCliffs(this.scene, map);
     reachCrossing(this.scene, map, this.heightAt);
     drownedArch(this.scene, this.heightAt);
+    this.updateDistrictGlow = districtLandmarks(this.scene, this.heightAt);
+    for (const [x, z, color] of [[493, 1060, 0xf3bd7a], [1672, 102, 0x8cdfeb], [1287, 1052, 0xaa85d7],
+      [1598, 1024, 0x81dca2], [1865, 839, 0xb69bcf], [2934, 277, 0x78cd91],
+      [2074, 1112, 0xe9a46c], [3220, 932, 0xd381cb]]) {
+      this.light(x, this.heightAt(x, z) + 32, z, color, 2900, 170);
+    }
     this.storyVisuals = finaleArchitecture(this.scene, this.heightAt);
     for (const [x, z, scale] of [[1455, 311, 17], [1503, 280, 28], [1592, 297, 22],
       [1607, 420, 25], [1523, 443, 18], [1456, 410, 15]]) {
@@ -372,6 +380,7 @@ export class HollowView {
     if (frame === this.lastFrame && this.width === width) return;
     this.lastFrame = frame;
     this.atmosphere.update(time / 1000);
+    this.updateDistrictGlow(time);
     for (const [gate, movement] of this.movingGates) {
       const progress = T.MathUtils.clamp((performance.now() - movement.start) / 1100, 0, 1);
       gate.position.y = progress * movement.distance;

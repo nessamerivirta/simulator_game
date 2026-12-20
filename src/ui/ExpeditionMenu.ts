@@ -48,6 +48,27 @@ export class ExpeditionMenu {
     }
     if (view === 'journal') {
       this.append('Where to look next', storyHint(this.expedition));
+      const paths = document.createElement('details');
+      const pathTitle = document.createElement('summary');
+      pathTitle.textContent = 'Side routes and landmarks';
+      paths.append(pathTitle);
+      const routes = [
+        'Lantern Hollow: head south from the beacon plaza through the Lamplighters’ Terraces. Follow the amber bowls to the bakehouse.',
+        'Stillwater Lake: follow the shore east past Mirror Shore and look for the pale standing stones.',
+        'Gloam Grove: head south under the violet caps into Sporefall Dell and the deeper canopy.',
+        'The Glowbeds: go south from Sela’s garden to Growers’ Spring and the green planting terraces.',
+        'Relay Archive: head south past the old shelves into Archive Overflow and its lower stacks.',
+        'Overgrowth: head east past the Sunwell to Rootglass Hollow. From the eastern trail, turn south toward the violet crystals of the Singing Geodes.',
+        'Upper Conduit: follow the maintenance bay south into the reservoir. Amber gauges mark the path.',
+      ];
+      const list = document.createElement('ul');
+      for (const route of routes) {
+        const item = document.createElement('li');
+        item.textContent = route;
+        list.append(item);
+      }
+      paths.append(list);
+      this.entries.append(paths);
       const entries = [...this.expedition.journal.values()];
       for (const [heading, field] of [['Expedition notes', false], ['Field discoveries', true]] as const) {
         const section = entries.filter(entry => (entry.category === 'field') === field);

@@ -43,6 +43,8 @@ export class WorldScene extends Phaser.Scene {
   private mousePitch = 0;
   private pitch = 0;
   private area = '';
+  private nextGeodeNote = 0;
+  private geodeNote = 0;
   private started = false;
 
   constructor(private readonly map: WorldMap) {
@@ -188,7 +190,13 @@ export class WorldScene extends Phaser.Scene {
     if (area !== this.area) {
       this.area = area;
       this.hud.setLocation(area);
-      this.ambience.echo(142);
+      this.ambience.echo(area === 'The Singing Geodes' ? 392 : area === 'Gloam Grove' ? 119 : 142);
+    }
+    if (area === 'The Singing Geodes' && time >= this.nextGeodeNote && !this.menu.isOpen) {
+      const phrase = [294, 392, 330, 440];
+      this.ambience.echo(phrase[this.geodeNote % phrase.length]);
+      this.geodeNote++;
+      this.nextGeodeNote = time + 3100;
     }
     this.ambience.setLevel(this.menu.volume);
     const gait = CTRL.isDown ? 'crouch' : SHIFT.isDown ? 'sprint' : 'walk';

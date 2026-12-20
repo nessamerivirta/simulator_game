@@ -1,3 +1,4 @@
+import { districtTint } from '../districts';
 import * as T from 'three';
 import type { WorldMap } from '../types';
 import { stoneFinish } from './StoneFinish';
@@ -75,7 +76,7 @@ export function ground(scene: T.Scene, map: WorldMap) {
   function joinEdge(a: [number, number, number], b: [number, number, number],
     c: [number, number, number], d: [number, number, number]) {
     if (Math.max(Math.abs(a[1] - c[1]), Math.abs(b[1] - d[1])) < 0.01) return;
-    const edgeColor = new T.Color(0x384950);
+    const edgeColor = new T.Color(0x537981);
     for (const point of [a, b, c, c, b, d, a, c, b, c, d, b]) {
       positions.push(...point);
       colors.push(edgeColor.r, edgeColor.g, edgeColor.b);
@@ -100,6 +101,8 @@ export function ground(scene: T.Scene, map: WorldMap) {
         joinEdge(points[1], points[3], corner(col, row + 1, col, row + 1), corner(col + 1, row + 1, col, row + 1));
       }
       const color = new T.Color(tones[tile]);
+      const region = districtTint(col, row, map.areas ?? []);
+      if (region !== undefined && tile !== 'wall' && tile !== 'water') color.lerp(new T.Color(region), 0.53);
       for (const triangle of [[0, 1, 2], [2, 1, 3]]) {
         const tint = color.clone().multiplyScalar(0.93 + 0.17 * Math.sin(col * 5 + row * 8 + triangle[0]));
         for (const index of triangle) {
@@ -130,7 +133,7 @@ export function shell(scene: T.Scene, map: WorldMap) {
       rock(scene, x, 125, z, 66, 207 + Math.sin(i) * 43, 62, i % 3 ? cliff : stone, true);
       rock(scene, x + 17, 18, z, 33, 54, 38, deepStone);
     }
-    for (const z of [110, 228, 352, 490, 625, map.rows * map.tileSize - 87]) {
+    for (const z of [110, 228, 352, 490, 625, 760, 920, 1080, 1240, map.rows * map.tileSize - 87]) {
       const y = 257 + Math.sin(i * 0.66 + z) * 32 + Math.sin(z / 110) * 48;
       rock(scene, x, y, z, 81, 57, 110, i % 4 === 1 ? stone : deepStone, true);
     }

@@ -286,10 +286,11 @@ function river(scene: T.Scene, map: WorldMap, time: { value: number }) {
   const size = map.tileSize;
   for (let row = 0; row < map.rows; row++) {
     for (let col = 0; col < map.columns; col++) {
-      if (map.groundAt(col, row) !== 'water') continue;
+      const tile = map.groundAt(col, row);
+      if (tile !== 'water' && tile !== 'chasm') continue;
       const x = col * size;
       const z = row * size;
-      const y = x < 1040 ? -0.8 : (map.heightAt?.(x + size / 2, z + size / 2) ?? 0) - 0.6;
+      const y = tile === 'chasm' ? -20 : x < 1040 ? -0.8 : (map.heightAt?.(x + size / 2, z + size / 2) ?? 0) - 0.6;
       vertices.push(x, y, z, x, y, z + size, x + size, y, z,
         x + size, y, z, x, y, z + size, x + size, y, z + size);
     }
@@ -327,6 +328,8 @@ function river(scene: T.Scene, map: WorldMap, time: { value: number }) {
         float spill = exp(-abs(world.x - (center.x + 35.0)) * 0.019) * grazing;
         still += vec3(0.025, 0.22, 0.21) * (shimmer * 0.53 + glint * spill * 0.48);
         color = mix(color, still, lake);
+        if (world.y < -15.0) color += vec3(0.018, 0.10, 0.13) * (0.7 + glint);
+
         float haze = smoothstep(130.0, 550.0, distance(cameraPosition, world));
         gl_FragColor = vec4(mix(color, vec3(0.028, 0.058, 0.11), haze), 1.0);
         #include <colorspace_fragment>
@@ -383,6 +386,11 @@ export class HollowAtmosphere {
       [2262, 316, 112, 39, -19, 2], [2356, 141, 98, 29, 13, 0], [2467, 261, 92, 33, -9, 1],
       [1160, 743, 82, 27, -14, 2], [1248, 765, 107, 39, 19, 1],
       [1589, 730, 91, 33, -16, 0], [2611, 202, 102, 39, 19, 1], [2670, 272, 83, 29, -13, 2],
+      [1159, 910, 96, 37, 18, 2], [1304, 930, 124, 45, -19, 2],
+      [1235, 1051, 145, 44, -15, 2], [1320, 1186, 112, 39, 19, 0],
+      [1573, 930, 88, 35, -13, 1], [1637, 1060, 105, 38, 17, 1],
+      [2790, 270, 106, 34, -15, 1], [2959, 179, 110, 36, 17, 0],
+      [3009, 832, 67, 25, 10, 2], [3305, 873, 83, 29, -11, 2],
     ]) giantFungus(scene, x, heightAt(x, z), z, height, radius, lean, family, filaments);
     veilStrands(scene, filaments, this.time);
     for (const [x, z, size, family] of [

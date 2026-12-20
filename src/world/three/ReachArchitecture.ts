@@ -171,28 +171,29 @@ export function reachCliffs(scene: T.Scene, map: WorldMap) {
       if (tile === 'wall' || tile === 'chasm') continue;
       for (const [dx, dz, ax, az, bx, bz] of neighbors) {
         const neighbor = map.groundAt(col + dx, row + dz);
-        if (neighbor !== 'wall' && neighbor !== 'chasm') continue;
+        // The terrain mesh already closes the bank exactly along the shared edge.
+        // A second, offset cliff used to leave black wedges beside the bridge.
+        if (neighbor !== 'wall') continue;
         const x1 = (col + ax) * size;
         const z1 = (row + az) * size;
         const x2 = (col + bx) * size;
         const z2 = (row + bz) * size;
         const floor = heightAt((col + 0.5) * size, (row + 0.5) * size);
-        const down = neighbor === 'chasm';
-        const low = down ? -105 : floor - 3;
-        const high = down ? floor : floor + (col >= 110 ? 83 : 117);
+        const low = floor - 3;
+        const high = floor + (col >= 110 ? 83 : 117);
         const split = low + (high - low) * (0.50 + Math.sin(col * 0.72 + row) * 0.14);
-        const drift = down ? 5 : 12;
-        const edge1 = down ? high : high + Math.sin(x1 * 0.053 + z1 * 0.07) * 21;
-        const edge2 = down ? high : high + Math.sin(x2 * 0.053 + z2 * 0.07) * 21;
+        const drift = 12;
+        const edge1 = high + Math.sin(x1 * 0.053 + z1 * 0.07) * 21;
+        const edge2 = high + Math.sin(x2 * 0.053 + z2 * 0.07) * 21;
         const points = [
-          [x1 + dx * (down ? drift : 0), low, z1 + dz * (down ? drift : 0)],
-          [x2 + dx * (down ? drift : 0), low, z2 + dz * (down ? drift : 0)],
+          [x1, low, z1],
+          [x2, low, z2],
           [x1 + dx * drift, split, z1 + dz * drift], [x2 + dx * drift, split, z2 + dz * drift],
-          [x1 + dx * (down ? 0 : drift * 1.85), edge1, z1 + dz * (down ? 0 : drift * 1.85)],
-          [x2 + dx * (down ? 0 : drift * 1.85), edge2, z2 + dz * (down ? 0 : drift * 1.85)],
+          [x1 + dx * (drift * 1.85), edge1, z1 + dz * (drift * 1.85)],
+          [x2 + dx * (drift * 1.85), edge2, z2 + dz * (drift * 1.85)],
         ];
         for (const [layer, triangles] of [[0, [0, 1, 2, 1, 3, 2]], [1, [2, 3, 4, 3, 5, 4]]] as const) {
-          tint.setHex(down ? 0x314759 : 0x394857)
+          tint.setHex(0x394857)
             .multiplyScalar(0.82 + layer * 0.16 + Math.sin(col * 1.8 + row) * 0.11);
           for (const index of triangles) {
             positions.push(...points[index]);

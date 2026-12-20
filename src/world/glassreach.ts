@@ -35,7 +35,7 @@ export function reachHeight(x: number, y: number) {
   const bridge = 32 * blend((x - 1140) / 95) * (1 - blend((x - 1348) / 85)) *
     (1 - blend((Math.abs(y - 376) - 25) / 64));
   const ground = reachGround(Math.floor(x / 16), Math.floor(y / 16));
-  if (x >= 1120 && ground === 'chasm') return -104;
+  if (x >= 1120 && ground === 'chasm') return -23;
   if (x >= 1120 && ground === 'water') return 33;
   return (north - grove + Math.sin(x / 56) * Math.sin(y / 64) * 5) * extent + bridge;
 }

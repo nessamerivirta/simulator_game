@@ -1,3 +1,4 @@
+import { districtAreas, districtGround, districtObjects, districtProps } from './districts';
 import { expansionAreas, expansionObjects, expansionProps, extendedGround } from './expansion';
 import { finaleAreas, finaleGates, finaleGround, finaleHeight, finaleObjects, finaleProps, finaleResidents, finaleWalls, worldColumns } from './finale';
 import { sideAreas, sideObjects, sideProps, sideWalls, wildlife } from './sidePaths';
@@ -6,10 +7,10 @@ import { hollowHeight } from './terraces';
 import { reachAreas, reachBuildings, reachGates, reachGround, reachHeight, reachObjects, reachProps } from './glassreach';
 import type { Ground, WorldMap } from './types';
 
-function groundAt(column: number, row: number): Ground {
+function originalGround(column: number, row: number): Ground {
   const extension = extendedGround(column, row);
   if (extension) return extension;
-  if (row >= 46 || column >= worldColumns) return 'wall';
+  if (row >= 46 || column >= 172) return 'wall';
   if (column >= 123 || (column >= 116 && row < 26)) return finaleGround(column, row);
   if (column >= 70) return reachGround(column, row);
   if (column >= 65 && ((row >= 12 && row <= 17) || (row >= 30 && row <= 35))) return 'path';
@@ -27,14 +28,19 @@ function groundAt(column: number, row: number): Ground {
   return 'stone';
 }
 
+function groundAt(column: number, row: number): Ground {
+  const tile = originalGround(column, row);
+  return tile === 'wall' ? districtGround(column, row) ?? tile : tile;
+}
+
 export const settlement: WorldMap = {
   name: 'Lantern Hollow',
   columns: worldColumns,
-  areas: [...reachAreas, ...sideAreas, ...finaleAreas, ...expansionAreas],
+  areas: [...reachAreas, ...sideAreas, ...finaleAreas, ...districtAreas, ...expansionAreas],
   creatures: wildlife,
-  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects],
+  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects, ...districtObjects],
   gates: [...reachGates, ...finaleGates],
-  rows: 52,
+  rows: 86,
   tileSize: 16,
   groundAt,
   heightAt: (x, y) => x >= 1856 ? finaleHeight(x, y) : hollowHeight(x, y) + reachHeight(x, y),
@@ -59,6 +65,7 @@ export const settlement: WorldMap = {
     ...sideProps,
     ...finaleProps,
     ...expansionProps,
+    ...districtProps,
     { kind: 'lantern', x: 397, y: 347 }, { kind: 'lantern', x: 486, y: 346 },
     { kind: 'lantern', x: 399, y: 431 }, { kind: 'lantern', x: 496, y: 424 },
     { kind: 'lantern', x: 650, y: 354 }, { kind: 'lantern', x: 262, y: 367 },
