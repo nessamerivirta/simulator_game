@@ -1,3 +1,4 @@
+import { fieldSiteArt } from './FieldSiteArt';
 import { districtLandmarks } from './DistrictLandmarks';
 import { SurfaceView } from './SurfaceView';
 import { finaleArchitecture } from './FinaleArchitecture';
@@ -182,6 +183,15 @@ export class HollowView {
     reachCrossing(this.scene, map, this.heightAt);
     drownedArch(this.scene, this.heightAt);
     this.updateDistrictGlow = districtLandmarks(this.scene, this.heightAt);
+    fieldSiteArt(this.scene, this.heightAt);
+    for (const [x, z, tint] of [[254, 961, 0xcb905c], [795, 980, 0xf3a463], [495, 1215, 0xd7ac72],
+      [1566, 106, 0x7bbdce], [1682, 231, 0xa2c8cf], [1164, 1066, 0x9e78bb],
+      [1334, 1190, 0xc29d60], [1499, 1015, 0x79bc89], [1640, 1152, 0x64ab95],
+      [1853, 657, 0x9b7cb8], [1890, 894, 0x6da9a7], [2852, 140, 0x71bc91],
+      [3050, 232, 0x71be9b], [2042, 883, 0xe59a57], [2111, 1142, 0xc29161],
+      [3341, 864, 0xb185dc], [3137, 1066, 0xb77eb7]]) {
+      this.light(x, this.heightAt(x, z) + 13, z, tint, 1250, 69);
+    }
     for (const [x, z, color] of [[434, 848, 0xe9a475], [575, 903, 0xffb875], [521, 1130, 0xffa456], [1499, 892, 0x7bc2a0], [1719, 982, 0x93d6af], [493, 1060, 0xf3bd7a], [1672, 102, 0x8cdfeb], [1287, 1052, 0xaa85d7],
       [1598, 1024, 0x81dca2], [1865, 839, 0xb69bcf], [2934, 277, 0x78cd91],
       [2074, 1112, 0xe9a46c], [3220, 932, 0xd381cb]]) {

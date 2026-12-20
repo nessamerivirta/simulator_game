@@ -1,3 +1,4 @@
+import { fieldSiteObjects } from './fieldSites';
 import { districtBuildings, districtLifeObjects, districtLifeProps, districtResidents } from './districtLife';
 import { districtAreas, districtGround, districtObjects, districtProps, districtRelief } from './districts';
 import { expansionAreas, expansionObjects, expansionProps, extendedGround } from './expansion';
@@ -39,7 +40,7 @@ export const settlement: WorldMap = {
   columns: worldColumns,
   areas: [...reachAreas, ...sideAreas, ...finaleAreas, ...districtAreas, ...expansionAreas],
   creatures: wildlife,
-  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects, ...districtObjects, ...districtLifeObjects],
+  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects, ...districtObjects, ...districtLifeObjects, ...fieldSiteObjects],
   gates: [...reachGates, ...finaleGates],
   rows: 86,
   tileSize: 16,
