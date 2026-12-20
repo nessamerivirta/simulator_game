@@ -94,6 +94,9 @@ export const districtObjects: Interactable[] = districts.map(({ discovery: [x, y
   discovery: { id: `district-discovery-${index}`, title: name, text, category: 'field' },
 }));
 
+export const geodeCrowns = [[3040, 798, 17, 31], [3145, 858, 24, 50],
+  [3275, 937, 32, 63], [3337, 1014, 20, 45], [3139, 1020, 25, 52]] as const;
+
 export const districtProps: Prop[] = districts.flatMap(district => {
   const [left, top, right, bottom] = district.bounds;
   const props: Prop[] = [];
@@ -110,3 +113,6 @@ export const districtProps: Prop[] = districts.flatMap(district => {
   }
   return props;
 });
+for (const [x, y] of geodeCrowns) {
+  districtProps.push({ x, y, kind: 'crystal', tint: 'purple' });
+}

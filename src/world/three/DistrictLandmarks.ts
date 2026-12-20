@@ -1,3 +1,4 @@
+import { geodeCrowns } from '../districts';
 import * as T from 'three';
 import { box, mesh, palette, pillar, rock } from './CavernGeometry';
 import { veinTree } from './VeinTree';
@@ -66,8 +67,8 @@ export function districtLandmarks(scene: T.Scene, heightAt: (x: number, z: numbe
   }
 
   // Geodes: hollow violet crowns surround the pool, with warm cores like bells.
-  for (const [x, z, width, height] of [[3040, 798, 17, 31], [3145, 858, 24, 50],
-    [3275, 937, 32, 63], [3337, 1014, 20, 45], [3139, 1020, 25, 52]]) {
+  for (const [x, z, baseWidth, height] of geodeCrowns) {
+    const width = baseWidth * 0.62;
     const y = heightAt(x, z);
     rock(scene, x, y + 3, z, width, 8, width, slate, true);
     for (let i = 0; i < 6; i++) {

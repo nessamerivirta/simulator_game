@@ -290,7 +290,7 @@ function river(scene: T.Scene, map: WorldMap, time: { value: number }) {
       if (tile !== 'water' && tile !== 'chasm') continue;
       const x = col * size;
       const z = row * size;
-      const y = tile === 'chasm' ? -20 : x < 1040 ? -0.8 : (map.heightAt?.(x + size / 2, z + size / 2) ?? 0) - 0.6;
+      const y = tile === 'chasm' ? -15.5 : x < 1040 ? -0.8 : (map.heightAt?.(x + size / 2, z + size / 2) ?? 0) - 0.6;
       vertices.push(x, y, z, x, y, z + size, x + size, y, z,
         x + size, y, z, x, y, z + size, x + size, y, z + size);
     }
