@@ -53,7 +53,7 @@ export class ExpeditionMenu {
       pathTitle.textContent = 'Side routes and landmarks';
       paths.append(pathTitle);
       const routes = [
-        'Lantern Hollow: head south from the beacon plaza through the Lamplighters’ Terraces. Take the west path to the Cloth Market. The Wash Garden is farther south along the same side of the terraces.',
+        'Lantern Hollow: head south from the beacon plaza through the Lamplighters’ Terraces. Take the west path to the Cloth Market. The Wash Garden is farther south on that side. The path along the homes leads to Bell Court and the Water Steps.',
         'Stillwater Lake: follow the shore east past Mirror Shore and talk to Aro and look for the boardwalk by the pale standing stones.',
         'Gloam Grove: head south under the violet caps into Sporefall Dell and look for the field station under the deeper canopy.',
         'The Glowbeds: go south from Sela’s garden to Growers’ Spring. Talk to Solvi where the families trade seeds.',

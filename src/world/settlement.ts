@@ -1,3 +1,4 @@
+import { terraceCourtObjects, terraceCourtResidents } from './terraceCourts';
 import { hollowCommons, hollowCommonsResidents } from './hollowCommons';
 import { neighborHomes, neighbors } from './neighbors';
 import { routeTiles } from './villageRoutes';
@@ -47,7 +48,7 @@ export const settlement: WorldMap = {
   columns: worldColumns,
   areas: [...reachAreas, ...sideAreas, ...finaleAreas, ...districtAreas, ...expansionAreas],
   creatures: wildlife,
-  interactables: [...hollowObjects, ...hollowCommons, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects, ...districtObjects, ...districtLifeObjects, ...fieldSiteObjects],
+  interactables: [...hollowObjects, ...hollowCommons, ...terraceCourtObjects, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects, ...districtObjects, ...districtLifeObjects, ...fieldSiteObjects],
   gates: [...reachGates, ...finaleGates],
   rows: 86,
   tileSize: 16,
@@ -115,6 +116,7 @@ export const settlement: WorldMap = {
     ...districtResidents,
     ...neighbors,
     ...hollowCommonsResidents,
+    ...terraceCourtResidents,
     {
       id: 'neri', name: 'Neri · Lampmender', x: 385, y: 373, coat: '#787561',
       appearance: { hair: '#cfc0a1', skin: '#896354', style: 'hood', build: [1.11, 0.88] },

@@ -1,3 +1,5 @@
+import { terraceCourts } from '../terraceCourts';
+import { terraceCourtsArt } from './TerraceCourtsArt';
 import { clothMarketShift, washGardenShift } from '../hollowCommons';
 import { hollowCommonsArt } from './HollowCommonsArt';
 import { villageLandscape } from './VillageLandscape';
@@ -190,6 +192,17 @@ export class HollowView {
     this.updateDistrictGlow = districtLandmarks(this.scene, this.heightAt);
     fieldSiteArt(this.scene, this.heightAt);
     villageLandscape(this.scene, map);
+    terraceCourtsArt(this.scene, this.heightAt);
+    for (const [spot, tint, power, reach] of [
+      [terraceCourts.bell, 0xffae73, 4200, 176],
+      [terraceCourts.water, 0x78dfb7, 3650, 150],
+      [terraceCourts.reeds, 0xe9a475, 2150, 95],
+      [terraceCourts.sail, 0xba86aa, 1800, 82],
+      [terraceCourts.story, 0xa2c8bc, 1700, 85],
+      [terraceCourts.beds, 0x79ce95, 1400, 80],
+    ] as const) {
+      this.light(spot.x, this.heightAt(spot.x, spot.y) + 18, spot.y, tint, power, reach);
+    }
     this.commons = hollowCommonsArt(this.scene, this.heightAt);
     const marketX = 666 + clothMarketShift;
     const gardenX = 329 + washGardenShift;

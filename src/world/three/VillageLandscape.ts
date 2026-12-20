@@ -79,12 +79,12 @@ export function villageLandscape(scene: T.Scene, map: WorldMap) {
     if (occupied.some(p => (p.x - x) ** 2 + (p.y - z) ** 2 < 27 ** 2)) return false;
     return !walls.some(w => x >= w.x - 15 && x <= w.x + w.width + 15 && z >= w.y - 15 && z <= w.y + w.height + 15);
   };
-  const gardens = [[235, 712, 935, 1240], [1000, 187, 1425, 550], [1127, 540, 1745, 1220],
+  const gardens = [[133, 712, 969, 1270], [1000, 187, 1425, 550], [1127, 540, 1745, 1220],
     [1800, 509, 2215, 1150], [1930, 130, 3160, 514], [2930, 693, 3400, 1135]] as const;
   const noise = (x: number, z: number) => 0.5 + 0.5 * Math.sin(x * 0.186 + z * 0.313);
   for (const [region, [x0, z0, x1, z1]] of gardens.entries()) {
-    for (let row = z0; row <= z1; row += 58) {
-      for (let col = x0; col <= x1; col += 62) {
+    for (let row = z0; row <= z1; row += region === 0 ? 44 : 58) {
+      for (let col = x0; col <= x1; col += region === 0 ? 47 : 62) {
         const x = col + (noise(col, row) - 0.5) * 27;
         const z = row + (noise(row, col) - 0.5) * 23;
         if (!canPlant(x, z)) continue;
@@ -95,9 +95,19 @@ export function villageLandscape(scene: T.Scene, map: WorldMap) {
             mesh(scene, bowl, edge, x, y + 1.05, z, 9.5, 2.4, 6);
             mesh(scene, bowl, leaf, x, y + 2.22, z, 8.5, 0.42, 5);
             for (const dx of [-5, 0, 4]) mesh(scene, shard, palette.amber, x + dx, y + 3.05 + f, z, 1.0, 2.05, 0.85);
-          } else if (f < 0.24) {
+          } else if (f < 0.25) {
             box(scene, edge, x, y + 1.12, z, 13, 2.45, 5);
             box(scene, palette.fieldstone, x, y + 2.42, z, 14, 0.8, 5.3);
+          } else {
+            const tint = f > 0.71 ? palette.cyan : palette.violet;
+            for (const [dx, dz, h] of [[-8, -2, 4], [0, 0, 8], [5, 6, 5]]) {
+              const nx = x + dx;
+              const nz = z + dz;
+              const level = height(nx, nz);
+              rock(scene, nx, level + 0.9, nz, 7, 2.8, 5.8, palette.deepStone, true);
+              mesh(scene, stem, leaf, nx, level + h * 0.37, nz, 0.62, h * 0.78, 0.61);
+              mesh(scene, cap, tint, nx, level + h * 0.78, nz, h * 0.63, h * 0.22, h * 0.60);
+            }
           }
         } else if (region === 3) {
           if (f > 0.45) {
