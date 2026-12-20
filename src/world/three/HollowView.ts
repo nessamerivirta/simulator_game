@@ -1,3 +1,4 @@
+import { villageLandscape } from './VillageLandscape';
 import { fieldSiteArt } from './FieldSiteArt';
 import { districtLandmarks } from './DistrictLandmarks';
 import { SurfaceView } from './SurfaceView';
@@ -184,9 +185,10 @@ export class HollowView {
     drownedArch(this.scene, this.heightAt);
     this.updateDistrictGlow = districtLandmarks(this.scene, this.heightAt);
     fieldSiteArt(this.scene, this.heightAt);
+    villageLandscape(this.scene, map);
     for (const [x, z, tint] of [[254, 961, 0xcb905c], [795, 980, 0xf3a463], [495, 1215, 0xd7ac72],
       [1566, 106, 0x7bbdce], [1682, 231, 0xa2c8cf], [1164, 1066, 0x9e78bb],
-      [1334, 1190, 0xc29d60], [1499, 1015, 0x79bc89], [1640, 1152, 0x64ab95],
+      [1334, 1190, 0xc29d60], [1494, 995, 0x79bc89], [1640, 1152, 0x64ab95],
       [1853, 657, 0x9b7cb8], [1890, 894, 0x6da9a7], [2852, 140, 0x71bc91],
       [3050, 232, 0x71be9b], [2042, 883, 0xe59a57], [2111, 1142, 0xc29161],
       [3341, 864, 0xb185dc], [3137, 1066, 0xb77eb7]]) {

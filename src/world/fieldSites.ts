@@ -21,7 +21,7 @@ export const fieldSites: readonly Site[] = [
   { id: 'fossil', x: 1682, y: 231, name: 'Fossil shoal', text: 'Small fish shapes run through a vein of white stone. Their fins all point toward water that has been gone for ages.' },
   { id: 'rain-harp', x: 1164, y: 1066, name: 'Rain harp', tone: 330, text: 'Drops slip along the taut strands to the root below. You hear a separate pitch for each strand.' },
   { id: 'spore-nest', x: 1334, y: 1190, name: 'Lantern slug nursery', text: 'Tiny amber lights move inside the shells. The larger slugs have packed damp spores around them.' },
-  { id: 'seed-press', x: 1499, y: 1015, name: 'Spore press', text: 'The growers press wood pulp into quiet little pockets that hold one fungus culture each.' },
+  { id: 'seed-press', x: 1494, y: 995, name: 'Spore press', text: 'The growers press wood pulp into quiet little pockets that hold one fungus culture each.' },
   { id: 'irrigation', x: 1640, y: 1152, name: 'Water-sharing steps', text: 'Each basin fills before the next receives a drop. The lowest bowl is low enough for a child to reach.' },
   { id: 'map-table', x: 1853, y: 657, name: 'Relief map table', text: 'The oldest routes are cut into the stone. Later keepers added the newer corridors in wax so they could change them.' },
   { id: 'sealed-jars', x: 1890, y: 894, name: 'Sealed voice jars', text: 'Each label names a speaker, the date, and how long their voice was held. Iven drew a question mark beside the last one.' },

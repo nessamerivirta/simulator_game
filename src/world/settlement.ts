@@ -1,3 +1,5 @@
+import { neighborHomes, neighbors } from './neighbors';
+import { routeTiles } from './villageRoutes';
 import { fieldSiteObjects } from './fieldSites';
 import { districtBuildings, districtLifeObjects, districtLifeProps, districtResidents } from './districtLife';
 import { districtAreas, districtGround, districtObjects, districtProps, districtRelief } from './districts';
@@ -30,9 +32,13 @@ function originalGround(column: number, row: number): Ground {
   return 'stone';
 }
 
+const villagePaths = routeTiles(16, worldColumns);
+
 function groundAt(column: number, row: number): Ground {
-  const tile = originalGround(column, row);
-  return tile === 'wall' ? districtGround(column, row) ?? tile : tile;
+  const previous = originalGround(column, row);
+  const tile = previous === 'wall' ? districtGround(column, row) ?? previous : previous;
+  if ((tile === 'stone' || tile === 'moss') && villagePaths.has(column + row * worldColumns)) return 'path';
+  return tile;
 }
 
 export const settlement: WorldMap = {
@@ -55,6 +61,7 @@ export const settlement: WorldMap = {
     ...sideWalls,
     ...finaleWalls,
     ...districtBuildings,
+    ...neighborHomes,
     { x: 270, y: 261, width: 104, height: 77, roof: 'copper' },
     { x: 518, y: 253, width: 119, height: 81, roof: 'slate' },
     { x: 279, y: 433, width: 113, height: 63, roof: 'violet' },
@@ -105,6 +112,7 @@ export const settlement: WorldMap = {
   residents: [
     ...finaleResidents,
     ...districtResidents,
+    ...neighbors,
     {
       id: 'neri', name: 'Neri · Lampmender', x: 385, y: 373, coat: '#787561',
       appearance: { hair: '#cfc0a1', skin: '#896354', style: 'hood', build: [1.11, 0.88] },

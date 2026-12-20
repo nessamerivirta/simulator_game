@@ -39,8 +39,6 @@ export function districtLandmarks(scene: T.Scene, heightAt: (x: number, z: numbe
     box(scene, tint, x, y + height, z, 3.2, 2.8, 3.2);
   }
 
-  paving([[473, 755], [495, 851], [455, 905], [500, 989], [515, 1076], [545, 1195]], palette.fieldstone, 20);
-  paving([[455, 905], [395, 918], [397, 973], [500, 989], [559, 953], [587, 932]], palette.stone, 12);
   for (const [x, z] of [[392, 856], [579, 856], [402, 985], [604, 1095]]) post(x, z, 17, palette.amber);
 
   // The bakehouse court is a place to work. A hearth, low tables and drying
@@ -60,13 +58,10 @@ export function districtLandmarks(scene: T.Scene, heightAt: (x: number, z: numbe
 
   // Stillwater's landing, a sheltered spore station, and the growers' lanes
   // each give the paths a recognizable destination.
-  paving([[1519, 111], [1643, 110], [1684, 114], [1715, 151], [1750, 154]], palette.metal, 14);
   for (const x of [1705, 1720, 1743]) {
     const z = 163;
     post(x, z, 7, palette.cyan);
   }
-  paving([[1218, 780], [1248, 871], [1218, 963], [1270, 1040], [1255, 1151]], palette.stone, 10);
-  paving([[1571, 783], [1580, 860], [1573, 936], [1599, 990], [1606, 1099]], palette.fieldstone, 13);
   for (const [x, z] of [[1217, 968], [1234, 971], [1244, 981]]) {
     const y = heightAt(x, z);
     mesh(scene, bowl, palette.metal, x, y + 1.5, z, 2.9, 3, 3);

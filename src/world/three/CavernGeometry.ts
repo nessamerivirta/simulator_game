@@ -102,7 +102,7 @@ export function ground(scene: T.Scene, map: WorldMap) {
       }
       const color = new T.Color(tones[tile]);
       const region = districtTint(col, row, map.areas ?? []);
-      if (region !== undefined && tile !== 'wall' && tile !== 'water') color.lerp(new T.Color(region), 0.53);
+      if (region !== undefined && tile !== 'wall' && tile !== 'water') color.lerp(new T.Color(region), tile === 'path' ? 0.23 : 0.53);
       for (const triangle of [[0, 1, 2], [2, 1, 3]]) {
         const tint = color.clone().multiplyScalar(0.93 + 0.17 * Math.sin(col * 5 + row * 8 + triangle[0]));
         for (const index of triangle) {
