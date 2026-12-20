@@ -434,7 +434,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.saveProgress();
-    this.ambience.echo(result.openedGate ? 180 : 290);
+    this.ambience.echo(target.kind === 'inspect' && target.tone !== undefined ? target.tone : result.openedGate ? 180 : 290);
     this.dialogue.open(result);
   }
 

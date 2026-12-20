@@ -49,6 +49,7 @@ export class FirstPersonView {
   private readonly terrainColor = new Int32Array(HEIGHT);
   private readonly terrainShade = new Float32Array(HEIGHT);
   private readonly heightFieldStartX: number;
+  private readonly heightFieldStartY: number;
   private readonly heightAt: (x: number, y: number) => number;
   private terrainVisible = false;
   private readonly cells: Uint8Array;
@@ -76,6 +77,7 @@ export class FirstPersonView {
     this.cells = new Uint8Array(this.columns * this.rows);
     this.buildings = map.buildings;
     this.heightFieldStartX = map.heightFieldStartX ?? (map.heightAt ? -Infinity : Infinity);
+    this.heightFieldStartY = map.heightFieldStartY ?? Infinity;
     this.heightAt = map.heightAt ?? (() => 0);
     this.elevation = new Float32Array(this.cells.length);
     this.cottages = map.buildings.map(cottageArt);
@@ -241,7 +243,7 @@ export class FirstPersonView {
   render(origin: Point, angle: number, time: number, pitch = 0, eyeHeight = EYE_HEIGHT) {
     const horizon = Math.round(HORIZON + pitch);
     const focal = this.focal;
-    this.terrainVisible = origin.x + FAR > this.heightFieldStartX;
+    this.terrainVisible = origin.x + FAR > this.heightFieldStartX || origin.y >= this.heightFieldStartY;
     const eye = eyeHeight + this.heightAt(origin.x, origin.y);
     if (this.terrainVisible) this.terrainDepth.fill(Infinity);
     for (let y = Math.max(0, horizon + 1); y < HEIGHT; y++) {

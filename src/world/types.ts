@@ -40,6 +40,7 @@ export interface WorldMap {
   tileSize: number;
   heightAt?: (x: number, y: number) => number;
   heightFieldStartX?: number;
+  heightFieldStartY?: number;
   groundAt: (column: number, row: number) => Ground;
   spawn: Point;
   spawnHeading: number; // Radians, clockwise from east.
@@ -67,7 +68,7 @@ export interface Topic {
 }
 
 export type Interactable = Point & { id: string; name: string } & (
-  | { kind: 'inspect'; discovery: Discovery; form?: 'plant'; afterGate?: string }
+  | { kind: 'inspect'; discovery: Discovery; form?: 'plant'; afterGate?: string; tone?: number }
   | { kind: 'collect'; item: string; description: string; discovery?: Discovery }
   | { kind: 'mechanism'; gate: string; requires?: string; afterDiscovery?: string; hint: string; success: Discovery;
       action?: { label: string; other?: { label: string; response: string } };

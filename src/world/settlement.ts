@@ -1,4 +1,5 @@
-import { districtAreas, districtGround, districtObjects, districtProps } from './districts';
+import { districtBuildings, districtLifeObjects, districtLifeProps, districtResidents } from './districtLife';
+import { districtAreas, districtGround, districtObjects, districtProps, districtRelief } from './districts';
 import { expansionAreas, expansionObjects, expansionProps, extendedGround } from './expansion';
 import { finaleAreas, finaleGates, finaleGround, finaleHeight, finaleObjects, finaleProps, finaleResidents, finaleWalls, worldColumns } from './finale';
 import { sideAreas, sideObjects, sideProps, sideWalls, wildlife } from './sidePaths';
@@ -38,19 +39,21 @@ export const settlement: WorldMap = {
   columns: worldColumns,
   areas: [...reachAreas, ...sideAreas, ...finaleAreas, ...districtAreas, ...expansionAreas],
   creatures: wildlife,
-  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects, ...districtObjects],
+  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects, ...districtObjects, ...districtLifeObjects],
   gates: [...reachGates, ...finaleGates],
   rows: 86,
   tileSize: 16,
   groundAt,
-  heightAt: (x, y) => x >= 1856 ? finaleHeight(x, y) : hollowHeight(x, y) + reachHeight(x, y),
+  heightAt: (x, y) => districtRelief(x, y) + (x >= 1856 ? finaleHeight(x, y) : hollowHeight(x, y) + reachHeight(x, y)),
   heightFieldStartX: 1030,
+  heightFieldStartY: 760,
   spawn: { x: 414, y: 391 },
   spawnHeading: 0.27,
   buildings: [
     ...reachBuildings,
     ...sideWalls,
     ...finaleWalls,
+    ...districtBuildings,
     { x: 270, y: 261, width: 104, height: 77, roof: 'copper' },
     { x: 518, y: 253, width: 119, height: 81, roof: 'slate' },
     { x: 279, y: 433, width: 113, height: 63, roof: 'violet' },
@@ -66,6 +69,7 @@ export const settlement: WorldMap = {
     ...finaleProps,
     ...expansionProps,
     ...districtProps,
+    ...districtLifeProps,
     { kind: 'lantern', x: 397, y: 347 }, { kind: 'lantern', x: 486, y: 346 },
     { kind: 'lantern', x: 399, y: 431 }, { kind: 'lantern', x: 496, y: 424 },
     { kind: 'lantern', x: 650, y: 354 }, { kind: 'lantern', x: 262, y: 367 },
@@ -99,6 +103,7 @@ export const settlement: WorldMap = {
   ],
   residents: [
     ...finaleResidents,
+    ...districtResidents,
     {
       id: 'neri', name: 'Neri · Lampmender', x: 385, y: 373, coat: '#787561',
       appearance: { hair: '#cfc0a1', skin: '#896354', style: 'hood', build: [1.11, 0.88] },

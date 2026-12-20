@@ -17,6 +17,78 @@ export function districtLandmarks(scene: T.Scene, heightAt: (x: number, z: numbe
     mesh(scene, bowl, tint, x, y + 3.04, z, span * 0.87, 0.4, span * 0.87);
   }
 
+  function paving(points: readonly (readonly [number, number])[], material: T.Material, width: number) {
+    for (let j = 1; j < points.length; j++) {
+      const [x0, z0] = points[j - 1];
+      const [x1, z1] = points[j];
+      const length = Math.hypot(x1 - x0, z1 - z0);
+      const count = Math.ceil(length / 11);
+      for (let i = 0; i < count; i++) {
+        const t = (i + 0.5) / count;
+        const x = T.MathUtils.lerp(x0, x1, t);
+        const z = T.MathUtils.lerp(z0, z1, t);
+        const slab = box(scene, material, x, heightAt(x, z) + 0.46, z, width, 0.37, length / count - 0.6);
+        slab.rotation.y = Math.atan2(x1 - x0, z1 - z0);
+      }
+    }
+  }
+
+  function post(x: number, z: number, height: number, tint: T.Material) {
+    const y = heightAt(x, z);
+    pillar(scene, x, z, y, height, 1.7);
+    box(scene, tint, x, y + height, z, 3.2, 2.8, 3.2);
+  }
+
+  paving([[473, 755], [495, 851], [455, 905], [500, 989], [515, 1076], [545, 1195]], palette.fieldstone, 20);
+  paving([[455, 905], [395, 918], [397, 973], [500, 989], [559, 953], [587, 932]], palette.stone, 12);
+  for (const [x, z] of [[392, 856], [579, 856], [402, 985], [604, 1095]]) post(x, z, 17, palette.amber);
+
+  // The bakehouse court is a place to work. A hearth, low tables and drying
+  // poles line the path between the occupied houses.
+  const hearthX = 538;
+  const hearthZ = 1120;
+  const base = heightAt(hearthX, hearthZ);
+  mesh(scene, bowl, palette.deepStone, hearthX, base + 7, hearthZ, 12, 14, 11);
+  box(scene, palette.recess, hearthX, base + 3.6, hearthZ - 10.1, 8, 6, 2);
+  box(scene, palette.amber, hearthX, base + 2.8, hearthZ - 11.1, 6, 1.5, 0.8);
+  for (const [x, z] of [[505, 1047], [529, 1058], [553, 1108]]) {
+    const y = heightAt(x, z);
+    for (const side of [-1, 1]) box(scene, palette.cliff, x + side * 4.5, y + 2.1, z, 2.3, 4.2, 4.1);
+    box(scene, palette.fieldstone, x, y + 4.55, z, 13, 1, 6.1);
+    for (const offset of [-3.8, 0, 3.6]) mesh(scene, bowl, palette.metal, x + offset, y + 5.3, z, 1.45, 0.7, 1.3);
+  }
+
+  // Stillwater's landing, a sheltered spore station, and the growers' lanes
+  // each give the paths a recognizable destination.
+  paving([[1570, 166], [1644, 179], [1740, 168]], palette.metal, 14);
+  for (const x of [1650, 1690, 1730]) {
+    const z = 159;
+    post(x, z, 7, palette.cyan);
+  }
+  paving([[1218, 780], [1248, 871], [1218, 963], [1270, 1040], [1255, 1151]], palette.stone, 10);
+  paving([[1571, 783], [1580, 860], [1573, 936], [1599, 990], [1606, 1099]], palette.fieldstone, 13);
+  for (const [x, z] of [[1217, 968], [1234, 971], [1244, 981]]) {
+    const y = heightAt(x, z);
+    mesh(scene, bowl, palette.metal, x, y + 1.5, z, 2.9, 3, 3);
+    mesh(scene, crystal, palette.violet, x, y + 4.5, z, 1.25, 3.0, 1.25);
+  }
+
+  paving([[1851, 619], [1866, 701], [1866, 829], [1868, 871]], slate, 17);
+  for (const z of [701, 766, 831]) {
+    for (const x of [1835, 1895]) post(x, z, 25, palette.violet);
+    box(scene, palette.cliff, 1865, 24.5 + heightAt(1865, z), z, 64, 3.7, 4);
+  }
+  for (const [x, z, h] of [[2048, 819, 34], [2124, 898, 50], [2045, 969, 39], [2123, 1059, 54]]) {
+    const y = heightAt(x, z);
+    mesh(scene, bowl, slate, x, y + h / 2, z, 13, h, 13);
+    for (let band = 1; band < 4; band++) mesh(scene, bowl, palette.metal, x, y + h * band / 4, z, 13.6, 1.8, 13.6);
+    box(scene, palette.amber, x, y + 8, z - 12, 7, 1.3, 2);
+  }
+  paving([[2087, 746], [2084, 850], [2078, 957], [2080, 1130]], palette.metal, 17);
+
+  // A spring-fed grove and a stone circuit tie the old Overgrowth to the geodes.
+  paving([[2636, 260], [2720, 287], [2846, 270], [2962, 295], [3024, 376], [3045, 511]], palette.stone, 11);
+  paving([[3049, 690], [3072, 770], [3101, 857], [3162, 927], [3137, 1002]], slate, 11);
   // Hollow: banked fire bowls and an amber drying court.
   for (const [x, z] of [[455, 963], [545, 985], [488, 1072], [572, 1094], [510, 1184]]) {
     const y = heightAt(x, z);

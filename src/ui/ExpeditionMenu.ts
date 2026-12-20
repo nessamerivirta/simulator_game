@@ -53,10 +53,10 @@ export class ExpeditionMenu {
       pathTitle.textContent = 'Side routes and landmarks';
       paths.append(pathTitle);
       const routes = [
-        'Lantern Hollow: head south from the beacon plaza through the Lamplighters’ Terraces. Follow the amber bowls to the bakehouse.',
-        'Stillwater Lake: follow the shore east past Mirror Shore and look for the pale standing stones.',
-        'Gloam Grove: head south under the violet caps into Sporefall Dell and the deeper canopy.',
-        'The Glowbeds: go south from Sela’s garden to Growers’ Spring and the green planting terraces.',
+        'Lantern Hollow: head south from the beacon plaza through the Lamplighters’ Terraces. Follow the stone lane past the homes to Merrit’s bakehouse.',
+        'Stillwater Lake: follow the shore east past Mirror Shore and talk to Aro and look for the boardwalk by the pale standing stones.',
+        'Gloam Grove: head south under the violet caps into Sporefall Dell and look for the field station under the deeper canopy.',
+        'The Glowbeds: go south from Sela’s garden to Growers’ Spring and Solvi’s seed exchange.',
         'Relay Archive: head south past the old shelves into Archive Overflow and its lower stacks.',
         'Overgrowth: head east past the Sunwell to Rootglass Hollow. From the eastern trail, turn south toward the violet crystals of the Singing Geodes.',
         'Upper Conduit: follow the maintenance bay south into the reservoir. Amber gauges mark the path.',

@@ -100,14 +100,13 @@ export const geodeCrowns = [[3040, 798, 17, 31], [3145, 858, 24, 50],
 export const districtProps: Prop[] = districts.flatMap(district => {
   const [left, top, right, bottom] = district.bounds;
   const props: Prop[] = [];
-  for (let row = top + 4; row < bottom - 2; row += 4) {
-    for (let col = left + 3; col < right - 2; col += 4) {
+  if (district.floor === 'stone' && district.name !== 'Stillwater Lake' && district.name !== 'The Singing Geodes') return props;
+  for (let row = top + 4; row < bottom - 2; row += 6) {
+    for (let col = left + 3; col < right - 2; col += 6) {
       const offset = (row * 3 + col * 7) % 3 - 1;
       const column = col + offset;
       if (districtAt(column, row) !== district || districtGround(column, row) !== district.floor) continue;
-      const kind = district.name === 'Lantern Hollow' ? 'lantern'
-        : district.name === 'Stillwater Lake' || district.name === 'The Singing Geodes' ? 'crystal'
-        : district.floor === 'moss' ? 'fungus' : 'lantern';
+      const kind = district.floor === 'moss' ? 'fungus' : 'crystal';
       props.push({ x: column * 16 + 8, y: row * 16 + 8, kind, tint: offset === -1 ? 'purple' : 'cyan' });
     }
   }
@@ -115,4 +114,23 @@ export const districtProps: Prop[] = districts.flatMap(district => {
 });
 for (const [x, y] of geodeCrowns) {
   districtProps.push({ x, y, kind: 'crystal', tint: 'purple' });
+}
+
+export function districtRelief(x: number, y: number) {
+  // Blended hills start beyond the earlier map so the old walks, bridges,
+  // and scripted interaction coordinates still meet their original surfaces.
+  const blend = (distance: number) => {
+    const t = Math.max(0, Math.min(1, distance / 160));
+    return t * t * (3 - 2 * t);
+  };
+  if (y > 760 && x < 1110) {
+    return blend(y - 760) * (8 + 5 * Math.sin(x / 133) + 3 * Math.cos(y / 78));
+  }
+  if (y > 780 && x >= 1110 && x < 1744) {
+    return blend(y - 780) * (12 + 8 * Math.sin(x / 117 + y / 129) + 4 * Math.cos(y / 65));
+  }
+  if (x > 2700 && y < 530) {
+    return blend(x - 2700) * (9 + 7 * Math.cos(y / 64) + 5 * Math.sin(x / 83));
+  }
+  return 0;
 }
