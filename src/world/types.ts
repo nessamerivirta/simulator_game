@@ -21,6 +21,7 @@ export interface Resident extends Point {
   id: string;
   name: string;
   coat: string;
+  chore?: { kind: 'sort' | 'tend' | 'sweep'; heading: number };
   appearance?: { hair: string; skin: string; style: 'braid' | 'cropped' | 'bun' | 'hood' | 'beard'; build: readonly [number, number] };
   dialogue: readonly string[];
   topics?: readonly Topic[];

@@ -65,7 +65,7 @@ export function reachGate(scene: T.Scene, gate: Gate, heightAt: GroundHeight) {
       box(door, palette.metal, x - gate.width / 2 - 0.7, y + height / 2, z + gate.height * offset, 1.8, height, 1.95);
     }
     const face = x - gate.width / 2 - 1.7;
-    sign(door, face, y + 23, z, 32, -Math.PI / 2, 'FLOOD LOCK', 'DRAIN AT SUNWELL');
+    sign(door, face, y + 23, z, 32, -Math.PI / 2, 'RESTRICTED', 'FLOOD BARRIER');
     for (const side of [-1, 1]) {
       box(door, palette.amber, face, y + 19, z + side * 22, 0.56, 1.9, 6);
       box(scene, palette.metal, x, y + height * 0.52, z + side * (gate.height / 2 - 2), gate.width + 2, height + 10, 4);
@@ -224,6 +224,10 @@ export function reachObject(scene: T.Scene, object: Interactable, heightAt: Grou
       return group;
     }
     mesh(group, disc, palette.stone, x, y + 3.5, z, 5.7, 7, 5.7);
+    if (object.form === 'winch') {
+      const drum = mesh(group, disc, palette.metal, x, y + 5.4, z, 3, 6.2, 3);
+      drum.rotation.z = Math.PI / 2;
+    }
     if (object.form === 'winch' || object.form === 'valve') {
       mesh(group, wheel, palette.metal, x, y + 8.6, z, 4.1, 4.1, 3.2);
       box(group, palette.metal, x, y + 8.6, z, 8, 0.9, 0.9);
@@ -232,6 +236,8 @@ export function reachObject(scene: T.Scene, object: Interactable, heightAt: Grou
       box(group, palette.metal, x, y + 7, z, 7.5, 5, 2.4);
       const handle = box(group, inlay, x, y + 9, z + 1.35, 0.85, 3.1, 1.1);
       handle.rotation.z = -0.6;
+      box(group, palette.amber, x - 2.2, y + 7.6, z + 1.25, 0.9, 0.95, 0.52);
+      box(group, palette.recess, x + 2.1, y + 7.6, z + 1.28, 0.9, 0.95, 0.52);
     } else {
       const organ = mesh(group, portal, palette.metal, x, y + 7.3, z, 2.9, 2.9, 3);
       organ.rotation.y = Math.PI / 2;

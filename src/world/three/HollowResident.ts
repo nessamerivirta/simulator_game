@@ -43,11 +43,13 @@ const stud = new T.OctahedronGeometry(0.34);
 
 export class HollowResident {
   readonly object = new T.Group();
+  workstation?: T.Object3D;
   private readonly torso = new T.Group();
+  private readonly arms: T.Group[] = [];
   private readonly wrists: T.Group[] = [];
   private readonly phase: number;
 
-  constructor(resident: Resident, ground: number) {
+  constructor(private readonly resident: Resident, ground: number) {
     this.phase = resident.x * 0.27;
     const appearance = resident.appearance;
     const style = appearance?.style ?? 'braid';
@@ -97,6 +99,7 @@ export class HollowResident {
       arm.position.set(side * 2.08, 16.0, 0);
       arm.rotation.z = side * 0.15;
       t.add(arm);
+      this.arms.push(arm);
       loft(arm, coat, [[-3.85, 0.62, 0.61, 0.15], [-2.0, 0.76, 0.70, 0.1],
         [-0.6, 0.91, 0.83, 0], [0.65, 0.65, 0.63, 0]]);
       const wrist = new T.Group();
@@ -146,13 +149,51 @@ export class HollowResident {
       box(t, leather, 1.67, 9.7, 0.72, 1.57, 1.96, 0.71);
       box(t, palette.metal, 1.69, 10.18, 1.12, 0.65, 0.27, 0.25);
     }
+
+    if (resident.chore) this.addWorkProps(resident.chore);
   }
 
-  updateIdle(time: number, observerX: number, observerY: number) {
+  private addWorkProps({ kind, heading }: NonNullable<Resident['chore']>) {
+    const wrist = this.wrists[1];
+    if (kind === 'sweep') {
+      box(wrist, leather, 0, -6.0, 0.9, 0.38, 12, 0.42);
+      box(wrist, palette.metal, 0, -11.9, 0.9, 2.7, 1.4, 1.2);
+      return;
+    }
+    const station = new T.Group();
+    station.rotation.y = Math.PI / 2 - heading;
+    station.position.set(this.resident.x + Math.cos(heading) * 8,
+      this.object.position.y, this.resident.y + Math.sin(heading) * 8);
+    this.workstation = station;
+    box(station, palette.fieldstone, 0, 3.25, 0, 8, 6.5, 5);
+    box(station, palette.metal, 0, 6.65, 0, 8.6, 0.5, 5.6);
+    for (const [x, z] of [[-2.6, 0.9], [0, -1.3], [2.4, 0.4]]) {
+      mesh(station, stud, kind === 'tend' ? palette.cyan : palette.amber, x, 7.23, z, 2.0, 2.8, 2.0);
+    }
+    if (kind === 'tend') box(wrist, palette.metal, 0, -4.4, 1.7, 1.2, 1.5, 2.5);
+  }
+
+  updateIdle(time: number, observerX: number, observerY: number, observing: boolean) {
     const breath = Math.sin(time * 1.48 + this.phase);
     this.torso.position.y = breath * 0.07;
     this.torso.rotation.z = Math.sin(time * 0.72 + this.phase) * 0.024;
     for (const [index, wrist] of this.wrists.entries()) wrist.rotation.x = -0.13 + breath * (index ? 0.064 : -0.044);
+    const chore = this.resident.chore;
+    if (chore && !observing) {
+      const cycle = Math.sin(time * (chore.kind === 'sweep' ? 2.8 : 1.65) + this.phase);
+      this.object.rotation.y = Math.PI / 2 - chore.heading;
+      this.torso.rotation.x = chore.kind === 'sweep' ? 0.10 : 0.26 + cycle * 0.08;
+      this.torso.rotation.y = cycle * (chore.kind === 'sweep' ? 0.30 : 0.10);
+      this.arms[0].rotation.x = -0.36 - cycle * 0.13;
+      this.arms[1].rotation.x = chore.kind === 'sweep' ? -0.15 - cycle * 0.15 : -0.80 - cycle * 0.30;
+      this.arms[1].rotation.z = 0.16 + cycle * 0.14;
+      return;
+    }
+    this.torso.rotation.x = this.torso.rotation.y = 0;
+    for (const [index, arm] of this.arms.entries()) {
+      arm.rotation.x = 0;
+      arm.rotation.z = index ? 0.15 : -0.15;
+    }
     this.object.rotation.y = Math.atan2(observerX - this.object.position.x, observerY - this.object.position.z);
   }
 }

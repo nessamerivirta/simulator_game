@@ -38,23 +38,31 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
     box(scene, palette.fieldstone, x, heightAt(x, z) + 0.27, z, 15.1, 0.52, 18);
   }
 
-  // The growers built outdoor beds and hung household lamps under the cave canopy.
-  for (const [x, z] of [[1458, 294], [1510, 286], [1593, 291], [1456, 425], [1519, 445], [1604, 420]]) {
+  // Shallow growing bowls shelter beneath a canopy fed by glowing seepwater.
+  const bowl = new T.CylinderGeometry(0.98, 0.62, 1, 13);
+  for (const [index, [x, z]] of [[1458, 294], [1510, 286], [1593, 291],
+    [1456, 425], [1519, 445], [1604, 420]].entries()) {
     const y = heightAt(x, z);
-    mesh(scene, ring, palette.fieldstone, x, y + 1.0, z, 16, 11, 3).rotation.x = -Math.PI / 2;
-    mesh(scene, ring, growth, x, y + 1.5, z, 13, 9, 2).rotation.x = -Math.PI / 2;
-    for (const offset of [-9, 6, 12]) {
-      box(scene, palette.metal, x + offset, y + 1.15, z - 7, 3, 2.2, 4);
+    const radius = 13 + index % 3 * 3;
+    mesh(scene, bowl, palette.fieldstone, x, y + 1.65, z, radius, 3.4, radius * 0.7);
+    mesh(scene, bowl, growth, x, y + 3.35, z, radius * 0.91, 0.4, radius * 0.63);
+    for (let j = 0; j < 11; j++) {
+      const angle = j * 2.4;
+      const r = Math.sqrt(j / 11) * radius * 0.84;
+      const nx = x + Math.cos(angle) * r;
+      const nz = z + Math.sin(angle) * r * 0.64;
+      const stalk = 1.2 + j % 4;
+      mesh(scene, bowl, growth, nx, y + 3.6 + stalk / 2, nz, 0.45, stalk, 0.45);
+      rock(scene, nx, y + 3.6 + stalk, nz, 2.2, 1.0, 2.2, j % 3 === 0 ? palette.violet : palette.cyan, true);
     }
+    const crown = y + 65 + index % 3 * 7;
+    tube(scene, [[x - 27, crown + 38, z - 7], [x - 10, crown + 16, z], [x, crown, z],
+      [x + 7, crown - 16, z + 6]], 1.65, growth);
+    tube(scene, [[x + 7, crown - 16, z + 6], [x + 5, y + 15, z + 4], [x + 2, y + 4, z]],
+      0.34, index % 2 ? palette.violet : palette.cyan);
   }
-  for (const x of [1469, 1575]) {
-    const z = 351;
-    tube(scene, [[x, 0, z - 44], [x, 27, z - 34], [x + 8, 49, z], [x + 2, 28, z + 36], [x, 0, z + 48]], 2.8, growth);
-    for (const offset of [-19, -8, 7, 21]) {
-      const height = 32 - Math.abs(offset) * 0.32;
-      box(scene, palette.metal, x + 5, height + 5, z + offset, 0.4, 18, 0.4);
-      box(scene, palette.amber, x + 5, height - 4, z + offset, 2.1, 3.8, 2.1);
-    }
+  for (const [x, z, height] of [[1441, 282, 54], [1556, 276, 82], [1625, 407, 69], [1460, 448, 49]]) {
+    rock(scene, x, height * 0.37, z, 15, height * 0.7, 18, palette.deepStone, true);
   }
 
   // The archive chain links the winch, the jammed door, and its overhead pulley.
@@ -62,17 +70,17 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
     const link = mesh(scene, ring, palette.metal, x, 20 - Math.sin(x / 20) * 1.2, 421, 1.5, 1.1, 1);
     link.rotation.x = Math.round(x / 2.6) % 2 ? Math.PI / 2 : 0;
   }
-  tube(scene, [[1814, 8, 425], [1826, 20, 421], [1888, 21, 421], [1889, 44, 413]], 0.35, palette.metal);
+  tube(scene, [[1814, 8, 425], [1826, 20, 421], [1888, 21, 421], [1889, 44, 413]], 0.53, palette.metal);
+  box(scene, palette.amber, 1823, 13, 427, 1.6, 2.7, 1.55);
   box(scene, iron, 1820, 1, 433, 9.5, 2, 27);
   for (const offset of [-4, 4]) box(scene, palette.metal, 1819 + offset, 3.2, 441, 1.4, 5, 10);
-  sign(scene, 1824, 16, 426.5, 21, 0, 'NORTH DOOR WINCH', 'GEARS BELOW');
-  sign(scene, 1885, 18, 419, 25, 0, 'OVERGROWTH', 'FOLLOW THE CHAIN');
   tube(scene, [[1940, 8, 445], [1936, 29, 416], [1908, 29, 399], [1899, 26, 359]], 1.6, palette.cyan);
 
   // The two branches come away from the gate at different heights.
   const height = heightAt(2426, 252);
   tube(scene, [[2390, height + 1, 211], [2407, height + 1, 232], [2425, height + 1, 251],
     [2439, height - 0.5, 271], [2460, height - 2, 286]], 2.6, palette.stone);
+  tube(scene, [[2390, height + 2.5, 211], [2407, height + 2.5, 232], [2425, height + 2.5, 251]], 0.85, palette.cyan);
   tube(scene, [[2411, height + 1, 220], [2426, height + 1, 250], [2410, height + 1, 282],
     [2371, height + 1, 308]], 1.5, palette.metal);
   const basin = new T.Group();
@@ -86,8 +94,11 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
   box(basin, inlay, 2460, basinBottom + 0.95, 286, 19, 0.22, 16);
   tube(basin, [[2425, height + 2, 252], [2439, height + 0.6, 271], [2460, basinBottom + 1, 286]], 0.66, inlay);
   basin.visible = false;
-  sign(scene, 2414, height + 9, 225, 21, -Math.PI / 2, 'SERVICE STAIR', 'WATER RETURNS BELOW');
-  sign(scene, 2440, height + 10, 264, 21, -Math.PI / 2, 'CATCH BASIN', 'OVERFLOW');
+  const stairFlow = new T.Group();
+  scene.add(stairFlow);
+  tube(stairFlow, [[2424, height + 2.6, 251], [2410, height + 2.3, 282], [2371, height + 1.9, 308]], 0.73, palette.cyan);
+  box(scene, palette.metal, 2426, height + 4, 252, 9.5, 1.5, 6);
+  box(scene, palette.amber, 2426, height + 9.6, 253.8, 1.9, 1.05, 0.75);
   for (const z of [239, 248, 257]) box(scene, palette.cyan, 2421, height + 0.4, z, 2.4, 0.35, 2.4);
 
 
@@ -128,8 +139,6 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
   sign(scene, 1960.5, 19, 463, 27, -Math.PI / 2, 'RESTRICTED', 'FOLLOW YELLOW LINE');
   sign(scene, 2092, 17, 625, 27, Math.PI, 'SURFACE INTAKE', 'WEATHER RECORDS');
   sign(scene, 2105, 16, 532, 21, Math.PI, 'INTAKE BAY', 'AUTHORIZED CREW');
-  sign(scene, 2127, 15, 455, 23, -Math.PI / 2, 'LIFT POWER', 'AMBER SUPPLY');
-  sign(scene, 2190, 16, 444, 21, 0, 'SURFACE LIFT', 'RETURN SERVICE');
   for (let step = 0; step < 5; step++) {
     box(scene, palette.stone, 1936 + step * 6, step * 0.12, 474, 5.9, 0.3 + step * 0.24, 64);
   }
@@ -152,5 +161,5 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
     box(scene, palette.metal, 2207, 7, z, 23, 1.2, 1);
     box(scene, inlay, 2207, 1.3, z, 23, 0.53, 1);
   }
-  return { basin, liftPower };
+  return { basin, stairFlow, liftPower };
 }

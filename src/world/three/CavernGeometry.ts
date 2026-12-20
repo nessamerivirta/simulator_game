@@ -70,17 +70,41 @@ export function ground(scene: T.Scene, map: WorldMap) {
     const sampleZ = discontinuity ? T.MathUtils.clamp(z, faceRow * size + 0.1, (faceRow + 1) * size - 0.1) : z;
     return [x, (map.heightAt?.(sampleX, sampleZ) ?? 0) + Math.sin(x * 0.13 + z * 0.11) * 0.46, z];
   }
+  // Adjacent tiles share their horizontal edges. Close any exposed vertical
+  // face where a wet bank or chasm steps down from the walkable surface.
+  function joinEdge(a: [number, number, number], b: [number, number, number],
+    c: [number, number, number], d: [number, number, number]) {
+    if (Math.max(Math.abs(a[1] - c[1]), Math.abs(b[1] - d[1])) < 0.01) return;
+    const edgeColor = new T.Color(0x384950);
+    for (const point of [a, b, c, c, b, d, a, c, b, c, d, b]) {
+      positions.push(...point);
+      colors.push(edgeColor.r, edgeColor.g, edgeColor.b);
+    }
+  }
+
+  function corner(col: number, row: number, faceCol: number, faceRow: number) {
+    const point = vertex(col, row, faceCol, faceRow);
+    if (map.groundAt(faceCol, faceRow) === 'water') point[1] -= 2;
+    return point;
+  }
+
   for (let row = 0; row < map.rows; row++) {
     for (let col = 0; col < map.columns; col++) {
       const tile = map.groundAt(col, row);
-      const points = [vertex(col, row, col, row), vertex(col, row + 1, col, row),
-        vertex(col + 1, row, col, row), vertex(col + 1, row + 1, col, row)];
+      const points = [corner(col, row, col, row), corner(col, row + 1, col, row),
+        corner(col + 1, row, col, row), corner(col + 1, row + 1, col, row)];
+      if (col + 1 < map.columns && tile !== map.groundAt(col + 1, row)) {
+        joinEdge(points[2], points[3], corner(col + 1, row, col + 1, row), corner(col + 1, row + 1, col + 1, row));
+      }
+      if (row + 1 < map.rows && tile !== map.groundAt(col, row + 1)) {
+        joinEdge(points[1], points[3], corner(col, row + 1, col, row + 1), corner(col + 1, row + 1, col, row + 1));
+      }
       const color = new T.Color(tones[tile]);
       for (const triangle of [[0, 1, 2], [2, 1, 3]]) {
         const tint = color.clone().multiplyScalar(0.93 + 0.17 * Math.sin(col * 5 + row * 8 + triangle[0]));
         for (const index of triangle) {
           const point = points[index];
-          positions.push(point[0], point[1] - (tile === 'water' ? 2 : 0), point[2]);
+          positions.push(...point);
           colors.push(tint.r, tint.g, tint.b);
         }
       }

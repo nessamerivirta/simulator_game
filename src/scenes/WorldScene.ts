@@ -335,6 +335,11 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private verb(object: Interactable) {
+    if (object.kind === 'mechanism') {
+      if (object.form === 'rock') return 'Pry out';
+      if (object.form === 'winch' || object.form === 'valve') return 'Turn';
+      if (object.form === 'switch') return 'Check';
+    }
     return { inspect: 'Inspect', collect: 'Take', mechanism: 'Use', lift: 'Board', gate: 'Examine' }[object.kind];
   }
 

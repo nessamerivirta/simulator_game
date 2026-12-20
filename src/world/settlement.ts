@@ -96,14 +96,14 @@ export const settlement: WorldMap = {
         'If you want to know what changed, ask Mara the lamplighter near the arch.',
       ],
     },
-    { id: 'tavin', name: 'Tavin', x: 552, y: 403, coat: '#7c675b', dialogue: [],
+    { id: 'tavin', name: 'Tavin', chore: { kind: 'sort', heading: 0.85 }, x: 552, y: 403, coat: '#7c675b', dialogue: [],
       appearance: { hair: '#251f2b', skin: '#795342', style: 'cropped', build: [1.16, 0.96] } },
-    { id: 'eska', name: 'Eska', x: 472, y: 326, coat: '#687973', dialogue: [],
+    { id: 'eska', name: 'Eska', chore: { kind: 'tend', heading: -0.5 }, x: 472, y: 326, coat: '#687973', dialogue: [],
       appearance: { hair: '#bc9064', skin: '#bd8b71', style: 'bun', build: [0.85, 1.12] } },
-    { id: 'rune', name: 'Rune', x: 683, y: 414, coat: '#766c78', dialogue: [],
+    { id: 'rune', name: 'Rune', chore: { kind: 'sweep', heading: 2.45 }, x: 683, y: 414, coat: '#766c78', dialogue: [],
       appearance: { hair: '#534134', skin: '#a57457', style: 'hood', build: [1, 1.02] } },
     {
-      id: 'sela', name: 'Sela · Glowbed keeper', x: 1503, y: 391, coat: '#627958', appearance: { hair: '#703e2d', skin: '#9e664f', style: 'bun', build: [0.89, 0.94] },
+      id: 'sela', name: 'Sela · Glowbed keeper', chore: { kind: 'tend', heading: 1.7 }, x: 1503, y: 391, coat: '#627958', appearance: { hair: '#703e2d', skin: '#9e664f', style: 'bun', build: [0.89, 0.94] },
       dialogue: [
         'Hold your lamp low. These caps curl up if the flame gets too close.',
         'We used to grow enough light here for every house in the Hollow. I still keep a bed for the families who come to gather it.',

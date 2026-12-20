@@ -45,6 +45,8 @@ export class HollowView {
   private readonly bloom: UnrealBloomPass;
   private readonly scene = new T.Scene();
   private readonly camera = new T.PerspectiveCamera(54, 1, 0.45, 1540);
+  private readonly dialoguePanel = document.querySelector<HTMLElement>('#dialogue')!;
+  private readonly dialogueSpeaker = document.querySelector<HTMLElement>('#speaker')!;
   private readonly labels = document.querySelectorAll<HTMLElement>('#world-labels .world-label');
   private readonly viewHost = document.querySelector<HTMLElement>('.game-frame')!;
   private readonly labelHost = document.querySelector<HTMLElement>('#world-labels')!;
@@ -162,6 +164,8 @@ export class HollowView {
     this.light(1990, 20, 446, 0xe9a46c, 1600, 75);
     this.light(2080, 22, 563, 0xe7a457, 2500, 100);
     this.light(2090, 18, 619, 0x79a9a7, 1800, 85);
+    this.wisp(1518, 13, 331, 0x65bcb9, 145, 22, 0.23);
+    this.wisp(1594, 37, 428, 0x8877c1, 106, 34, 0.25);
     this.wisp(1779, 24, 473, 0x6a8ca8, 101, 38, 0.20);
     this.wisp(2073, 27, 207, 0x507dad, 163, 62, 0.26);
     this.wisp(2190, 16, 236, 0x4ca09a, 185, 50, 0.27);
@@ -179,7 +183,7 @@ export class HollowView {
     for (const [x, z, scale] of [[1455, 311, 17], [1503, 280, 28], [1592, 297, 22],
       [1607, 420, 25], [1523, 443, 18], [1456, 410, 15]]) {
       this.fungi(x, this.heightAt(x, z), z, scale);
-      this.light(x, this.heightAt(x, z) + scale * 0.8, z, 0x75bda7, 1600, 100);
+      this.light(x, this.heightAt(x, z) + scale * 0.8, z, x % 2 ? 0x9878d3 : 0x51d5bd, 2100, 112);
     }
     shadows(this.scene, map, this.halo);
     stairway(this.scene, this.heightAt);
@@ -213,6 +217,7 @@ export class HollowView {
     map.residents.forEach((resident, index) => {
       const model = new HollowResident(resident, this.heightAt(resident.x, resident.y));
       this.scene.add(model.object);
+      if (model.workstation) this.scene.add(model.workstation);
       if (resident.id === 'iven') this.iven = model.object;
       this.residents.push({ model, index });
     });
@@ -309,7 +314,10 @@ export class HollowView {
   }
 
   openGate(id: string, animate = false) {
-    if (id === 'upper-conduit') this.storyVisuals.basin.visible = true;
+    if (id === 'upper-conduit') {
+      this.storyVisuals.basin.visible = true;
+      this.storyVisuals.stairFlow.visible = false;
+    }
     if (id === 'lift-shutter') this.storyVisuals.liftPower.visible = true;
     const gate = this.gates.get(id);
     const data = this.gateForms.get(id);
@@ -399,7 +407,7 @@ export class HollowView {
     this.updateLights();
 
     for (const { animal, art } of this.wildlife) art.update(time, this.heightAt(animal.x, animal.y));
-    for (const { model } of this.residents) model.updateIdle(time / 1000, origin.x, origin.y);
+    for (const { model, index } of this.residents) model.updateIdle(time / 1000, origin.x, origin.y, !this.dialoguePanel.hidden && this.dialogueSpeaker.textContent === this.labels[index]?.textContent);
     // Keep the glow sprites and local light spill on slower GPUs.
     if (this.pixelBudget >= 750000) this.composer.render();
     else this.renderer.render(this.scene, this.camera);
