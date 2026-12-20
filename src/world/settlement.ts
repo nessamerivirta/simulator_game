@@ -88,7 +88,22 @@ export const settlement: WorldMap = {
   residents: [
     ...finaleResidents,
     {
-      id: 'sela', name: 'Sela · Glowbed keeper', x: 1503, y: 391, coat: '#627958',
+      id: 'neri', name: 'Neri · Lampmender', x: 385, y: 373, coat: '#787561',
+      appearance: { hair: '#cfc0a1', skin: '#896354', style: 'hood', build: [1.11, 0.88] },
+      dialogue: [
+        'You’re in Lantern Hollow. We grow our light here. The fungi light the paths, and the beacon tells us when to wake, work and rest.',
+        'None of us has seen the sky. The old rules say the ways up must stay sealed. Most people stopped asking why.',
+        'If you want to know what changed, ask Mara the lamplighter near the arch.',
+      ],
+    },
+    { id: 'tavin', name: 'Tavin', x: 552, y: 403, coat: '#7c675b', dialogue: [],
+      appearance: { hair: '#251f2b', skin: '#795342', style: 'cropped', build: [1.16, 0.96] } },
+    { id: 'eska', name: 'Eska', x: 472, y: 326, coat: '#687973', dialogue: [],
+      appearance: { hair: '#bc9064', skin: '#bd8b71', style: 'bun', build: [0.85, 1.12] } },
+    { id: 'rune', name: 'Rune', x: 683, y: 414, coat: '#766c78', dialogue: [],
+      appearance: { hair: '#534134', skin: '#a57457', style: 'hood', build: [1, 1.02] } },
+    {
+      id: 'sela', name: 'Sela · Glowbed keeper', x: 1503, y: 391, coat: '#627958', appearance: { hair: '#703e2d', skin: '#9e664f', style: 'bun', build: [0.89, 0.94] },
       dialogue: [
         'Hold your lamp low. These caps curl up if the flame gets too close.',
         'We used to grow enough light here for every house in the Hollow. I still keep a bed for the families who come to gather it.',
@@ -103,7 +118,7 @@ export const settlement: WorldMap = {
       }],
     },
     {
-      id: 'mara', name: 'Mara · Lamplighter', topics: maraTopics, x: 475, y: 375, coat: '#b66b52',
+      id: 'mara', name: 'Mara · Lamplighter', topics: maraTopics, x: 475, y: 375, coat: '#916650', appearance: { hair: '#2d2027', skin: '#d8a788', style: 'braid', build: [0.95, 1] },
       dialogue: [
         'A green leaf fell through the ceiling last night. A real one. I hid it before the watch arrived.',
         'It’s unlike anything that grows here. And now the beacon’s flashing out of rhythm. Iven went to find out why, and he hasn’t come back.',
@@ -111,7 +126,7 @@ export const settlement: WorldMap = {
       ],
     },
     {
-      id: 'oren', name: 'Oren · Bridgekeeper', topics: orenTopics, discovery: orenClue, x: 786, y: 396, coat: '#52968f',
+      id: 'oren', name: 'Oren · Bridgekeeper', topics: orenTopics, discovery: orenClue, x: 786, y: 396, coat: '#64817a', appearance: { hair: '#a69d8a', skin: '#987460', style: 'beard', build: [1.2, 1.07] },
       dialogue: [
         'Hear that under the bridge? My father called it the river. My grandfather swore it was a machine.',
         'Some of that water runs uphill. Iven noticed something strange at Stillwater Lake, too. From the far side of the bridge, take the upper trail north to look for his notes.',

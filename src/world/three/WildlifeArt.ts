@@ -32,6 +32,17 @@ export class WildlifeArt {
       }
       const tail = mesh(this.root, barb, membrane, -4.7, -0.2, 0, 0.5, 3.9, 0.8);
       tail.rotation.z = Math.PI / 2;
+    } else if (animal.home.species === 'lantern-slug') {
+      mesh(this.root, oval, membrane, 0, 1.15, 0, 5.2, 1.45, 2.2);
+      mesh(this.root, oval, membrane, 3.7, 1.7, 0, 2.1, 1.4, 1.51);
+      for (const x of [-2.7, -0.55, 1.55]) {
+        mesh(this.root, oval, palette.amber, x, 2.32, 0, 0.85, 0.67, 1.35);
+      }
+      for (const side of [-1, 1]) {
+        const stalk = mesh(this.root, legs, membrane, 4.42, 2.85, side * 0.8, 0.36, 2.15, 0.36);
+        stalk.rotation.z = -0.42;
+        mesh(this.root, oval, palette.cyan, 4.9, 3.82, side * 0.93, 0.34, 0.36, 0.34);
+      }
     } else {
       mesh(this.root, oval, shell, -0.9, 3.4, 0, 5.3, 3.3, 3.7);
       mesh(this.root, oval, joint, 3.9, 2.45, 0, 2.6, 1.7, 2.25);
@@ -62,6 +73,7 @@ export class WildlifeArt {
     const glider = home.species === 'glider';
     this.root.position.set(x, ground + (glider ? 10.8 + Math.sin(time / 650) * 1.4 : 0), y);
     this.root.rotation.y = -heading;
+    if (home.species === 'lantern-slug') this.root.scale.set(1 + Math.sin(time / 330) * 0.12, 1, 1);
     for (const [index, limb] of this.limbs.entries()) {
       if (glider) limb.rotation.x = (index ? -1 : 1) * Math.sin(time / 140) * 0.42;
       else limb.rotation.y = Math.sin(time / 95 + index * 2.17) * 0.23;

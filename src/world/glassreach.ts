@@ -80,7 +80,7 @@ export const reachBuildings: Building[] = [
 export const reachGates: Gate[] = [
   { id: 'overgrowth-door', x: 1856, y: 403, width: 64, height: 13, roof: 'ancient', form: 'shutter', elevation: 38 },
   { id: 'stillwater-sluice', x: 1176, y: 160, width: 39, height: 29, roof: 'ancient', form: 'water', elevation: 7 },
-  { id: 'upper-conduit', x: 1942, y: 415, width: 18, height: 114, roof: 'ancient', elevation: 18, form: 'water' },
+  { id: 'upper-conduit', x: 1942, y: 415, width: 18, height: 114, roof: 'ancient', elevation: 66, form: 'bulkhead' },
   { id: 'listening-seam', x: 1636, y: 333, width: 19, height: 51, roof: 'ancient' },
 ];
 
@@ -145,8 +145,8 @@ export const reachObjects: Interactable[] = [
     },
   },
   {
-    id: 'upper-door', name: 'Flooded conduit stair', x: 1938, y: 472, kind: 'gate', gate: 'upper-conduit',
-    hint: 'Water covers the conduit steps. Iven’s voice carries through the rail vent. A pipe feeding the stair runs north into the Overgrowth.',
+    id: 'upper-door', name: 'Closed flood barrier', x: 1938, y: 472, kind: 'gate', gate: 'upper-conduit',
+    hint: 'The warning plate says the barrier stays shut while the service stair is flooded. Follow the marked pipe north into the Overgrowth.',
   },
 
   {

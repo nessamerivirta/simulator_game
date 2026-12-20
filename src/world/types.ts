@@ -21,6 +21,7 @@ export interface Resident extends Point {
   id: string;
   name: string;
   coat: string;
+  appearance?: { hair: string; skin: string; style: 'braid' | 'cropped' | 'bun' | 'hood' | 'beard'; build: readonly [number, number] };
   dialogue: readonly string[];
   topics?: readonly Topic[];
   discovery?: Discovery;
@@ -28,7 +29,7 @@ export interface Resident extends Point {
 
 export interface Creature extends Point {
   id: string;
-  species: 'glider' | 'crawler';
+  species: 'glider' | 'crawler' | 'lantern-slug';
 }
 
 export interface WorldMap {
@@ -76,7 +77,7 @@ export type Interactable = Point & { id: string; name: string } & (
 
 export interface Gate extends Building {
   id: string;
-  form?: 'water' | 'shutter';
+  form?: 'water' | 'shutter' | 'bulkhead';
 }
 
 export interface Area extends Point {

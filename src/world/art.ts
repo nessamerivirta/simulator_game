@@ -154,7 +154,7 @@ export function propTexture(prop: Prop) {
   return canvas;
 }
 
-export function actorTexture(scene: Phaser.Scene, key: string, coat: string, hair: string, stride = 0) {
+export function actorTexture(scene: Phaser.Scene, key: string, coat: string, hair: string, stride = 0, appearance?: import('./types').Resident['appearance']) {
   if (scene.textures.exists(key)) return;
   const texture = scene.textures.createCanvas(key, 17, 24)!;
   const paint = painter(texture.context);
@@ -170,10 +170,18 @@ export function actorTexture(scene: Phaser.Scene, key: string, coat: string, hai
   paint('#ddbb94', 7, 11, 3, 6);
   paint('#201523', 4, 1, 9, 9);
   paint(hair, 5, 1, 7, 4);
-  paint('#ce9b80', 5, 5, 7, 5);
-  paint('#f1c39a', 5, 5, 5, 3);
+  paint(appearance?.skin ?? '#ce9b80', 5, 5, 7, 5);
+  paint(appearance?.skin ?? '#f1c39a', 5, 5, 5, 3);
   paint('#392439', 6, 6, 1, 1);
   paint('#392439', 10, 6, 1, 1);
+  if (appearance?.style === 'hood') {
+    paint(coat, 3, 0, 11, 3);
+    paint(coat, 3, 3, 2, 8);
+    paint(coat, 12, 3, 2, 8);
+  }
+  if (appearance?.style === 'beard') paint(hair, 5, 8, 7, 3);
+  if (appearance?.style === 'bun') paint(hair, 7, 0, 4, 3);
+  if (appearance?.style === 'braid') paint(hair, 11, 4, 1, 8);
   texture.refresh();
 }
 
@@ -240,7 +248,7 @@ export function objectTexture(kind: import('./types').Interactable['kind']) {
   return canvas;
 }
 
-export function creatureTexture(species: 'glider' | 'crawler') {
+export function creatureTexture(species: import('./types').Creature['species']) {
   const canvas = document.createElement('canvas');
   canvas.width = 20;
   canvas.height = 10;
@@ -250,6 +258,12 @@ export function creatureTexture(species: 'glider' | 'crawler') {
     draw('#52a8a2', 4, 4, 12, 2);
     draw('#a6ead6', 8, 3, 4, 3);
     draw('#296d79', 9, 7, 2, 2);
+  } else if (species === 'lantern-slug') {
+    draw('#325b49', 2, 7, 16, 3);
+    draw('#689661', 5, 5, 11, 3);
+    draw('#dbc783', 6, 4, 3, 2);
+    draw('#f3e19c', 13, 4, 3, 2);
+    draw('#a6be69', 16, 3, 1, 4);
   } else {
     draw('#221e2e', 2, 6, 16, 2);
     draw('#414257', 4, 3, 12, 4);

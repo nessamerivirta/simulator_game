@@ -1,6 +1,7 @@
 import * as T from 'three';
 import type { Building, Gate, Interactable, WorldMap } from '../types';
 import { box, mesh, palette, pillar, rock } from './CavernGeometry';
+import { sign } from './Signage';
 import { stoneFinish } from './StoneFinish';
 
 type GroundHeight = (x: number, z: number) => number;
@@ -55,6 +56,19 @@ export function reachGate(scene: T.Scene, gate: Gate, heightAt: GroundHeight) {
     for (let i = 0; i < 6; i++) {
       box(door, inlay, x + Math.sin(i) * gate.width * 0.27, y + height + 0.06,
         z + gate.height * (i / 6 - 0.42), gate.width * 0.28, 0.12, 0.36);
+    }
+    return door;
+  }
+  if (gate.form === 'bulkhead') {
+    box(door, palette.recess, x, y + height / 2, z, gate.width, height, gate.height);
+    for (const offset of [-0.39, -0.18, 0, 0.18, 0.39]) {
+      box(door, palette.metal, x - gate.width / 2 - 0.7, y + height / 2, z + gate.height * offset, 1.8, height, 1.95);
+    }
+    const face = x - gate.width / 2 - 1.7;
+    sign(door, face, y + 23, z, 32, -Math.PI / 2, 'FLOOD LOCK', 'DRAIN AT SUNWELL');
+    for (const side of [-1, 1]) {
+      box(door, palette.amber, face, y + 19, z + side * 22, 0.56, 1.9, 6);
+      box(scene, palette.metal, x, y + height * 0.52, z + side * (gate.height / 2 - 2), gate.width + 2, height + 10, 4);
     }
     return door;
   }

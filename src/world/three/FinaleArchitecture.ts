@@ -1,9 +1,12 @@
 import * as T from 'three';
 import { box, mesh, palette, pillar, rock } from './CavernGeometry';
+import { sign } from './Signage';
 import { veinTree } from './VeinTree';
 
 const ring = new T.TorusGeometry(1, 0.085, 6, 24, Math.PI);
 const growth = new T.MeshStandardMaterial({ color: 0x3c5450, roughness: 0.91, flatShading: true });
+const iron = new T.MeshStandardMaterial({ color: 0x46484a, metalness: 0.54, roughness: 0.68 });
+const ochre = new T.MeshStandardMaterial({ color: 0xa18447, roughness: 0.9 });
 const inlay = new T.MeshStandardMaterial({ color: 0x7db4a1, emissive: 0x3d7c6f, emissiveIntensity: 0.57 });
 
 function tube(scene: T.Object3D, points: readonly (readonly [number, number, number])[],
@@ -60,6 +63,11 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
     link.rotation.x = Math.round(x / 2.6) % 2 ? Math.PI / 2 : 0;
   }
   tube(scene, [[1814, 8, 425], [1826, 20, 421], [1888, 21, 421], [1889, 44, 413]], 0.35, palette.metal);
+  box(scene, iron, 1820, 1, 433, 9.5, 2, 27);
+  for (const offset of [-4, 4]) box(scene, palette.metal, 1819 + offset, 3.2, 441, 1.4, 5, 10);
+  sign(scene, 1824, 16, 426.5, 21, 0, 'NORTH DOOR WINCH', 'GEARS BELOW');
+  sign(scene, 1885, 18, 419, 25, 0, 'OVERGROWTH', 'FOLLOW THE CHAIN');
+  tube(scene, [[1940, 8, 445], [1936, 29, 416], [1908, 29, 399], [1899, 26, 359]], 1.6, palette.cyan);
 
   // The two branches come away from the gate at different heights.
   const height = heightAt(2426, 252);
@@ -78,6 +86,10 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
   box(basin, inlay, 2460, basinBottom + 0.95, 286, 19, 0.22, 16);
   tube(basin, [[2425, height + 2, 252], [2439, height + 0.6, 271], [2460, basinBottom + 1, 286]], 0.66, inlay);
   basin.visible = false;
+  sign(scene, 2414, height + 9, 225, 21, -Math.PI / 2, 'SERVICE STAIR', 'WATER RETURNS BELOW');
+  sign(scene, 2440, height + 10, 264, 21, -Math.PI / 2, 'CATCH BASIN', 'OVERFLOW');
+  for (const z of [239, 248, 257]) box(scene, palette.cyan, 2421, height + 0.4, z, 2.4, 0.35, 2.4);
+
 
   // The conduit uses the same worn stone, with just enough infrastructure to show its purpose.
   for (const z of [430, 512]) {
@@ -93,6 +105,31 @@ export function finaleArchitecture(scene: T.Scene, heightAt: (x: number, z: numb
   for (let x = 1980; x < 2224; x += 20) {
     box(scene, palette.stone, x, 0.19, 474, 19.7, 0.43, 62);
   }
+  // The intake uses welded panels, walkways and surface markings.
+  for (let z = 534; z <= 629; z += 13) {
+    box(scene, iron, 2085, 0.29, z, 60, 0.56, 12.4);
+    for (const x of [2060, 2110]) box(scene, palette.metal, x, 0.62, z, 2.9, 0.24, 11.6);
+    box(scene, ochre, 2073, 0.65, z, 1.1, 0.18, 10);
+  }
+  for (const x of [2054, 2116]) {
+    tube(scene, [[x, 7, 534], [x, 9, 561], [x, 32, 588], [x, 44, 617], [x, 44, 634]], 2.8, iron);
+    for (const z of [548, 565, 591, 625]) {
+      box(scene, iron, x, 16, z, 5, 32, 4);
+      box(scene, ochre, x, 11, z, 5.2, 2.5, 4.2);
+    }
+    box(scene, iron, x, 20, 630, 21, 40, 4);
+  }
+  const route = [[1955, 469], [1955, 509], [1988, 509], [1988, 440], [2031, 440], [2031, 469], [2150, 469]] as const;
+  for (let i = 1; i < route.length; i++) {
+    const [x0, z0] = route[i - 1];
+    const [x, z] = route[i];
+    box(scene, ochre, (x + x0) / 2, 0.49, (z + z0) / 2, Math.abs(x - x0) + 1.5, 0.13, Math.abs(z - z0) + 1.5);
+  }
+  sign(scene, 1960.5, 19, 463, 27, -Math.PI / 2, 'RESTRICTED', 'FOLLOW YELLOW LINE');
+  sign(scene, 2092, 17, 625, 27, Math.PI, 'SURFACE INTAKE', 'WEATHER RECORDS');
+  sign(scene, 2105, 16, 532, 21, Math.PI, 'INTAKE BAY', 'AUTHORIZED CREW');
+  sign(scene, 2127, 15, 455, 23, -Math.PI / 2, 'LIFT POWER', 'AMBER SUPPLY');
+  sign(scene, 2190, 16, 444, 21, 0, 'SURFACE LIFT', 'RETURN SERVICE');
   for (let step = 0; step < 5; step++) {
     box(scene, palette.stone, 1936 + step * 6, step * 0.12, 474, 5.9, 0.3 + step * 0.24, 64);
   }

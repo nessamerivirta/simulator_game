@@ -56,7 +56,7 @@ export class Wildlife {
         continue;
       }
       if (length < 0.6) continue;
-      const amount = Math.min(length, (hunting ? 53 : 16) * Math.min(delta, 50) / 1000);
+      const amount = Math.min(length, (hunting ? 53 : home.species === 'lantern-slug' ? 5 : 16) * Math.min(delta, 50) / 1000);
       const dx = (target.x - animal.x) / length;
       const dy = (target.y - animal.y) / length;
       animal.heading = Math.atan2(dy, dx);

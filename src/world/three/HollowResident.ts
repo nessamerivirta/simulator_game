@@ -49,12 +49,16 @@ export class HollowResident {
 
   constructor(resident: Resident, ground: number) {
     this.phase = resident.x * 0.27;
-    const keeper = resident.id === 'oren';
+    const appearance = resident.appearance;
+    const style = appearance?.style ?? 'braid';
+    const keeper = style === 'beard';
     const coat = fabric(resident.coat);
-    const panel = fabric(keeper ? 0x254849 : 0x61373e);
-    const trim = fabric(keeper ? 0x91a38e : 0xcca475);
-    const skin = fabric(keeper ? 0xae8970 : 0xbc8e75);
-    const hair = fabric(keeper ? 0x4e5053 : 0x241e2e);
+    const panel = fabric(0x41494b);
+    const trim = fabric(0xb69b77);
+    const skin = fabric(appearance?.skin ?? '#bc8e75');
+    const hair = fabric(appearance?.hair ?? '#241e2e');
+    const [width, height] = appearance?.build ?? [1, 1];
+    this.object.scale.set(width, height, width);
     this.object.position.set(resident.x, ground, resident.y);
     this.object.add(this.torso);
     const t = this.torso;
@@ -121,6 +125,19 @@ export class HollowResident {
     if (keeper) {
       loft(t, hair, [[17.76, 0.49, 0.3, 0.97], [18.15, 1.07, 0.47, 0.82], [18.61, 1.02, 0.29, 0.79]]);
       mesh(t, round, palette.metal, 0.98, 13.2, 1.62).rotation.x = Math.PI / 2;
+    } else if (style === 'hood') {
+      loft(t, coat, [[18.8, 1.64, 0.94, -0.46], [20.4, 1.70, 1.42, -0.26],
+        [21.72, 1.56, 1.37, -0.16], [22.9, 0.81, 1.01, -0.48]]);
+      for (const sign of [-1, 1]) box(t, trim, sign * 1.54, 19.7, 0.36, 0.17, 3.04, 0.77);
+    } else if (style === 'bun') {
+      const bun = loft(t, hair, [[21.75, 0.50, 0.65, -0.65], [22.6, 0.76, 0.73, -0.66],
+        [23.38, 0.51, 0.52, -0.69]]);
+      bun.position.x = 0.35;
+      mesh(t, stud, palette.metal, 1.38, 18.82, 0.35);
+    } else if (style === 'cropped') {
+      const band = box(t, trim, 0, 20.88, 0.88, 2.43, 0.23, 0.29);
+      band.rotation.z = -0.10;
+      box(t, leather, -1.7, 11.1, 0.98, 1.6, 2.37, 0.71);
     } else {
       const braidEnd = loft(t, hair, [[16.2, 0.21, 0.26, -0.54], [18.1, 0.45, 0.46, -0.76],
         [20.82, 0.69, 0.59, -1.02]]);

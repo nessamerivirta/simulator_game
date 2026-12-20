@@ -64,5 +64,10 @@ export const wildlife: Creature[] = [
   { id: 'lake-glider', species: 'glider', x: 1334, y: 205 },
   { id: 'grove-glider', species: 'glider', x: 1237, y: 618 },
   { id: 'cistern-crawler', species: 'crawler', x: 1652, y: 603 },
-  { id: 'gully-crawler', species: 'crawler', x: 1470, y: 641 },
+  { id: 'gully-crawler', species: 'crawler', x: 1470, y: 654 },
+  { id: 'silt-crawler', species: 'crawler', x: 1667, y: 276 },
+  { id: 'grove-edge-crawler', species: 'crawler', x: 1409, y: 550 },
+  { id: 'rainroot-crawler', species: 'crawler', x: 2264, y: 320 },
+  { id: 'rainroot-lantern-slug', species: 'lantern-slug', x: 2195, y: 318 },
+  { id: 'grove-lantern-slug', species: 'lantern-slug', x: 1193, y: 540 },
 ];

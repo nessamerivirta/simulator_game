@@ -295,7 +295,7 @@ export class WorldScene extends Phaser.Scene {
     const useHollow = this.hollow !== undefined;
     this.hollow?.setVisible(useHollow);
     if (useHollow) {
-      this.hollow?.render(viewOrigin, this.player.heading, this.pitch, eye, this.menu.fov, time);
+      this.hollow?.render(viewOrigin, this.player.heading, this.pitch, eye, this.menu.fov, time, (from, to) => this.view.canSee(from, to));
     } else {
       this.view.setFov(this.menu.fov);
       this.view.render(viewOrigin, this.player.heading, time, this.pitch, eye);
@@ -418,7 +418,7 @@ export class WorldScene extends Phaser.Scene {
     let nearest: Target | undefined;
     let range = 43;
     const origin = this.player.body.center;
-    const targets = [...this.map.residents, ...(this.map.interactables ?? [])];
+    const targets = [...this.map.residents.filter(resident => resident.dialogue.length), ...(this.map.interactables ?? [])];
     for (const target of targets) {
       if ('kind' in target && !this.expedition.visible(target)) continue;
       const dx = target.x - origin.x;

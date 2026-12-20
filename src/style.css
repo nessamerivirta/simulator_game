@@ -96,6 +96,7 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
   padding: clamp(24px, 10vw, 160px);
   background: linear-gradient(90deg, #0c0a14f7, #100c19df 35%, #100c1955 77%);
 }
+.opening-context { max-width: 29rem; margin: 0; color: #e3d6c6; font-size: clamp(0.95rem, 2vw, 1.15rem); line-height: 1.5; }
 .main-menu-content { display: grid; justify-items: start; gap: 25px; padding-bottom: 4vh; }
 .main-menu .sigil { width: 26px; height: 26px; }
 .main-menu h1 { font-size: clamp(36px, 10vw, 150px); letter-spacing: .14em; }

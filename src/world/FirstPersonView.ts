@@ -137,14 +137,14 @@ export class FirstPersonView {
     labels.replaceChildren();
     for (const resident of map.residents) {
       const key = `resident-${resident.id}`;
-      actorTexture(scene, key, resident.coat, '#4b3444');
+      actorTexture(scene, key, resident.coat, resident.appearance?.hair ?? '#4b3444', 0, resident.appearance);
       const image = scene.textures.get(key).getSourceImage() as HTMLCanvasElement;
       const label = document.createElement('span');
       label.className = 'world-label';
-      label.textContent = resident.name;
+      label.textContent = resident.dialogue.length ? resident.name : '';
       label.hidden = true;
       labels.append(label);
-      this.sprites.push({ ...resident, image, width: 17, height: 24, lift: this.heightAt(resident.x, resident.y) - 1, label });
+      this.sprites.push({ ...resident, image, width: 17 * (resident.appearance?.build[0] ?? 1), height: 24 * (resident.appearance?.build[1] ?? 1), lift: this.heightAt(resident.x, resident.y) - 1, label: resident.dialogue.length ? label : undefined });
     }
     scene.add.image(0, 0, this.texture.key).setOrigin(0)
       .setDisplaySize(scene.scale.width, scene.scale.height);

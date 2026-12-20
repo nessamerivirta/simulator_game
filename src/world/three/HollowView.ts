@@ -159,6 +159,9 @@ export class HollowView {
     this.wisp(1332, 31, 561, 0x5377b6, 175, 47, 0.24);
     this.wisp(1238, 39, 622, 0x4c9f9e, 179, 105, 0.24);
     this.wisp(1292, -15, 376, 0x697bc5, 122, 85, 0.23);
+    this.light(1990, 20, 446, 0xe9a46c, 1600, 75);
+    this.light(2080, 22, 563, 0xe7a457, 2500, 100);
+    this.light(2090, 18, 619, 0x79a9a7, 1800, 85);
     this.wisp(1779, 24, 473, 0x6a8ca8, 101, 38, 0.20);
     this.wisp(2073, 27, 207, 0x507dad, 163, 62, 0.26);
     this.wisp(2190, 16, 236, 0x4ca09a, 185, 50, 0.27);
@@ -343,7 +346,7 @@ export class HollowView {
     }
   }
 
-  render(origin: Point, angle: number, pitch: number, eyeHeight: number, fov: number, time: number) {
+  render(origin: Point, angle: number, pitch: number, eyeHeight: number, fov: number, time: number, canSee?: (from: Point, to: Point) => boolean) {
     const width = this.viewHost.clientWidth;
     const height = this.viewHost.clientHeight;
     if (!width || !height) return;
@@ -405,7 +408,8 @@ export class HollowView {
     for (const label of this.labels) label.hidden = true;
     for (const { model: { object }, index } of this.residents) {
       const label = this.labels[index];
-      if (!label || this.camera.position.distanceTo(object.position) > 85) continue;
+      if (!label?.textContent || this.camera.position.distanceTo(object.position) > 85 ||
+        (canSee && !canSee(origin, { x: object.position.x, y: object.position.z }))) continue;
       this.projected.copy(object.position);
       this.projected.y += 23;
       this.projected.project(this.camera);
