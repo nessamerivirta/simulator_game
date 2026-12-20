@@ -207,3 +207,17 @@ kbd { font: inherit; color: #e8cfbf; border: 1px solid var(--line); padding: 2px
 @keyframes daylight-appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .game-frame:has(.ending:not([hidden])) :is(.top-hud, .reticle, #world-labels, .field-feedback) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .surface-message { animation: none; } }
+
+#damage-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 9vmin 2vmin #d33136c4;
+}
+#damage-edge.hit { animation: damage-fade 420ms ease-out; }
+@keyframes damage-fade { from { opacity: 0.9; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #damage-edge.hit { animation: damage-steady 420ms steps(1, end); }
+  @keyframes damage-steady { from { opacity: 0.42; } to { opacity: 0; } }
+}

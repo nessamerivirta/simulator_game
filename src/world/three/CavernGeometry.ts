@@ -125,11 +125,12 @@ export function shell(scene: T.Scene, map: WorldMap) {
   const end = map.columns * map.tileSize;
   for (let i = 0; i <= Math.ceil(end / 58); i++) {
     const x = i * 58;
-    for (const z of [40 + Math.sin(i * 1.4) * 14, 690 + Math.cos(i * 1.3) * 18]) {
+    const north = x > 1340 && x < 1630 ? -52 : 40;
+    for (const z of [north + Math.sin(i * 1.4) * 14, map.rows * map.tileSize - 46 + Math.cos(i * 1.3) * 18]) {
       rock(scene, x, 125, z, 66, 207 + Math.sin(i) * 43, 62, i % 3 ? cliff : stone, true);
       rock(scene, x + 17, 18, z, 33, 54, 38, deepStone);
     }
-    for (const z of [110, 228, 352, 490, 625]) {
+    for (const z of [110, 228, 352, 490, 625, map.rows * map.tileSize - 87]) {
       const y = 257 + Math.sin(i * 0.66 + z) * 32 + Math.sin(z / 110) * 48;
       rock(scene, x, y, z, 81, 57, 110, i % 4 === 1 ? stone : deepStone, true);
     }

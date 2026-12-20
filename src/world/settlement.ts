@@ -1,3 +1,4 @@
+import { expansionAreas, expansionObjects, expansionProps, extendedGround } from './expansion';
 import { finaleAreas, finaleGates, finaleGround, finaleHeight, finaleObjects, finaleProps, finaleResidents, finaleWalls, worldColumns } from './finale';
 import { sideAreas, sideObjects, sideProps, sideWalls, wildlife } from './sidePaths';
 import { hollowObjects, maraTopics, orenClue, orenTopics } from './mystery';
@@ -6,6 +7,9 @@ import { reachAreas, reachBuildings, reachGates, reachGround, reachHeight, reach
 import type { Ground, WorldMap } from './types';
 
 function groundAt(column: number, row: number): Ground {
+  const extension = extendedGround(column, row);
+  if (extension) return extension;
+  if (row >= 46 || column >= worldColumns) return 'wall';
   if (column >= 123 || (column >= 116 && row < 26)) return finaleGround(column, row);
   if (column >= 70) return reachGround(column, row);
   if (column >= 65 && ((row >= 12 && row <= 17) || (row >= 30 && row <= 35))) return 'path';
@@ -26,11 +30,11 @@ function groundAt(column: number, row: number): Ground {
 export const settlement: WorldMap = {
   name: 'Lantern Hollow',
   columns: worldColumns,
-  areas: [...reachAreas, ...sideAreas, ...finaleAreas],
+  areas: [...reachAreas, ...sideAreas, ...finaleAreas, ...expansionAreas],
   creatures: wildlife,
-  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects],
+  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects],
   gates: [...reachGates, ...finaleGates],
-  rows: 46,
+  rows: 52,
   tileSize: 16,
   groundAt,
   heightAt: (x, y) => x >= 1856 ? finaleHeight(x, y) : hollowHeight(x, y) + reachHeight(x, y),
@@ -54,6 +58,7 @@ export const settlement: WorldMap = {
     ...reachProps,
     ...sideProps,
     ...finaleProps,
+    ...expansionProps,
     { kind: 'lantern', x: 397, y: 347 }, { kind: 'lantern', x: 486, y: 346 },
     { kind: 'lantern', x: 399, y: 431 }, { kind: 'lantern', x: 496, y: 424 },
     { kind: 'lantern', x: 650, y: 354 }, { kind: 'lantern', x: 262, y: 367 },

@@ -4,6 +4,7 @@ export class Hud {
   private readonly location = document.querySelector<HTMLElement>('#location-name')!;
   private readonly prompt = document.querySelector<HTMLElement>('#prompt')!;
 
+  private readonly damage = document.querySelector<HTMLElement>('#damage-edge')!;
   private readonly feedback = document.querySelector<HTMLElement>('#field-feedback')!;
   private feedbackTimer?: number;
   private locationTimer?: number;
@@ -25,6 +26,12 @@ export class Hud {
     this.feedback.textContent = text;
     this.feedback.hidden = false;
     this.feedbackTimer = window.setTimeout(() => { this.feedback.hidden = true; }, 2300);
+  }
+
+  hit() {
+    this.damage.classList.remove('hit');
+    void this.damage.offsetWidth;
+    this.damage.classList.add('hit');
   }
 
   setHealth(health: number, maxHealth: number) {

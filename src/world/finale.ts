@@ -1,6 +1,6 @@
 import type { Area, Building, Discovery, Gate, Ground, Interactable, Prop, Resident } from './types';
 
-export const worldColumns = 163;
+export const worldColumns = 172;
 
 export function finaleGround(column: number, row: number): Ground {
   // The archive has an upper branch. Its original east shutter remains the conduit entrance.

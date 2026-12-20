@@ -32,6 +32,9 @@ export class WorldScene extends Phaser.Scene {
   private readonly wildlife: Wildlife;
   private readonly sway = new WalkSway();
   private nextSave = 0;
+  private impactAt = -Infinity;
+  private impactSide = 1;
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   private readonly menu = new ExpeditionMenu(this.expedition);
   private readonly ambience = new Ambience();
   private arrows!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -221,6 +224,10 @@ export class WorldScene extends Phaser.Scene {
     const damage = this.wildlife.update(position, time, delta, point => this.isWalkable(point),
       (from, to) => this.view.canSee(from, to));
     if (!damage) return;
+    this.impactAt = time;
+    this.impactSide *= -1;
+    this.hud.hit();
+    this.ambience.echo(88);
     this.player.health = Math.max(0, this.player.health - damage);
     if (!this.player.health) {
       this.player.recover(this.map.spawn, this.map.spawnHeading);
@@ -228,7 +235,7 @@ export class WorldScene extends Phaser.Scene {
       this.input.keyboard?.resetKeys();
       this.hud.signal('You recover in Lantern Hollow. Your discoveries are safe.');
     } else {
-      this.hud.signal('Shellback attack · back away or press Q.');
+      this.hud.signal(`Shellback hit · −${damage} vitality · back away or press Q.`);
     }
     this.hud.setHealth(this.player.health, this.player.maxHealth);
     this.saveProgress();
@@ -286,8 +293,12 @@ export class WorldScene extends Phaser.Scene {
 
   private renderWorld(time: number, liftHeight = 0) {
     const origin = this.player.body.center;
-    const eye = this.player.eyeHeight + this.sway.height + liftHeight;
-    const sway = this.sway.side;
+    const elapsed = (time - this.impactAt) / 340;
+    const impact = !this.reducedMotion.matches && elapsed >= 0 && elapsed < 1
+      ? Math.sin(Math.PI * elapsed * 1.7) * (1 - elapsed) ** 2 : 0;
+    const eye = this.player.eyeHeight + this.sway.height + liftHeight - 3.2 * impact;
+    const sway = this.sway.side + this.impactSide * 4.5 * impact;
+    const pitch = this.pitch - 8 * impact;
     const viewOrigin = sway ? {
       x: origin.x - Math.sin(this.player.heading) * sway,
       y: origin.y + Math.cos(this.player.heading) * sway,
@@ -295,10 +306,10 @@ export class WorldScene extends Phaser.Scene {
     const useHollow = this.hollow !== undefined;
     this.hollow?.setVisible(useHollow);
     if (useHollow) {
-      this.hollow?.render(viewOrigin, this.player.heading, this.pitch, eye, this.menu.fov, time, (from, to) => this.view.canSee(from, to));
+      this.hollow?.render(viewOrigin, this.player.heading, pitch, eye, this.menu.fov, time, (from, to) => this.view.canSee(from, to));
     } else {
       this.view.setFov(this.menu.fov);
-      this.view.render(viewOrigin, this.player.heading, time, this.pitch, eye);
+      this.view.render(viewOrigin, this.player.heading, time, pitch, eye);
     }
   }
 
