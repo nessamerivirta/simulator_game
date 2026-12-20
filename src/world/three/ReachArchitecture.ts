@@ -22,6 +22,23 @@ export function ruin(scene: T.Scene, building: Building, heightAt: GroundHeight)
   const y = Math.min(heightAt(x, z), heightAt(building.x, building.y),
     heightAt(building.x + building.width, building.y + building.height));
   const tall = building.elevation ?? 48;
+  if (building.x >= 1420 && building.x <= 1636 && building.y >= 248 && building.y <= 468) {
+    // Beds sit among old retaining banks worn down into irregular stone.
+    const alongX = building.width >= building.height;
+    const length = alongX ? building.width : building.height;
+    const count = Math.max(2, Math.ceil(length / 16));
+    const stride = length / count;
+    for (let i = 0; i < count; i++) {
+      const along = (i + 0.5) * stride - length / 2;
+      const rise = tall * (0.46 + 0.17 * Math.cos(i * 2.45 + x));
+      const px = alongX ? x + along : x;
+      const pz = alongX ? z : z + along;
+      rock(scene, px, y + rise * 0.51, pz, alongX ? stride * 0.94 : building.width * 0.63,
+        rise * 0.84, alongX ? building.height * 0.64 : stride * 0.94, palette.cliff, true);
+    }
+    return;
+  }
+
   box(scene, palette.cliff, x, y + tall * 0.5 - 2, z, building.width, tall + 4, building.height);
   box(scene, palette.stone, x, y + tall * 0.61, z, building.width + 0.8, 2.4, building.height + 0.8);
   box(scene, palette.fieldstone, x, y + tall - 1.7, z, building.width + 1.1, 3.4, building.height + 1.1);
