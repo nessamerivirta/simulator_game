@@ -1,5 +1,5 @@
 import type { ExpeditionState } from './SaveFile';
-import type { Discovery, Interactable } from '../world/types';
+import type { Discovery, Interactable, WorldMap } from '../world/types';
 
 export interface InteractionResult {
   name: string;
@@ -19,6 +19,24 @@ export class Expedition {
     for (const discovery of saved.journal) this.record(discovery);
     for (const gate of saved.openGates) this.openGates.add(gate);
     for (const id of saved.collected) this.collected.add(id);
+  }
+
+  refreshDescriptions(map: WorldMap, surface: Discovery) {
+    const refresh = (discovery?: Discovery) => {
+      if (discovery && this.journal.has(discovery.id)) this.record(discovery);
+    };
+    for (const object of map.interactables ?? []) {
+      if (object.kind === 'inspect' || object.kind === 'collect') refresh(object.discovery);
+      if (object.kind === 'mechanism') refresh(object.success);
+      if (object.kind === 'collect' && this.inventory.has(object.item)) {
+        this.inventory.set(object.item, object.description);
+      }
+    }
+    for (const resident of map.residents) {
+      refresh(resident.discovery);
+      for (const topic of resident.topics ?? []) refresh(topic.discovery);
+    }
+    refresh(surface);
   }
 
   snapshot(): ExpeditionState {

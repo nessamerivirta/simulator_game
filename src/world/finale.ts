@@ -26,12 +26,12 @@ export function finaleHeight(x: number, y: number) {
 
 export const reunion: Discovery = {
   id: 'iven-found', title: 'Iven is alive',
-  text: 'Iven found an ancient artificial habitat built to keep people alive underground. Its beacon called home for centuries. When the surface collector woke in daylight, every third pulse carried its reply.',
+  text: 'People built this place to survive underground. The beacon has been calling the surface for hundreds of years. Sunlight started the machine above. Every third flash carries its reply.',
 };
 
 export const daylight: Discovery = {
   id: 'surface-reached', title: 'Daylight',
-  text: 'Iven and I rode the lift to open air. A living tree grows above the same vent that fed the roots of the Overgrowth. The world outside survived, and the way back to Lantern Hollow is open.',
+  text: 'Iven and I took the lift to the surface. A tree grows above the air tunnel that feeds the Overgrowth. Life outside survived. We can still go home to Lantern Hollow.',
 };
 
 export const finaleAreas: Area[] = [
@@ -64,12 +64,12 @@ export const finaleResidents: Resident[] = [{
   discovery: reunion,
   dialogue: [
     'You heard it too. I’m alive because these roots pulled water through a cracked pipe. I was wrong to think this was just a cave.',
-    'It’s a habitat. Our ancestors built it when the surface became unlivable. The beacon has been calling home all this time.',
-    'Sunlight woke a machine on the surface called the collector. It started sending an old signal before I pressed send. Every third flash comes late because the beacon pauses to listen, then flashes blue when it hears the reply.',
-    'The green leaf came down the collector’s vent. Its roots are still alive above us. Give the lift power from the collector. Get the cable connected and we can ride up together.',
+    'Our ancestors built this place when they could no longer live above ground. The beacon has been calling the surface ever since.',
+    'Sunlight started a machine on the surface. The old plans call it the collector. It sent a signal before I called. The beacon now waits for that reply before its third flash. That’s why the flash is late and blue.',
+    'The leaf fell through an air tunnel from the surface. The tree is still alive. Connect the lit cable to the lift and we can go up together.',
   ],
   topics: [
-    { label: 'Was someone answering?', dialogue: ['The collector had an old return signal. Sunlight woke it up. It told us the way was open, long before I knew how to ask.'] },
+    { label: 'Was someone answering?', dialogue: ['Sunlight turned the machine on. Its signal says the route to the surface is open.'] },
     { label: 'Will you come up?', dialogue: ['Yes. I want to see what the leaf was reaching for. The lift can bring us both back.'] },
   ],
 }];
@@ -79,12 +79,12 @@ export const finaleObjects: Interactable[] = [
     discovery: { id: 'iven-overgrowth', title: 'Fresh survey chalk',
       text: '“Still following the green. The paper is getting wet. I crossed before the stair filled. If you follow, look for the fork in the water channel. The old yellow arrows point back to the stair.”' } },
   { id: 'seed-relief', name: 'Buried relief', kind: 'inspect', x: 2043, y: 175,
-    discovery: { id: 'root-seed', title: 'The buried seed', text: 'The oldest relief shows a Seed tucked beneath a layer of unbroken stone.' } },
+    discovery: { id: 'root-seed', title: 'The buried seed', text: 'The oldest carving shows a seed under a layer of stone.' } },
   { id: 'rain-relief', name: 'Rainroot channel', kind: 'inspect', x: 2202, y: 307,
-    discovery: { id: 'root-rain', title: 'Rain in the roots', text: 'A Rain mark crowns the channel. The water makes its way uphill through bundles of roots.' } },
+    discovery: { id: 'root-rain', title: 'Rain in the roots', text: 'A rain mark sits above the channel. Water climbs uphill through the roots.' } },
   { id: 'sunwell-leaf', name: 'Green shoot', kind: 'inspect', form: 'plant', x: 2413, y: 201,
     discovery: { id: 'root-leaf', title: 'A leaf that turns upward',
-      text: 'The Leaf carving faces a crack that carries warm air. A green shoot identical to Mara’s leaf strains toward it.' } },
+      text: 'The Leaf carving faces a crack that carries warm air. A leaf like Mara’s grows toward the warm air.' } },
   { id: 'root-console', name: 'Water channel gate', kind: 'mechanism', form: 'valve', x: 2426, y: 252,
     gate: 'upper-conduit', hint: 'One channel feeds the flooded conduit stair. The other drops into an empty basin.',
     action: { label: 'Turn the gate toward the empty basin',
@@ -97,17 +97,17 @@ export const finaleObjects: Interactable[] = [
     discovery: { id: 'catch-basin', title: 'Room for the water', text: 'The low basin beside the gate is dry. It could take the water that is filling the stair.' } },
   { id: 'moss-ribbon', name: 'Silverleaf ribbon', kind: 'inspect', form: 'plant', x: 2275, y: 135,
     discovery: { id: 'moss-ribbon', title: 'Silverleaf ribbons', category: 'field',
-      text: 'The pale ribbons fold when touched by falling water and unfurl again in the mist.' } },
+      text: 'Drops of water make the pale leaves curl. They open again in the mist.' } },
   { id: 'lichen-lens', name: 'Lichen lens', kind: 'collect', x: 2310, y: 350, item: 'Lichen lens',
-    description: 'A small rock lens, worn smooth where a stream gathered light beneath it.',
+    description: 'A clear stone that was worn smooth by running water.',
     discovery: { id: 'lichen-lens', title: 'Lichen lens', category: 'field',
-      text: 'Lichen grew in rings around a transparent pebble. Their color shifts when seen through the lens.' } },
+      text: 'Lichen grew in rings around a clear stone. Its color changes when you look through the stone.' } },
   { id: 'intake-warning', name: 'Restricted access plate', kind: 'inspect', x: 2055, y: 548,
     discovery: { id: 'intake-warning', title: 'The forbidden route',
-      text: '“Surface access restricted. Do not follow the yellow line without an escort.” Someone from the Hollow later scratched a warning below it: “The sky is sealed for a reason.”' } },
+      text: '“Only workers may go to the surface. Follow the yellow line with a guide.” Someone from the Hollow later scratched a warning below it: “The sky is sealed for a reason.”' } },
   { id: 'surface-plate', name: 'Faded weather chart', kind: 'inspect', x: 2091, y: 620,
     discovery: { id: 'surface-plate', title: 'Weather above',
-      text: 'A faded chart shows clouds, sun and rain over a mountain range. Someone has marked several years of outdoor readings. The last line has been left blank.' } },
+      text: 'A faded chart shows clouds, sun and rain over a mountain range. Someone has marked several years of outdoor readings. The last line is empty.' } },
   { id: 'service-diagram', name: 'Service diagram', kind: 'inspect', x: 2061, y: 477,
     discovery: { id: 'service-diagram', title: 'How the habitat worked',
       text: 'The lit cable brings power down from the surface. The dark cable leads to the lift. The blue pipe carries signals, not power.' } },
@@ -117,7 +117,7 @@ export const finaleObjects: Interactable[] = [
     action: { label: 'Connect the lit cable to the lift',
       other: { label: 'Connect the lift to the blue line', response: 'The blue line carries a signal, but no power reaches the lift.' } },
     success: { id: 'lift-ready', title: 'The lift has power',
-      text: 'You connect the cables and close the switch. Lights come on along the platform and the safety shutter opens. Iven is ready to board.' } },
+      text: 'You connect the cables. The lift lights turn on and the gate opens. Iven is ready to get in.' } },
   { id: 'surface-lift', name: 'Surface lift', kind: 'lift', x: 2210, y: 474, gate: 'lift-shutter' },
 ];
 

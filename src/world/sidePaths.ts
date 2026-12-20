@@ -25,10 +25,10 @@ export const sideProps: Prop[] = [
 export const sideObjects: Interactable[] = [
   {
     id: 'rain-chime', name: 'Rain chime', kind: 'collect', x: 1430, y: 137,
-    item: 'Rain chime', description: 'A pierced bronze disc tuned to the drip from a seam in the rock.',
+    item: 'Rain chime', description: 'A bronze disk with holes. Water dripping from a crack makes it ring.',
     discovery: {
       id: 'rain-chime', title: 'Rain chime',
-      text: 'Tiny notches mark how high the water rose each year. Someone hung the chime here to listen for a flood in their sleep.',
+      text: 'Small cuts show how high the water rose each year. Someone hung the chime here to listen for a flood in their sleep.',
       category: 'field',
     },
   },
@@ -36,13 +36,13 @@ export const sideObjects: Interactable[] = [
     id: 'ghost-fern', name: 'Glass-veined fern', kind: 'inspect', x: 1242, y: 628, form: 'plant',
     discovery: {
       id: 'ghost-fern', title: 'Glass-veined fern',
-      text: 'Its translucent veins brighten after each drop of water, carrying the light out to the leaf tips.',
+      text: 'After each drop of water, the lines in the leaf glow all the way to its tip.',
       category: 'field',
     },
   },
   {
     id: 'seed-husk', name: 'Lantern seed husk', kind: 'collect', x: 1283, y: 630,
-    item: 'Lantern seed husk', description: 'A fallen husk with a faint violet sheen. The living plant is safely rooted beside it.',
+    item: 'Lantern seed husk', description: 'A fallen seed shell with a soft purple glow. The living plant grows beside it.',
     discovery: {
       id: 'seed-husk', title: 'Lantern seed husk',
       text: 'The dry husk still glows where its seeds once touched the stone.',
@@ -54,7 +54,7 @@ export const sideObjects: Interactable[] = [
     item: 'Cistern keeper’s seal', description: 'A clay disc pressed with the image of two hands sharing a cup.',
     discovery: {
       id: 'cistern-seal', title: 'Cistern keeper’s seal',
-      text: 'The reverse reads, “Leave enough for the walker behind you.” The worn steps suggest generations did.',
+      text: 'The back says, “Leave enough for the next person.” Many feet have worn the steps smooth.',
       category: 'field',
     },
   },

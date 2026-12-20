@@ -89,7 +89,7 @@ export const reachObjects: Interactable[] = [
     id: 'lake-gauge', name: 'Stillwater gauge', x: 1283, y: 185, kind: 'inspect',
     discovery: {
       id: 'lake-cup', title: 'The Cup at Stillwater',
-      text: 'A Cup is cut into the gauge above the waterline. The lake is motionless until a ring of ripples arrives without a drop falling.',
+      text: 'A cup is cut into the meter above the water. The still lake moves in rings even when nothing falls into it.',
     },
   },
   {
@@ -103,19 +103,19 @@ export const reachObjects: Interactable[] = [
     id: 'grove-bed', name: 'Carved growing bed', x: 1278, y: 527, kind: 'inspect',
     discovery: {
       id: 'grove-frond', title: 'The Frond in Gloam Grove',
-      text: 'A Frond is cut into the rim. Filaments descend from the carving into the wet stone where the fungi feed.',
+      text: 'A leaf is cut into the edge. Thin threads lead from the mark into the wet rock where the fungi grow.',
     },
   },
   {
     id: 'spore-folio', name: 'Spore survey', x: 1189, y: 580, kind: 'inspect',
     discovery: {
       id: 'spore-folio', title: 'Two ways to cast spores',
-      text: 'A field sketch distinguishes pale caps that release spores when struck from green caps that wait for the cavern to warm.',
+      text: 'The drawing shows two kinds of mushroom. Pale ones release spores if you touch them. Green ones wait for warm air.',
     },
   },
   {
     id: 'silt-keepsake', name: 'Carved silt token', x: 1694, y: 209, kind: 'collect',
-    item: 'Silt token', description: 'A smooth stone with a spiral thumbprint. Children once traded these along the old maintenance cut.',
+    item: 'Silt token', description: 'A smooth stone with a spiral thumbprint. Children once traded these along the old service path.',
   },
   { id: 'glowbeds-ledger', name: 'Growers’ tally', kind: 'inspect', x: 1493, y: 353,
     discovery: { id: 'glowbeds-ledger', title: 'The Glowbeds',
@@ -123,20 +123,20 @@ export const reachObjects: Interactable[] = [
   { id: 'lake-sluice', name: 'Stuck lake sluice', kind: 'mechanism', form: 'valve', x: 1164, y: 187,
     gate: 'stillwater-sluice', hint: '',
     success: { id: 'lake-sluice', title: 'A shelf below Stillwater',
-      text: 'You push the stuck lever free. Water drains from the low shelf beside the sluice, exposing an old survey marker.' } },
+      text: 'You push the stuck lever free. Water leaves the low stone shelf. An old map marker appears.' } },
   { id: 'lake-survey', name: 'Exposed survey marker', kind: 'inspect', x: 1192, y: 173, afterGate: 'stillwater-sluice',
     discovery: { id: 'lake-survey', title: 'Survey route to open air', category: 'field',
-      text: 'A line climbs from the lake to the Upper Conduit. Small tool marks show where crews once stopped to service the route to open air.' } },
+      text: 'A line climbs from the lake to the Upper Conduit. Small tool marks show where workers stopped to fix the path to the surface.' } },
   { id: 'north-service-door', name: 'Jammed north service door', kind: 'gate', x: 1884, y: 418,
-    gate: 'overgrowth-door', hint: 'The door has stopped partway up. A chain runs west along the wall into the winch alcove.' },
+    gate: 'overgrowth-door', hint: 'The door is stuck halfway up. Follow the chain along the wall to the hand crank.' },
   { id: 'winch-stone', name: 'Stone wedged in the winch', kind: 'mechanism', form: 'rock', x: 1819, y: 443,
     gate: 'winch-cleared', once: true, hint: '',
     success: { id: 'winch-cleared', title: 'The winch is clear',
-      text: 'You pry the stone out of the gears. The winch handle moves freely now.' } },
+      text: 'You pull the stone out of the gears. The handle can turn now.' } },
   { id: 'north-winch', name: 'North door winch', kind: 'mechanism', form: 'winch', x: 1824, y: 425,
-    gate: 'overgrowth-door', afterDiscovery: 'winch-cleared', hint: 'A stone is wedged in the gears beside the winch. Clear it before you turn the handle.',
+    gate: 'overgrowth-door', afterDiscovery: 'winch-cleared', hint: 'A stone is stuck in the gears. Take it out before you turn the handle.',
     success: { id: 'overgrowth-door', title: 'The north door is open',
-      text: 'You crank the handle. The chain pulls the door up, opening the north trail into the Overgrowth.' } },
+      text: 'You turn the handle. The chain lifts the door. The north path into the Overgrowth is open.' } },
   {
     id: 'archive-cylinder', name: 'Iven’s recording cylinder', x: 1846, y: 472, kind: 'inspect',
     discovery: {
@@ -146,21 +146,21 @@ export const reachObjects: Interactable[] = [
   },
   {
     id: 'upper-door', name: 'Closed flood barrier', x: 1938, y: 472, kind: 'gate', gate: 'upper-conduit',
-    hint: 'The warning plate says the barrier stays shut while the service stair is flooded. Follow the marked pipe north into the Overgrowth.',
+    hint: 'The gate stays shut while water covers the stairs. Follow the marked pipe north into the Overgrowth.',
   },
 
   {
     id: 'needle-mark', name: 'Needle crossing marker', x: 1370, y: 374, kind: 'inspect',
     discovery: {
       id: 'needle-mark', title: 'The Needle Crossing',
-      text: 'Notches run up the stone like a tide chart. The highest mark is cut on the far side.',
+      text: 'Marks in the stone show how high the water once rose. The highest mark is cut on the far side.',
     },
   },
   {
     id: 'echo-niche', name: 'Weathered votive', x: 1606, y: 175, kind: 'inspect',
     discovery: {
       id: 'echo-niche', title: 'The echo niche',
-      text: 'Tiny lampholders face into a cleft in the rock. Something on the other side answers the dripping water.',
+      text: 'Small lamp holders face a crack in the rock. Something on the other side answers the dripping water.',
     },
   },
   {
@@ -174,7 +174,7 @@ export const reachObjects: Interactable[] = [
     id: 'north-inscription', name: 'Split inscription', x: 1244, y: 216, kind: 'inspect',
     discovery: {
       id: 'north-inscription', title: 'The missing note',
-      text: '“Return the throat of glass to the growers’ wind organ. The wall will remember its opening.”',
+      text: '“Put the glass reed back into the growers’ wind organ. Its sound will open the wall.”',
     },
   },
   {
@@ -184,15 +184,15 @@ export const reachObjects: Interactable[] = [
   {
     id: 'listening-engine', name: 'Growers’ wind organ', x: 1579, y: 353, kind: 'mechanism',
     gate: 'listening-seam', requires: 'Glass reed',
-    hint: 'The old wind organ is silent. Its reed socket is empty.',
+    hint: 'The old wind organ is silent. The slot where the glass reed belongs is empty.',
     success: {
       id: 'listening-engine', title: 'A wall that listens',
-      text: 'The reed sings in the socket. An unmarked section of the east wall slides aside.',
+      text: 'The reed makes a clear note. Part of the east wall slides open.',
     },
   },
   {
     id: 'hidden-stair', name: 'Unmarked wall', x: 1632, y: 358, kind: 'gate',
-    gate: 'listening-seam', hint: 'The stone is seamless, except for a thin line of cold air.',
+    gate: 'listening-seam', hint: 'The wall looks solid, but cold air comes through a thin crack.',
   },
   {
     id: 'stair-tablet', name: 'Buried survey', x: 1712, y: 356, kind: 'inspect',

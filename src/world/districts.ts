@@ -13,21 +13,21 @@ interface District {
 // regions directly, so saved positions and the order of the gates still work.
 export const districts: readonly District[] = [
   { name: 'Lantern Hollow', bounds: [5, 38, 64, 81], entry: [25, 38, 33, 54], tint: 0x826b55, floor: 'stone',
-    discovery: [512, 1064, 'Community bakehouse', 'At the end of the lamp shift, families baked here on stone warmed by the river. Each door has its own bread stamp.'] },
+    discovery: [512, 1064, 'Community bakehouse', 'At the end of the day, families baked here on stones warmed by the river. Each family had its own bread stamp.'] },
   { name: 'Stillwater Lake', bounds: [88, 1, 113, 18], entry: [88, 5, 99, 11], tint: 0x577a88, floor: 'stone',
-    discovery: [1681, 139, 'White shoreline', 'White mineral rings record where the water stood before the current slowed.'] },
+    discovery: [1681, 139, 'White shoreline', 'White rings show where the water stood before it slowed down.'] },
   { name: 'Gloam Grove', bounds: [68, 43, 91, 83], entry: [72, 44, 81, 57], tint: 0x64526f, floor: 'moss',
     discovery: [1287, 1052, 'The spore canopy', 'The tallest caps shelter smaller growth from the falling spores. In the still air, their light looks like rain.'] },
   { name: 'The Glowbeds', bounds: [92, 40, 109, 80], entry: [94, 41, 102, 55], tint: 0x4a806f, floor: 'moss',
-    discovery: [1598, 1024, 'Shared planting terraces', 'The growers marked their beds with household emblems. An open palm means anyone may harvest here.'] },
+    discovery: [1598, 1024, 'Shared planting terraces', 'The growers marked each bed with a family sign. A sign with an open hand means anyone can pick mushrooms.'] },
   { name: 'The Relay Archive', bounds: [111, 38, 122, 59], entry: [112, 35, 119, 52], tint: 0x756775, floor: 'stone',
     discovery: [1865, 839, 'Archive index', 'The low chambers kept the village birth records. The oldest entry lists a place simply called Outside.'] },
   { name: 'The Overgrowth', bounds: [153, 2, 200, 32], entry: [154, 11, 176, 19], tint: 0x507b61, floor: 'moss',
     discovery: [2934, 277, 'Root canopy', 'The roots carry clear drops down from the ceiling. Where the water falls, the leaves angle up toward it.'] },
   { name: 'Upper Conduit', bounds: [124, 44, 134, 75], entry: [127, 43, 133, 59], tint: 0x646263, floor: 'stone',
-    discovery: [2074, 1112, 'Intake control ledger', 'A maintenance crew logged the rare days when rain from above entered the reserve.'] },
+    discovery: [2074, 1112, 'Intake control ledger', 'Workers wrote down the few days when rain from above reached this tank.'] },
   { name: 'The Singing Geodes', bounds: [182, 38, 215, 72], entry: [187, 24, 193, 47], tint: 0x72527d, floor: 'stone',
-    discovery: [3202, 901, 'Singing geodes', 'Drops strike the hollow crystals at different pitches. The same note drifts across the chamber whenever the wind changes.'] },
+    discovery: [3202, 901, 'Singing geodes', 'Drops hit the hollow crystals and make different notes. The same note drifts across the chamber whenever the wind changes.'] },
 ];
 
 function inRectangle([left, top, right, bottom]: District['bounds'], x: number, y: number) {

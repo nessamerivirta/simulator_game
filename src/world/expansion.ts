@@ -9,19 +9,19 @@ interface Pocket {
 
 const pockets: Pocket[] = [
   { name: 'Lamplighters’ Terraces', bounds: [25, 38, 33, 49], tint: 'cyan',
-    discovery: [453, 754, 'Lamp drying rack', 'The Hollow’s lamplighters leave their empty frames here so the warm stone can dry them overnight.'] },
+    discovery: [453, 754, 'Lamp drying rack', 'The Hollow’s lamplighters leave their empty lamp frames here to dry on the warm stone.'] },
   { name: 'Mirror Shore', bounds: [89, 1, 96, 7], tint: 'cyan',
-    discovery: [1475, 65, 'Reflection marks', 'The lake’s reflection used to reach this ledge. Surveyors cut a notch here each year as its water dropped.'] },
+    discovery: [1475, 65, 'Reflection marks', 'The lake’s reflection used to reach this ledge. Workers made a new mark here each year as the water went down.'] },
   { name: 'Sporefall Dell', bounds: [72, 39, 81, 49], tint: 'purple',
     discovery: [1218, 756, 'Sporefall', 'The pale fronds release their spores in waves. A thin film on the stone glows after each fall.'] },
   { name: 'Growers’ Spring', bounds: [94, 40, 102, 48], tint: 'cyan',
     discovery: [1557, 741, 'Shared spring', 'Growers downstream left clean bowls here so the next family could carry water back to the Glowbeds.'] },
   { name: 'Archive Overflow', bounds: [112, 33, 119, 39], tint: 'purple',
-    discovery: [1856, 601, 'Swollen shelves', 'These shelves once held copies of the village records. Only the clay weights that kept the pages flat remain.'] },
+    discovery: [1856, 601, 'Swollen shelves', 'These shelves once held copies of the village records. The paper is gone. Only the clay weights that held it flat are left.'] },
   { name: 'Rootglass Hollow', bounds: [155, 11, 168, 19], tint: 'cyan',
     discovery: [2639, 247, 'Roots in glass', 'A cracked panel lies under the roots. New growth has followed the lines in the glass and keeps their shape.'] },
   { name: 'Intake Reservoir', bounds: [127, 40, 133, 46], tint: 'purple',
-    discovery: [2084, 718, 'Emergency reservoir', 'A painted gauge shows how much water the intake could store if the surface line ever failed. The needle is worn from use.'] },
+    discovery: [2084, 718, 'Emergency reservoir', 'The scale shows how much water could be stored here if the pipe from above broke. The needle is worn from use.'] },
 ];
 
 function contains(bounds: Pocket['bounds'], column: number, row: number) {

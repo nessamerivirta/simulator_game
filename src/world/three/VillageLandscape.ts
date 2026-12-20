@@ -91,11 +91,11 @@ export function villageLandscape(scene: T.Scene, map: WorldMap) {
         const y = height(x, z);
         const f = noise(x, z);
         if (region === 0) {
-          if (f > 0.49) {
+          if (f > 0.49 && f < 0.63) {
             mesh(scene, bowl, edge, x, y + 1.05, z, 9.5, 2.4, 6);
             mesh(scene, bowl, leaf, x, y + 2.22, z, 8.5, 0.42, 5);
             for (const dx of [-5, 0, 4]) mesh(scene, shard, palette.amber, x + dx, y + 3.05 + f, z, 1.0, 2.05, 0.85);
-          } else {
+          } else if (f < 0.24) {
             box(scene, edge, x, y + 1.12, z, 13, 2.45, 5);
             box(scene, palette.fieldstone, x, y + 2.42, z, 14, 0.8, 5.3);
           }

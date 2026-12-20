@@ -49,6 +49,7 @@ export class WorldScene extends Phaser.Scene {
 
   constructor(private readonly map: WorldMap) {
     super('world');
+    this.expedition.refreshDescriptions(map, daylight);
     this.wildlife = new Wildlife(map.creatures ?? []);
   }
 
@@ -227,7 +228,7 @@ export class WorldScene extends Phaser.Scene {
     if (position.x < 1040 && this.player.health < this.player.maxHealth) {
       this.player.health = this.player.maxHealth;
       this.hud.setHealth(this.player.health, this.player.maxHealth);
-      this.hud.signal('Lantern Hollow is safe. Vitality restored.');
+      this.hud.signal('Lantern Hollow is safe. Your health is full.');
     }
     const damage = this.wildlife.update(position, time, delta, point => this.isWalkable(point),
       (from, to) => this.view.canSee(from, to));
@@ -243,7 +244,7 @@ export class WorldScene extends Phaser.Scene {
       this.input.keyboard?.resetKeys();
       this.hud.signal('You recover in Lantern Hollow. Your discoveries are safe.');
     } else {
-      this.hud.signal(`Shellback hit · −${damage} vitality · back away or press Q.`);
+      this.hud.signal(`Shellback hit · −${damage} health · back away or press Q.`);
     }
     this.hud.setHealth(this.player.health, this.player.maxHealth);
     this.saveProgress();
@@ -402,7 +403,7 @@ export class WorldScene extends Phaser.Scene {
       } else {
         this.dialogue.open({
           name: target.name, dialogue: ['The lift is ready. Iven steps onto the platform beside you.'],
-          choices: [{ label: 'Ascend to the surface', choose: () => this.beginLift() }],
+          choices: [{ label: 'Take the lift to the surface', choose: () => this.beginLift() }],
         });
       }
       return;

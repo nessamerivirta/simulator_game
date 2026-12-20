@@ -1,3 +1,4 @@
+import { hollowCommonsArt } from './HollowCommonsArt';
 import { villageLandscape } from './VillageLandscape';
 import { fieldSiteArt } from './FieldSiteArt';
 import { districtLandmarks } from './DistrictLandmarks';
@@ -58,6 +59,8 @@ export class HollowView {
   private readonly gateForms = new Map<string, Gate>();
   private readonly movingGates = new Map<T.Group, { start: number; distance: number }>();
   private iven?: T.Object3D;
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private readonly commons: ReturnType<typeof hollowCommonsArt>;
   private readonly updateDistrictGlow: (time: number) => void;
   private readonly storyVisuals: ReturnType<typeof finaleArchitecture>;
   private readonly lightSources: { position: T.Vector3; color: number; energy: number; reach: number }[] = [];
@@ -186,6 +189,9 @@ export class HollowView {
     this.updateDistrictGlow = districtLandmarks(this.scene, this.heightAt);
     fieldSiteArt(this.scene, this.heightAt);
     villageLandscape(this.scene, map);
+    this.commons = hollowCommonsArt(this.scene, this.heightAt);
+    this.light(666, this.heightAt(666, 859) + 20, 859, 0xffb788, 3750, 150);
+    this.light(329, this.heightAt(329, 1123) + 17, 1123, 0x76cebe, 3000, 145);
     for (const [x, z, tint] of [[254, 961, 0xcb905c], [795, 980, 0xf3a463], [495, 1215, 0xd7ac72],
       [1566, 106, 0x7bbdce], [1682, 231, 0xa2c8cf], [1164, 1066, 0x9e78bb],
       [1334, 1190, 0xc29d60], [1494, 995, 0x79bc89], [1640, 1152, 0x64ab95],
@@ -250,7 +256,7 @@ export class HollowView {
       return { animal, art };
     });
     this.atmosphere = new HollowAtmosphere(this.scene, map);
-    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.gates.values(), ...Object.values(this.storyVisuals), ...this.residents.map(r => r.model.object), ...this.wildlife.map(a => a.art.root)]));
+    batchSettlement(this.scene, new Set([...this.targets.values(), ...this.commons.animated, ...this.gates.values(), ...Object.values(this.storyVisuals), ...this.residents.map(r => r.model.object), ...this.wildlife.map(a => a.art.root)]));
     this.viewHost.insertBefore(this.renderer.domElement, this.viewHost.querySelector('.top-hud'));
   }
 
@@ -341,7 +347,7 @@ export class HollowView {
     if (id === 'lift-shutter') this.storyVisuals.liftPower.visible = true;
     const gate = this.gates.get(id);
     const data = this.gateForms.get(id);
-    if (gate && data?.form && animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (gate && data?.form && animate && !this.reducedMotion.matches) {
       this.movingGates.set(gate, {
         start: performance.now(), distance: (data.elevation ?? 32) * (data.form === 'water' ? -1.2 : 1.2),
       });
@@ -393,6 +399,7 @@ export class HollowView {
     this.lastFrame = frame;
     this.atmosphere.update(time / 1000);
     this.updateDistrictGlow(time);
+    this.commons.update(this.reducedMotion.matches ? 0 : time);
     for (const [gate, movement] of this.movingGates) {
       const progress = T.MathUtils.clamp((performance.now() - movement.start) / 1100, 0, 1);
       gate.position.y = progress * movement.distance;

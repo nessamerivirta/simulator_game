@@ -1,3 +1,4 @@
+import { hollowCommons, hollowCommonsResidents } from './hollowCommons';
 import { neighborHomes, neighbors } from './neighbors';
 import { routeTiles } from './villageRoutes';
 import { fieldSiteObjects } from './fieldSites';
@@ -46,7 +47,7 @@ export const settlement: WorldMap = {
   columns: worldColumns,
   areas: [...reachAreas, ...sideAreas, ...finaleAreas, ...districtAreas, ...expansionAreas],
   creatures: wildlife,
-  interactables: [...hollowObjects, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects, ...districtObjects, ...districtLifeObjects, ...fieldSiteObjects],
+  interactables: [...hollowObjects, ...hollowCommons, ...reachObjects, ...sideObjects, ...finaleObjects, ...expansionObjects, ...districtObjects, ...districtLifeObjects, ...fieldSiteObjects],
   gates: [...reachGates, ...finaleGates],
   rows: 86,
   tileSize: 16,
@@ -113,12 +114,13 @@ export const settlement: WorldMap = {
     ...finaleResidents,
     ...districtResidents,
     ...neighbors,
+    ...hollowCommonsResidents,
     {
       id: 'neri', name: 'Neri · Lampmender', x: 385, y: 373, coat: '#787561',
       appearance: { hair: '#cfc0a1', skin: '#896354', style: 'hood', build: [1.11, 0.88] },
       dialogue: [
         'You’re in Lantern Hollow. We grow our light here. The fungi light the paths, and the beacon tells us when to wake, work and rest.',
-        'None of us has seen the sky. The old rules say the ways up must stay sealed. Most people stopped asking why.',
+        'None of us has seen the sky. The old rules say we must keep all paths to the surface closed. Most people stopped asking why.',
         'If you want to know what changed, ask Mara the lamplighter near the arch.',
       ],
     },
@@ -132,11 +134,11 @@ export const settlement: WorldMap = {
       id: 'sela', name: 'Sela · Glowbed keeper', chore: { kind: 'tend', heading: 1.7 }, x: 1503, y: 391, coat: '#627958', appearance: { hair: '#703e2d', skin: '#9e664f', style: 'bun', build: [0.89, 0.94] },
       dialogue: [
         'Hold your lamp low. These caps curl up if the flame gets too close.',
-        'We used to grow enough light here for every house in the Hollow. I still keep a bed for the families who come to gather it.',
+        'We used to grow enough light here for every house in the Hollow. I still grow mushrooms for families who come to collect them.',
       ],
       topics: [{ label: 'Did Iven come through here?',
         discovery: { id: 'sela-archive', title: 'Iven took the southeast trail',
-          text: 'Sela saw Iven leave the Glowbeds for the archive. The winch beside its north door opens the way into the Overgrowth.' },
+          text: 'Sela saw Iven leave the Glowbeds for the archive. The hand crank beside the north door opens the way into the Overgrowth.' },
         dialogue: [
           'He stopped to listen at the pipes. Then he took the southeast trail to the archive. The entrance is open.',
           'He meant to go north from the archive into the Overgrowth. If that door is stuck again, look for the winch on the west wall.',
