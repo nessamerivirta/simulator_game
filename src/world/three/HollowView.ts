@@ -1,3 +1,4 @@
+import { clothMarketShift, washGardenShift } from '../hollowCommons';
 import { hollowCommonsArt } from './HollowCommonsArt';
 import { villageLandscape } from './VillageLandscape';
 import { fieldSiteArt } from './FieldSiteArt';
@@ -190,8 +191,10 @@ export class HollowView {
     fieldSiteArt(this.scene, this.heightAt);
     villageLandscape(this.scene, map);
     this.commons = hollowCommonsArt(this.scene, this.heightAt);
-    this.light(666, this.heightAt(666, 859) + 20, 859, 0xffb788, 3750, 150);
-    this.light(329, this.heightAt(329, 1123) + 17, 1123, 0x76cebe, 3000, 145);
+    const marketX = 666 + clothMarketShift;
+    const gardenX = 329 + washGardenShift;
+    this.light(marketX, this.heightAt(marketX, 859) + 20, 859, 0xffb788, 3750, 150);
+    this.light(gardenX, this.heightAt(gardenX, 1123) + 17, 1123, 0x76cebe, 3000, 145);
     for (const [x, z, tint] of [[254, 961, 0xcb905c], [795, 980, 0xf3a463], [495, 1215, 0xd7ac72],
       [1566, 106, 0x7bbdce], [1682, 231, 0xa2c8cf], [1164, 1066, 0x9e78bb],
       [1334, 1190, 0xc29d60], [1494, 995, 0x79bc89], [1640, 1152, 0x64ab95],
