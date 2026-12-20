@@ -50,7 +50,7 @@ export function districtGround(column: number, row: number): Ground | undefined 
   const [left, top, right, bottom] = district.bounds;
   const [, , east] = district.entry;
   // A lake inlet and a geode pool make shoreline routes instead of open squares.
-  const pool = district.name === 'Stillwater Lake' ? [105, 8, 4, 3]
+  const pool = district.name === 'Stillwater Lake' ? [111, 8, 2.8, 3.2]
     : district.name === 'The Singing Geodes' ? [203, 61, 6, 5] : undefined;
   if (pool && ((column - pool[0]) / pool[2]) ** 2 + ((row - pool[1]) / pool[3]) ** 2 < 1) return 'water';
   const center = (left + right) / 2 + Math.sin(row * 0.27) * 2;

@@ -60,9 +60,9 @@ export function districtLandmarks(scene: T.Scene, heightAt: (x: number, z: numbe
 
   // Stillwater's landing, a sheltered spore station, and the growers' lanes
   // each give the paths a recognizable destination.
-  paving([[1570, 166], [1644, 179], [1740, 168]], palette.metal, 14);
-  for (const x of [1650, 1690, 1730]) {
-    const z = 159;
+  paving([[1519, 111], [1643, 110], [1684, 114], [1715, 151], [1750, 154]], palette.metal, 14);
+  for (const x of [1705, 1720, 1743]) {
+    const z = 163;
     post(x, z, 7, palette.cyan);
   }
   paving([[1218, 780], [1248, 871], [1218, 963], [1270, 1040], [1255, 1151]], palette.stone, 10);
